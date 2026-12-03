@@ -110,5 +110,6 @@ return array(
 		'محافظات' => 'Governorates',
 		'محافظة' => 'Governorate',
 		'صفحات الموقع' => 'Site pages',
+		'الجهات التابعة' => 'Affiliated units',
 	),
 );

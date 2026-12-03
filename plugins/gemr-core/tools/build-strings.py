@@ -18,7 +18,7 @@ CALL = re.compile(r"\b(?:__|_e|_x|_ex|_n|esc_html__|esc_html_e|esc_attr__|esc_at
 ARABIC = re.compile(r'[ء-ي]')
 # Plugin files that draw the public site (the rest is dashboard screens).
 PLUGIN_PUBLIC = ['templates/**/*.php', 'inc/geomap.php', 'inc/queries.php', 'inc/helpers.php', 'inc/seo.php',
-                 'inc/content.php', 'inc/search.php']
+                 'inc/content.php', 'inc/search.php', 'inc/complaints.php']
 
 
 def texts(path):

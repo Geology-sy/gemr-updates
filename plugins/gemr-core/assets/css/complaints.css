@@ -1,0 +1,43 @@
+/* GEMR Core: complaints form, tracking and desk. RTL-first, logical properties only. */
+.gemr-cform{max-width:40rem;margin:24px 0}
+.gemr-cform p{margin:0 0 16px}
+.gemr-cform label{display:block;font-weight:600;margin-bottom:6px;color:var(--g-ink,#1d1d1b)}
+.gemr-cform input[type=text],.gemr-cform select,.gemr-cform textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--g-line,#cfcac0);border-radius:var(--g-radius,6px);background:#fff;font:inherit;color:inherit}
+.gemr-cform textarea{min-height:9rem;resize:vertical}
+.gemr-cform input:focus-visible,.gemr-cform select:focus-visible,.gemr-cform textarea:focus-visible{outline:3px solid var(--g-focus,#0b63c5);outline-offset:2px}
+.gemr-cform .gemr-ccheck label{display:flex;gap:8px;align-items:center;font-weight:400}
+.gemr-cform .gemr-ccheck input{width:20px;height:20px}
+.gemr-cnote{border-inline-start:4px solid var(--g-forest-700,#1f5a4a);background:var(--g-wheat-100,#f6f1e7);padding:12px 16px;border-radius:var(--g-radius,6px);margin:16px 0;line-height:1.7}
+.gemr-cnote.is-ok{border-color:#1d6b3f;background:#e8f4ec}
+.gemr-cnote.is-err{border-color:#a12a1f;background:#fbe9e7}
+.gemr-cnote.is-info{font-size:.9375rem}
+.gemr-cref{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:1.125rem;letter-spacing:.04em}
+
+#gemr-desk{max-width:1100px;margin:32px auto;padding:0 16px;line-height:1.7}
+#gemr-desk h2{font-size:1.4rem;margin:0 0 16px}
+#gemr-desk h3{font-size:1.05rem;margin:20px 0 8px}
+#gemr-desk label{display:block;font-weight:600;margin:12px 0 4px}
+#gemr-desk input,#gemr-desk select,#gemr-desk textarea{width:100%;max-width:32rem;min-height:44px;padding:8px 12px;border:1px solid var(--g-line,#cfcac0);border-radius:var(--g-radius,6px);font:inherit;background:#fff}
+#gemr-desk textarea{max-width:100%}
+#gemr-desk .gemr-btn{margin-block-start:12px;margin-inline-end:8px}
+#gemr-desk .gemr-btn[disabled]{opacity:.6;cursor:wait}
+#gemr-desk :focus-visible{outline:3px solid var(--g-focus,#0b63c5);outline-offset:2px}
+.gemr-desk-card{background:#fff;border:1px solid var(--g-line-soft,#e4dfd5);border-radius:10px;padding:24px}
+.gemr-desk-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.gemr-desk-bar h2{margin:0}
+#gemr-desk .gemr-desk-bar select{width:auto}
+#gemr-desk .gemr-desk-bar .gemr-btn{margin:0}
+.gemr-desk-tablewrap{overflow-x:auto;border:1px solid var(--g-line-soft,#e4dfd5);border-radius:10px;background:#fff}
+#gemr-desk table{width:100%;border-collapse:collapse}
+#gemr-desk th,#gemr-desk td{padding:10px 12px;border-bottom:1px solid #f1eee8;text-align:start;vertical-align:top}
+#gemr-desk th{background:#f1eee8}
+.gemr-link{background:none;border:0;padding:0;color:var(--g-forest-700,#1f6f78);font:inherit;font-weight:600;cursor:pointer;text-align:start;text-decoration:underline}
+.gemr-desk-note{border-inline-start:4px solid #1f5a8a;background:#e7f0f8;padding:12px 16px;border-radius:6px;margin:12px 0}
+.gemr-desk-note.warn{border-color:#8a5a00;background:#fbf2dc}
+.gemr-desk-note.err{border-color:#a12a1f;background:#fbe9e7}
+.gemr-desk-note.ok{border-color:#1d6b3f;background:#e8f4ec}
+.gemr-desk-body{white-space:pre-wrap;background:#f8f6f2;border:1px solid var(--g-line-soft,#e4dfd5);border-radius:6px;padding:16px}
+.gemr-badge-sens,.gemr-badge-plain{display:inline-block;margin-inline-start:8px;font-size:.8rem;font-weight:600;padding:0 8px;border-radius:999px}
+.gemr-badge-sens{background:#fbe9e7;color:#a12a1f}
+.gemr-badge-plain{background:#fbf2dc;color:#8a5a00}
+.gemr-desk-msg{max-width:40rem;margin:48px auto;text-align:center}

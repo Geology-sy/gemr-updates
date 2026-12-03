@@ -1,6 +1,7 @@
 <?php
 /**
- * Directorate, branch or affiliated company: contact card, tasks, departments, services, news.
+ * Directorate, branch or affiliated company: contact card, tasks, units under it, services, news.
+ * Order of the parts: Settings > Page parts.
  *
  * @package GemrStrata
  */
@@ -20,29 +21,62 @@ while ( have_posts() ) {
 	$gemr_context  = $gemr_term ? array( 'taxonomy' => 'gemr_unit_term', 'term' => $gemr_term ) : array();
 	$gemr_title_x  = $gemr_has_core ? trim( (string) gemr_core_get( $gemr_id, 'gemr_head_title' ) ) : '';
 
-	$gemr_children = $gemr_has_core ? gemr_core_block( 'units', array( 'spacing' => 'none', 'title' => __( 'الدوائر', 'gemr-strata' ), 'cols' => '2' ), array( 'parent' => $gemr_id ) ) : '';
-	$gemr_news     = $gemr_context ? gemr_core_block( 'news', array( 'spacing' => 'none', 'title' => __( 'أخبار الجهة', 'gemr-strata' ), 'featured' => false, 'filters' => false, 'images' => false, 'count' => 4 ), $gemr_context ) : '';
-	$gemr_services = $gemr_context ? get_posts(
-		array(
-			'post_type'        => 'gemr_service',
-			'posts_per_page'   => 10,
-			'no_found_rows'    => true,
-			'suppress_filters' => false,
-			'tax_query'        => array(
-				array(
-					'taxonomy' => 'gemr_unit_term',
-					'field'    => 'term_id',
-					'terms'    => $gemr_term,
+	$gemr_main     = gemr_strata_layout( 'unit', 'main' ); // Order, visibility and headings: Settings > Page parts.
+	$gemr_aside    = gemr_strata_layout( 'unit', 'aside' );
+	$gemr_titles   = function_exists( 'gemr_core_unit_kind_titles' ) ? gemr_core_unit_kind_titles() : array();
+	$gemr_html     = array();
+
+	if ( isset( $gemr_main['children'] ) && $gemr_has_core ) {
+		$gemr_heading = $gemr_main['children']['heading'];
+		if ( '' === $gemr_heading ) { // Automatic: the kind of the units under this one (departments, sections…).
+			$gemr_child_kinds = array();
+			foreach ( get_posts( array( 'post_type' => 'gemr_unit', 'post_parent' => $gemr_id, 'posts_per_page' => 100, 'fields' => 'ids', 'no_found_rows' => true, 'suppress_filters' => false ) ) as $gemr_child ) {
+				$gemr_child_kinds[ (string) gemr_core_get( $gemr_child, 'gemr_unit_kind' ) ] = true;
+			}
+			$gemr_child_kind = 1 === count( $gemr_child_kinds ) ? (string) array_key_first( $gemr_child_kinds ) : '';
+			$gemr_heading    = '' !== $gemr_child_kind && isset( $gemr_titles[ $gemr_child_kind ] ) ? $gemr_titles[ $gemr_child_kind ] : __( 'الجهات التابعة', 'gemr-strata' );
+		}
+		$gemr_html['children'] = gemr_core_block( 'units', array( 'spacing' => 'none', 'title' => $gemr_heading, 'cols' => '2' ), array( 'parent' => $gemr_id ) );
+	}
+	if ( isset( $gemr_main['news'] ) && $gemr_context ) {
+		$gemr_html['news'] = gemr_core_block( 'news', array( 'spacing' => 'none', 'title' => $gemr_main['news']['heading'], 'featured' => false, 'filters' => false, 'images' => false, 'count' => 4 ), $gemr_context );
+	}
+	if ( isset( $gemr_main['services'] ) && $gemr_context ) {
+		$gemr_services = get_posts(
+			array(
+				'post_type'        => 'gemr_service',
+				'posts_per_page'   => 10,
+				'no_found_rows'    => true,
+				'suppress_filters' => false,
+				'tax_query'        => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- small set.
+					array(
+						'taxonomy' => 'gemr_unit_term',
+						'field'    => 'term_id',
+						'terms'    => $gemr_term,
+					),
 				),
-			),
-		)
-	) : array();
-	$gemr_siblings = '' !== $gemr_kind ? get_posts(
+			)
+		);
+		if ( $gemr_services ) {
+			ob_start();
+			echo '<section>';
+			if ( '' !== $gemr_main['services']['heading'] ) {
+				echo '<h2 class="gemr-block-title">' . esc_html( $gemr_main['services']['heading'] ) . '</h2>';
+			}
+			echo '<div class="gemr-rows">';
+			foreach ( $gemr_services as $gemr_service ) {
+				gemr_strata_row( $gemr_service );
+			}
+			echo '</div></section>';
+			$gemr_html['services'] = (string) ob_get_clean();
+		}
+	}
+	$gemr_siblings = isset( $gemr_aside['siblings'] ) && '' !== $gemr_kind ? get_posts(
 		array(
 			'post_type'        => 'gemr_unit',
 			'posts_per_page'   => 30,
-			'meta_key'         => 'gemr_unit_kind',
-			'meta_value'       => $gemr_kind,
+			'meta_key'         => 'gemr_unit_kind', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small set.
+			'meta_value'       => $gemr_kind, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- small set.
 			'orderby'          => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
 			'no_found_rows'    => true,
 			'suppress_filters' => false,
@@ -60,45 +94,37 @@ while ( have_posts() ) {
 	?>
 	<div class="gemr-container gemr-layout">
 		<article class="gemr-layout-main">
-			<?php if ( gemr_strata_has_content( $gemr_sections['html'] ) ) : ?>
-				<div class="gemr-prose"><?php echo $gemr_sections['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- post content through the_content filters. ?></div>
-			<?php endif; ?>
-			<?php if ( '' !== $gemr_children ) : ?>
-				<div class="gemr-inner"><?php echo $gemr_children; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in section template. ?></div>
-			<?php endif; ?>
-			<?php if ( $gemr_services ) : ?>
-				<section>
-					<h2 class="gemr-block-title"><?php esc_html_e( 'خدمات تقدّمها الجهة', 'gemr-strata' ); ?></h2>
-					<div class="gemr-rows">
-						<?php
-						foreach ( $gemr_services as $gemr_service ) {
-							gemr_strata_row( $gemr_service );
-						}
-						?>
-					</div>
-				</section>
-			<?php endif; ?>
-			<?php if ( '' !== $gemr_news ) : ?>
-				<div class="gemr-inner"><?php echo $gemr_news; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in section template. ?></div>
-			<?php endif; ?>
+			<?php
+			foreach ( array_keys( $gemr_main ) as $gemr_key ) {
+				if ( 'content' === $gemr_key ) {
+					if ( gemr_strata_has_content( $gemr_sections['html'] ) ) {
+						echo '<div class="gemr-prose">' . $gemr_sections['html'] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- post content through the_content filters.
+					}
+				} elseif ( '' !== ( $gemr_html[ $gemr_key ] ?? '' ) ) {
+					echo 'services' === $gemr_key ? $gemr_html[ $gemr_key ] : '<div class="gemr-inner">' . $gemr_html[ $gemr_key ] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above and in section templates.
+				}
+			}
+			?>
 		</article>
 		<aside class="gemr-layout-aside">
-			<?php if ( count( $gemr_siblings ) > 1 ) : ?>
-				<div class="gemr-aside-box">
-					<h2><?php echo esc_html( $gemr_kinds[ $gemr_kind ] ?? '' ); ?></h2>
-					<?php foreach ( $gemr_siblings as $gemr_sibling ) : ?>
-						<?php if ( (int) $gemr_sibling->ID === (int) $gemr_id ) : ?>
-							<span class="is-current" aria-current="page"><?php echo esc_html( get_the_title( $gemr_sibling ) ); ?></span>
-						<?php else : ?>
-							<a href="<?php echo esc_url( get_permalink( $gemr_sibling ) ); ?>"><?php echo esc_html( get_the_title( $gemr_sibling ) ); ?></a>
-						<?php endif; ?>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-			<div class="gemr-aside-box">
-				<h2><?php esc_html_e( 'الهيكل التنظيمي', 'gemr-strata' ); ?></h2>
-				<a href="<?php echo esc_url( (string) get_post_type_archive_link( 'gemr_unit' ) ); ?>"><?php esc_html_e( 'كل المديريات والفروع', 'gemr-strata' ); ?></a>
-			</div>
+			<?php
+			foreach ( $gemr_aside as $gemr_key => $gemr_part ) {
+				if ( 'siblings' === $gemr_key && count( $gemr_siblings ) > 1 ) {
+					$gemr_heading = '' !== $gemr_part['heading'] ? $gemr_part['heading'] : ( $gemr_titles[ $gemr_kind ] ?? ( $gemr_kinds[ $gemr_kind ] ?? '' ) );
+					echo '<div class="gemr-aside-box">' . ( '' !== $gemr_heading ? '<h2>' . esc_html( $gemr_heading ) . '</h2>' : '' );
+					foreach ( $gemr_siblings as $gemr_sibling ) {
+						if ( (int) $gemr_sibling->ID === (int) $gemr_id ) {
+							echo '<span class="is-current" aria-current="page">' . esc_html( get_the_title( $gemr_sibling ) ) . '</span>';
+						} else {
+							echo '<a href="' . esc_url( get_permalink( $gemr_sibling ) ) . '">' . esc_html( get_the_title( $gemr_sibling ) ) . '</a>';
+						}
+					}
+					echo '</div>';
+				} elseif ( 'structure' === $gemr_key ) {
+					echo '<div class="gemr-aside-box">' . ( '' !== $gemr_part['heading'] ? '<h2>' . esc_html( $gemr_part['heading'] ) . '</h2>' : '' ) . '<a href="' . esc_url( (string) get_post_type_archive_link( 'gemr_unit' ) ) . '">' . esc_html__( 'كل المديريات والفروع', 'gemr-strata' ) . '</a></div>';
+				}
+			}
+			?>
 		</aside>
 	</div>
 	<?php
