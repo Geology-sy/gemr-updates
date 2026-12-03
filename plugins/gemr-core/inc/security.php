@@ -1,0 +1,135 @@
+<?php
+/**
+ * Hardening that is safe to apply from a plugin. Server-level items (page cache, compression,
+ * rate limiting, backups) are documented in the README and belong in nginx or Plesk.
+ *
+ * @package GemrCore
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// No file editing from the dashboard.
+if ( ! defined( 'DISALLOW_FILE_EDIT' ) ) {
+	define( 'DISALLOW_FILE_EDIT', true );
+}
+
+// XML-RPC off: not used by this site and a common brute-force target.
+add_filter( 'xmlrpc_enabled', '__return_false' );
+add_filter( 'xmlrpc_methods', '__return_empty_array' );
+
+/**
+ * Refuse XML-RPC requests outright (also block xmlrpc.php in nginx; see the README).
+ */
+function gemr_core_block_xmlrpc() {
+	if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+		status_header( 403 );
+		exit;
+	}
+}
+add_action( 'plugins_loaded', 'gemr_core_block_xmlrpc', 0 );
+add_filter( 'wp_headers', 'gemr_core_remove_pingback_header' );
+
+/**
+ * Remove the X-Pingback header.
+ *
+ * @param array $headers Headers.
+ */
+function gemr_core_remove_pingback_header( $headers ) {
+	unset( $headers['X-Pingback'] );
+	return $headers;
+}
+
+// Do not advertise the WordPress version or legacy discovery links.
+remove_action( 'wp_head', 'wp_generator' );
+remove_action( 'wp_head', 'rsd_link' );
+remove_action( 'wp_head', 'wlwmanifest_link' );
+remove_action( 'wp_head', 'wp_shortlink_wp_head' );
+remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+remove_action( 'wp_head', 'rest_output_link_wp_head' );
+remove_action( 'template_redirect', 'rest_output_link_header', 11 );
+remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
+add_filter( 'the_generator', '__return_empty_string' );
+
+/**
+ * Security headers for public pages.
+ */
+function gemr_core_security_headers() {
+	if ( is_admin() || headers_sent() ) {
+		return;
+	}
+	header( 'X-Content-Type-Options: nosniff' );
+	header( 'X-Frame-Options: SAMEORIGIN' );
+	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+	header( 'Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()' );
+	if ( is_ssl() ) {
+		header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
+	}
+	header_remove( 'X-Powered-By' );
+
+	/**
+	 * Content-Security-Policy value. Empty by default: enable it on staging first, e.g.
+	 * "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'".
+	 *
+	 * @param string $policy Policy.
+	 */
+	$csp = (string) apply_filters( 'gemr_core_csp', '' );
+	if ( '' !== $csp ) {
+		header( 'Content-Security-Policy: ' . $csp );
+	}
+}
+add_action( 'send_headers', 'gemr_core_security_headers' );
+
+/**
+ * Hide the user list from anonymous REST clients.
+ *
+ * @param array $endpoints Endpoints.
+ */
+function gemr_core_rest_hide_users( $endpoints ) {
+	if ( ! is_user_logged_in() ) {
+		foreach ( array_keys( $endpoints ) as $route ) {
+			if ( 0 === strpos( $route, '/wp/v2/users' ) ) {
+				unset( $endpoints[ $route ] );
+			}
+		}
+	}
+	return $endpoints;
+}
+add_filter( 'rest_endpoints', 'gemr_core_rest_hide_users' );
+
+/**
+ * No author archives and no ?author=N enumeration.
+ */
+function gemr_core_block_author_pages() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check.
+	if ( is_author() || isset( $_GET['author'] ) ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'gemr_core_block_author_pages', 1 );
+
+/**
+ * One login error for every failure, so valid usernames are not revealed.
+ */
+function gemr_core_login_errors() {
+	return esc_html__( 'بيانات الدخول غير صحيحة.', 'gemr-core' );
+}
+add_filter( 'login_errors', 'gemr_core_login_errors' );
+
+/**
+ * Uploads: never accept SVG or script-capable types, whatever another plugin adds.
+ *
+ * @param array $mimes Allowed mime types.
+ */
+function gemr_core_upload_mimes( $mimes ) {
+	unset( $mimes['svg'], $mimes['svgz'], $mimes['htm|html'], $mimes['js'], $mimes['swf'], $mimes['exe'] );
+	return $mimes;
+}
+add_filter( 'upload_mimes', 'gemr_core_upload_mimes', 99 );
+
+// Comments are not used: close them everywhere and remove their feed links.
+add_filter( 'comments_open', '__return_false', 20 );
+add_filter( 'pings_open', '__return_false', 20 );
+add_filter( 'feed_links_show_comments_feed', '__return_false' );

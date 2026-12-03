@@ -1,0 +1,15 @@
+<?php
+/**
+ * GEMR Strata theme bootstrap.
+ *
+ * @package GemrStrata
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'GEMR_STRATA_VERSION', '1.0.1' );
+
+require get_template_directory() . '/inc/setup.php';
+require get_template_directory() . '/inc/assets.php';
+require get_template_directory() . '/inc/template-tags.php';
+require get_template_directory() . '/inc/customizer.php';

@@ -1,0 +1,85 @@
+<?php
+/**
+ * Section: hero. Variables: $a (attributes), $class (wrapper classes), $context.
+ *
+ * @package GemrCore
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$gemr_title = '' !== $a['title'] ? $a['title'] : get_bloginfo( 'name' );
+$gemr_btn1  = gemr_core_button( $a['btn1Text'], $a['btn1Url'], 'gemr-btn gemr-btn-accent' );
+$gemr_btn2  = gemr_core_button( $a['btn2Text'], $a['btn2Url'], 'gemr-btn gemr-btn-deep' );
+$gemr_media = '';
+if ( 'map' === $a['media'] ) {
+	$gemr_geo = function_exists( 'gemr_core_geo_available' ) && gemr_core_geo_available();
+	$gemr_map = $gemr_geo
+		? gemr_core_geo_map(
+			array(
+				'filters'  => true,
+				'variant'  => 'hero',
+				'more_url' => (string) $a['mapUrl'],
+			)
+		)
+		: gemr_core_tile_map( array( 'counts' => true ) );
+	if ( '' !== $gemr_map ) {
+		// The new map carries its own "open" icon; the old tile map keeps the text link.
+		$gemr_media = $gemr_map . ( $gemr_geo ? '' : gemr_core_button( __( 'افتح الخريطة والدليل', 'gemr-core' ), $a['mapUrl'], 'gemr-hero-maplink' ) );
+	}
+} elseif ( 'image' === $a['media'] && $a['imageId'] ) {
+	$gemr_media = wp_get_attachment_image(
+		$a['imageId'],
+		'large',
+		false,
+		array(
+			'class'         => 'gemr-hero-img',
+			'loading'       => 'eager',
+			'fetchpriority' => 'high',
+			'decoding'      => 'async',
+		)
+	);
+}
+
+// Background picture: the one chosen in the block, otherwise the bundled default.
+$gemr_bg = '';
+if ( ! empty( $a['bgId'] ) ) {
+	$gemr_bg = wp_get_attachment_image(
+		(int) $a['bgId'],
+		'full',
+		false,
+		array(
+			'class'    => 'gemr-hero-bg',
+			'alt'      => '',
+			'loading'  => 'eager',
+			'decoding' => 'async',
+			'sizes'    => '100vw',
+		)
+	);
+} elseif ( is_readable( GEMR_CORE_DIR . 'assets/img/hero-bg.webp' ) ) {
+	$gemr_bg = '<img class="gemr-hero-bg" src="' . esc_url( GEMR_CORE_URL . 'assets/img/hero-bg.webp' ) . '" alt="" width="1774" height="887" decoding="async">';
+}
+$gemr_veil = in_array( $a['bgVeil'] ?? '', array( 'light', 'medium', 'strong' ), true ) ? $a['bgVeil'] : 'medium';
+$gemr_hero = ' gemr-hero' . ( '' !== $gemr_bg ? ' has-bg is-veil-' . $gemr_veil . ( ! empty( $a['bgFlip'] ) ? ' is-flip' : '' ) : '' );
+?>
+<section class="<?php echo esc_attr( $class . $gemr_hero ); ?>">
+	<?php echo $gemr_bg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped values. ?>
+	<div class="gemr-container gemr-hero-inner">
+		<div class="gemr-hero-text">
+			<?php if ( '' !== $a['kicker'] ) : ?>
+				<p class="gemr-hero-kicker"><?php echo esc_html( $a['kicker'] ); ?></p>
+			<?php endif; ?>
+			<h1 class="gemr-hero-title"><?php echo esc_html( $gemr_title ); ?></h1>
+			<?php if ( '' !== $a['text'] ) : ?>
+				<p class="gemr-hero-lead"><?php echo esc_html( $a['text'] ); ?></p>
+			<?php endif; ?>
+			<?php if ( '' !== $gemr_btn1 . $gemr_btn2 ) : ?>
+				<div class="gemr-actions"><?php echo $gemr_btn1 . $gemr_btn2; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by gemr_core_button(). ?></div>
+			<?php endif; ?>
+		</div>
+		<?php if ( '' !== $gemr_media ) : ?>
+			<div class="gemr-hero-media"><?php echo $gemr_media; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. ?></div>
+		<?php endif; ?>
+	</div>
+</section>
+<?php
+echo gemr_core_strata( 'lg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.

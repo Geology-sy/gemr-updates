@@ -1,0 +1,14 @@
+.gemr-fields th{width:220px}
+.gemr-files-list{margin:0 0 8px;padding:0;list-style:none}
+.gemr-files-list li{padding:4px 0;border-bottom:1px solid #eee}
+.gemr-file-remove{color:#b32d2e}
+.gemr-multi{min-width:25em}
+
+/* Map data tables */
+.gemr-rows-table input[type=text]{width:100%;min-width:90px}
+.gemr-rows-table select{max-width:100%}
+.gemr-rows-table td{vertical-align:middle}
+.gemr-rows-table .gemr-symbol img{vertical-align:middle;object-fit:cover;border:1px solid #c3c4c7}
+.gemr-map-admin h2{margin-top:28px}
+.gemr-lists-admin .gemr-list-move{white-space:nowrap}
+@media (max-width:782px){.gemr-lists-admin .gemr-list-key{display:none}}

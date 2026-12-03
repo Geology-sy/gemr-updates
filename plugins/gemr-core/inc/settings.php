@@ -1,0 +1,182 @@
+<?php
+/**
+ * Organisation details (single option, Settings API). Kept in the plugin so any theme can read them.
+ *
+ * @package GemrCore
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Field definitions: key => [label, type].
+ */
+function gemr_core_org_fields() {
+	return array(
+		'state_line'    => array( __( 'اسم الدولة (الشريط العلوي)', 'gemr-core' ), 'text' ),
+		'ministry_name' => array( __( 'اسم الوزارة', 'gemr-core' ), 'text' ),
+		'ministry_url'  => array( __( 'رابط موقع الوزارة', 'gemr-core' ), 'url' ),
+		'address'       => array( __( 'عنوان الإدارة العامة', 'gemr-core' ), 'text' ),
+		'phone'         => array( __( 'الهاتف', 'gemr-core' ), 'tel' ),
+		'email'         => array( __( 'البريد الإلكتروني', 'gemr-core' ), 'email' ),
+		'hours'         => array( __( 'ساعات الدوام', 'gemr-core' ), 'text' ),
+		'complaints'    => array( __( 'رابط صفحة الشكاوى', 'gemr-core' ), 'url' ),
+		'track'         => array( __( 'رابط صفحة متابعة الشكوى', 'gemr-core' ), 'url' ),
+		'databank_label' => array( __( 'زر الهيدر الأول: النص', 'gemr-core' ), 'text' ),
+		'databank_url'   => array( __( 'زر الهيدر الأول: الرابط (بنك المعلومات، موقع منفصل)', 'gemr-core' ), 'url' ),
+		'library_label'  => array( __( 'زر الهيدر الثاني: النص', 'gemr-core' ), 'text' ),
+		'library_url'    => array( __( 'زر الهيدر الثاني: الرابط (المكتبة الرقمية، موقع منفصل)', 'gemr-core' ), 'url' ),
+		'ai_training'   => array( __( 'السماح لزواحف تدريب نماذج الذكاء الاصطناعي (GPTBot، ClaudeBot، CCBot…)', 'gemr-core' ), 'checkbox' ),
+	);
+}
+
+/**
+ * Default values.
+ */
+function gemr_core_org_defaults() {
+	return array(
+		'state_line'    => 'الجمهورية العربية السورية',
+		'ministry_name' => 'وزارة الطاقة',
+		'ministry_url'  => 'https://moenergy.gov.sy/',
+		'address'       => '',
+		'phone'         => '',
+		'email'         => '',
+		'hours'         => '',
+		'facebook'      => '',
+		'youtube'       => '',
+		'complaints'    => '',
+		'track'         => '',
+		'databank_label' => 'بنك المعلومات',
+		'databank_url'   => 'https://www.geobank.sy',
+		'library_label'  => 'المكتبة الرقمية',
+		'library_url'    => '',
+		'ai_training'   => 1,
+	);
+}
+
+/**
+ * Read one organisation value (already sanitised on save; escape on output).
+ *
+ * @param string $key Key.
+ */
+function gemr_core_org( $key ) {
+	$all = wp_parse_args( (array) get_option( 'gemr_core_org', array() ), gemr_core_org_defaults() );
+	return isset( $all[ $key ] ) ? $all[ $key ] : '';
+}
+
+/**
+ * Sanitise the whole option.
+ *
+ * @param mixed $input Raw input.
+ */
+function gemr_core_org_sanitize( $input ) {
+	$input = is_array( $input ) ? $input : array();
+	$out   = array();
+	foreach ( gemr_core_org_fields() as $key => $def ) {
+		$raw = isset( $input[ $key ] ) ? wp_unslash( $input[ $key ] ) : '';
+		switch ( $def[1] ) {
+			case 'url':
+				$out[ $key ] = esc_url_raw( trim( (string) $raw ) );
+				break;
+			case 'email':
+				$out[ $key ] = sanitize_email( (string) $raw );
+				break;
+			case 'checkbox':
+				$out[ $key ] = empty( $raw ) ? 0 : 1;
+				break;
+			default:
+				$out[ $key ] = sanitize_text_field( (string) $raw );
+		}
+	}
+	// Social links: the list comes as one JSON field from the screen, or as an array when set by code.
+	$social = null;
+	if ( isset( $input['social_json'] ) ) {
+		$social = gemr_core_social_sanitize( wp_unslash( $input['social_json'] ) );
+	} elseif ( isset( $input['social'] ) && is_array( $input['social'] ) ) {
+		$social = gemr_core_social_sanitize( wp_json_encode( $input['social'] ) );
+	}
+	if ( null === $social ) {
+		$saved = (array) get_option( 'gemr_core_org', array() );
+		if ( isset( $saved['social'] ) && is_array( $saved['social'] ) ) {
+			$social = $saved['social'];
+		} else {
+			// Not edited yet: keep the two older fields so the footer does not lose them.
+			foreach ( array( 'facebook', 'youtube' ) as $legacy ) {
+				$out[ $legacy ] = esc_url_raw( (string) ( $input[ $legacy ] ?? ( $saved[ $legacy ] ?? '' ) ) );
+			}
+		}
+	}
+	if ( null !== $social ) {
+		$out['social'] = $social;
+	}
+	gemr_core_cache_flush();
+	return $out;
+}
+
+/**
+ * Register the option and its screen.
+ */
+function gemr_core_org_register() {
+	register_setting(
+		'gemr_core_org_group',
+		'gemr_core_org',
+		array(
+			'type'              => 'array',
+			'sanitize_callback' => 'gemr_core_org_sanitize',
+			'default'           => gemr_core_org_defaults(),
+			'show_in_rest'      => false,
+		)
+	);
+}
+add_action( 'admin_init', 'gemr_core_org_register' );
+
+/**
+ * Menu entry.
+ */
+function gemr_core_org_menu() {
+	add_options_page(
+		__( 'بيانات المؤسسة', 'gemr-core' ),
+		__( 'بيانات المؤسسة', 'gemr-core' ),
+		'manage_options',
+		'gemr-core-org',
+		'gemr_core_org_page'
+	);
+}
+add_action( 'admin_menu', 'gemr_core_org_menu' );
+
+/**
+ * Settings screen.
+ */
+function gemr_core_org_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$values = wp_parse_args( (array) get_option( 'gemr_core_org', array() ), gemr_core_org_defaults() );
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'بيانات المؤسسة', 'gemr-core' ); ?></h1>
+		<p><?php esc_html_e( 'تُستخدم هذه البيانات في الهيدر والفوتر وصفحة التواصل والبيانات المنظّمة. الحقل الفارغ لا يظهر في الموقع.', 'gemr-core' ); ?></p>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'gemr_core_org_group' ); ?>
+			<table class="form-table" role="presentation">
+				<?php foreach ( gemr_core_org_fields() as $key => $def ) : ?>
+					<tr>
+						<th scope="row"><label for="gemr-org-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $def[0] ); ?></label></th>
+						<td>
+							<?php if ( 'checkbox' === $def[1] ) : ?>
+								<input type="checkbox" id="gemr-org-<?php echo esc_attr( $key ); ?>" name="gemr_core_org[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( ! empty( $values[ $key ] ) ); ?>>
+							<?php else : ?>
+								<input type="<?php echo esc_attr( $def[1] ); ?>" class="regular-text" id="gemr-org-<?php echo esc_attr( $key ); ?>" name="gemr_core_org[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $values[ $key ] ); ?>" <?php echo in_array( $def[1], array( 'url', 'email', 'tel' ), true ) ? 'dir="ltr"' : ''; ?>>
+							<?php endif; ?>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'روابط التواصل الاجتماعي', 'gemr-core' ); ?></th>
+					<td><?php gemr_core_social_field(); ?></td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+	</div>
+	<?php
+}

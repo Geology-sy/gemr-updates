@@ -1,0 +1,16 @@
+/*
+Theme Name: GEMR Strata
+Theme URI: https://geology.gov.sy/
+Author: المؤسسة العامة للجيولوجيا والثروة المعدنية
+Description: قالب الموقع الرسمي للمؤسسة العامة للجيولوجيا والثروة المعدنية. هوية "طبقات الأرض": ألوان الهوية البصرية السورية مع رموز الصخور. خفيف، بلا مكتبات خارجية، ويعمل مع إضافة GEMR Core التي تحمل البيانات والأقسام.
+Version: 1.3.3
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 8.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: gemr-strata
+Domain Path: /languages
+Update URI: https://github.com/Geology-sy/gemr-updates
+*/
+/* Styles live in assets/css/main.css. Section styles ship with the GEMR Core plugin. */

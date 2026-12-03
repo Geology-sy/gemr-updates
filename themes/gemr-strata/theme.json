@@ -1,0 +1,124 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": false,
+		"useRootPaddingAwareAlignments": false,
+		"layout": {
+			"contentSize": "760px",
+			"wideSize": "1200px"
+		},
+		"color": {
+			"custom": false,
+			"customDuotone": false,
+			"customGradient": false,
+			"defaultDuotone": false,
+			"defaultGradients": false,
+			"defaultPalette": false,
+			"duotone": [],
+			"gradients": [],
+			"palette": [
+				{ "slug": "forest-900", "color": "#002623", "name": "أخضر داكن" },
+				{ "slug": "forest-700", "color": "#054239", "name": "أخضر" },
+				{ "slug": "forest-500", "color": "#428177", "name": "أخضر فاتح" },
+				{ "slug": "wheat-100", "color": "#edebe0", "name": "قمحي فاتح" },
+				{ "slug": "wheat-400", "color": "#b9a779", "name": "قمحي" },
+				{ "slug": "wheat-600", "color": "#988561", "name": "قمحي داكن" },
+				{ "slug": "umber", "color": "#6b1f2a", "name": "أحمر داكن" },
+				{ "slug": "ink", "color": "#161616", "name": "فحمي" },
+				{ "slug": "ink-2", "color": "#3d3a3b", "name": "رمادي داكن" },
+				{ "slug": "white", "color": "#ffffff", "name": "أبيض" }
+			]
+		},
+		"typography": {
+			"customFontSize": false,
+			"dropCap": false,
+			"fontStyle": false,
+			"letterSpacing": false,
+			"textDecoration": false,
+			"textTransform": false,
+			"fluid": false,
+			"fontFamilies": [
+				{
+					"slug": "plex",
+					"name": "IBM Plex Sans Arabic",
+					"fontFamily": "\"Plex Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Plex Arabic",
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/plex-arabic-400.woff2" ],
+							"unicodeRange": "U+0600-06FF, U+200C-200F, U+FDF2, U+FDFC"
+						},
+						{
+							"fontFamily": "Plex Arabic",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/plex-arabic-700.woff2" ],
+							"unicodeRange": "U+0600-06FF, U+200C-200F, U+FDF2, U+FDFC"
+						},
+						{
+							"fontFamily": "Plex Arabic",
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/plex-latin-400.woff2" ],
+							"unicodeRange": "U+0020-007E, U+00A0, U+00AB, U+00B0, U+00B2, U+00B7, U+00BB, U+00D7, U+2013-2014, U+2018-201D, U+2022, U+2026"
+						},
+						{
+							"fontFamily": "Plex Arabic",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/plex-latin-700.woff2" ],
+							"unicodeRange": "U+0020-007E, U+00A0, U+00AB, U+00B0, U+00B2, U+00B7, U+00BB, U+00D7, U+2013-2014, U+2018-201D, U+2022, U+2026"
+						}
+					]
+				}
+			],
+			"fontSizes": [
+				{ "slug": "small", "size": "0.875rem", "name": "صغير" },
+				{ "slug": "medium", "size": "1.0625rem", "name": "عادي" },
+				{ "slug": "large", "size": "1.25rem", "name": "كبير" },
+				{ "slug": "x-large", "size": "1.75rem", "name": "عنوان" }
+			]
+		},
+		"spacing": {
+			"customSpacingSize": false,
+			"padding": false,
+			"margin": false,
+			"blockGap": null,
+			"units": [ "px", "rem", "%" ]
+		},
+		"border": {
+			"color": false,
+			"radius": false,
+			"style": false,
+			"width": false
+		},
+		"shadow": {
+			"defaultPresets": false,
+			"presets": []
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "#ffffff",
+			"text": "#161616"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--plex)",
+			"fontSize": "1.0625rem",
+			"lineHeight": "1.75"
+		},
+		"elements": {
+			"link": {
+				"color": { "text": "#054239" },
+				":hover": { "color": { "text": "#002623" } }
+			}
+		}
+	}
+}

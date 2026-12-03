@@ -1,0 +1,170 @@
+{
+"quartz-sand": {
+"ar": "الرمال الكوارتزية",
+"en": "Quartz sand",
+"color": "#4593e4",
+"sites": 31,
+"class": "خامات صناعية وإنشائية"
+},
+"gypsum": {
+"ar": "الجص",
+"en": "Gypsum",
+"color": "#0c0c0c",
+"sites": 6,
+"class": "خامات صناعية وإنشائية"
+},
+"phosphate": {
+"ar": "الفوسفات",
+"en": "Phosphate",
+"color": "#3ed53a",
+"sites": 4,
+"class": "خامات الأسمدة"
+},
+"asphalt": {
+"ar": "الإسفلت",
+"en": "Asphalt",
+"color": "#0b0b0b",
+"sites": 4,
+"class": "خامات طاقية وإنشائية"
+},
+"salt": {
+"ar": "الملح",
+"en": "Salt",
+"color": "#3db7d6",
+"sites": 25,
+"class": "خامات صناعية"
+},
+"scoria": {
+"ar": "السكوريا (الطف البركاني)",
+"en": "Scoria (volcanic tuff)",
+"color": "#0b0b0b",
+"sites": 6,
+"class": "خامات إنشائية"
+},
+"clay": {
+"ar": "الغضار",
+"en": "Clay",
+"color": "#070707",
+"sites": 12,
+"class": "خامات صناعية وإنشائية"
+},
+"zeolite": {
+"ar": "الزيوليت",
+"en": "Zeolite",
+"color": "#151515",
+"sites": 3,
+"class": "خامات صناعية"
+},
+"oil-shale": {
+"ar": "السجيل الزيتي",
+"en": "Oil shale",
+"color": "#f7d26d",
+"sites": 7,
+"class": "خامات طاقية"
+},
+"iron": {
+"ar": "الحديد",
+"en": "Iron ore",
+"color": "#6b1f2a",
+"sites": 6,
+"class": "خامات فلزية"
+},
+"cement": {
+"ar": "خامات الإسمنت",
+"en": "Cement raw materials",
+"color": "#988561",
+"sites": 15,
+"class": "خامات إنشائية"
+},
+"basalt": {
+"ar": "البازلت",
+"en": "Basalt",
+"color": "#686178",
+"sites": 3,
+"class": "خامات إنشائية"
+},
+"marble": {
+"ar": "الرخام",
+"en": "Marble",
+"color": "#f4edc3",
+"sites": 6,
+"class": "خامات إنشائية وزينة"
+},
+"trachyte": {
+"ar": "التراكيت",
+"en": "Trachyte",
+"color": "#e0b0eb",
+"sites": 3,
+"class": "خامات إنشائية"
+},
+"dolomite": {
+"ar": "الدولوميت",
+"en": "Dolomite",
+"color": "#212121",
+"sites": 15,
+"class": "خامات صناعية وإنشائية"
+},
+"tripoli": {
+"ar": "التريبوليت",
+"en": "Tripoli",
+"color": "#0d0d0d",
+"sites": 1,
+"class": "خامات صناعية"
+},
+"peat": {
+"ar": "التورب",
+"en": "Peat",
+"color": "#8a7950",
+"sites": 1,
+"class": "خامات طاقية وزراعية"
+},
+"nepheline-syenite": {
+"ar": "السيانيت النيفليني",
+"en": "Nepheline syenite",
+"color": "#cdedd2",
+"sites": 1,
+"class": "خامات صناعية"
+},
+"bentonite": {
+"ar": "البنتونايت",
+"en": "Bentonite",
+"color": "#b1f1c3",
+"sites": 3,
+"class": "خامات صناعية"
+},
+"limestone": {
+"ar": "الحجر الكلسي",
+"en": "Limestone",
+"color": "#090909",
+"sites": 5,
+"class": "خامات إنشائية وصناعية"
+},
+"potash": {
+"ar": "البوتاس",
+"en": "Potash",
+"color": "#0b0b0b",
+"sites": 0,
+"class": "خامات الأسمدة"
+},
+"magnesia": {
+"ar": "صخور المغنيزيا",
+"en": "Magnesia rocks",
+"color": "#988561",
+"sites": 0,
+"class": "خامات صناعية"
+},
+"river-gravel": {
+"ar": "الحصويات والحصى النهرية",
+"en": "River gravel and aggregates",
+"color": "#988561",
+"sites": 0,
+"class": "خامات إنشائية"
+},
+"sandstone": {
+"ar": "الحجر الرملي",
+"en": "Sandstone",
+"color": "#988561",
+"sites": 0,
+"class": "خامات إنشائية"
+}
+}

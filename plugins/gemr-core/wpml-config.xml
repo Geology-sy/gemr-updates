@@ -1,0 +1,218 @@
+<wpml-config>
+  <custom-types>
+    <custom-type translate="1">gemr_ore</custom-type>
+    <custom-type translate="1">gemr_opportunity</custom-type>
+    <custom-type translate="1">gemr_procedure</custom-type>
+    <custom-type translate="1">gemr_service</custom-type>
+    <custom-type translate="1">gemr_tender</custom-type>
+    <custom-type translate="1">gemr_notice</custom-type>
+    <custom-type translate="1">gemr_law</custom-type>
+    <custom-type translate="1">gemr_publication</custom-type>
+    <custom-type translate="1">gemr_unit</custom-type>
+  </custom-types>
+  <taxonomies>
+    <taxonomy translate="1">gemr_governorate</taxonomy>
+    <taxonomy translate="1">gemr_ore_term</taxonomy>
+    <taxonomy translate="1">gemr_unit_term</taxonomy>
+    <taxonomy translate="1">gemr_law_type</taxonomy>
+    <taxonomy translate="1">gemr_pub_type</taxonomy>
+  </taxonomies>
+  <custom-fields>
+    <custom-field action="copy">gemr_latin</custom-field>
+    <custom-field action="translate">gemr_ore_class</custom-field>
+    <custom-field action="copy">gemr_symbol</custom-field>
+    <custom-field action="copy">gemr_color</custom-field>
+    <custom-field action="translate">gemr_main_sites</custom-field>
+    <custom-field action="translate">gemr_reserve</custom-field>
+    <custom-field action="translate">gemr_reserve_source</custom-field>
+    <custom-field action="copy">gemr_approval_no</custom-field>
+    <custom-field action="copy">gemr_approval_date</custom-field>
+    <custom-field action="copy">gemr_unit</custom-field>
+    <custom-field action="copy">gemr_files</custom-field>
+    <custom-field action="translate">gemr_source</custom-field>
+    <custom-field action="copy">gemr_gallery</custom-field>
+    <custom-field action="copy">gemr_opp_type</custom-field>
+    <custom-field action="translate">gemr_site</custom-field>
+    <custom-field action="translate">gemr_area</custom-field>
+    <custom-field action="copy">gemr_status</custom-field>
+    <custom-field action="translate">gemr_where</custom-field>
+    <custom-field action="translate">gemr_duration</custom-field>
+    <custom-field action="copy">gemr_legal_basis</custom-field>
+    <custom-field action="copy">gemr_review_date</custom-field>
+    <custom-field action="copy">gemr_icon</custom-field>
+    <custom-field action="translate">gemr_audience</custom-field>
+    <custom-field action="translate">gemr_fee</custom-field>
+    <custom-field action="copy">gemr_channel</custom-field>
+    <custom-field action="copy">gemr_procedure</custom-field>
+    <custom-field action="copy">gemr_link</custom-field>
+    <custom-field action="copy">gemr_ref_no</custom-field>
+    <custom-field action="translate">gemr_tender_type</custom-field>
+    <custom-field action="copy">gemr_close_date</custom-field>
+    <custom-field action="copy">gemr_status_manual</custom-field>
+    <custom-field action="translate">gemr_book_price</custom-field>
+    <custom-field action="copy">gemr_expire_date</custom-field>
+    <custom-field action="copy">gemr_noindex</custom-field>
+    <custom-field action="copy">gemr_law_no</custom-field>
+    <custom-field action="copy">gemr_law_year</custom-field>
+    <custom-field action="copy">gemr_issue_date</custom-field>
+    <custom-field action="copy">gemr_law_status</custom-field>
+    <custom-field action="copy">gemr_amends</custom-field>
+    <custom-field action="copy">gemr_pub_year</custom-field>
+    <custom-field action="copy">gemr_scale</custom-field>
+    <custom-field action="copy">gemr_sheet_no</custom-field>
+    <custom-field action="translate">gemr_authors</custom-field>
+    <custom-field action="copy">gemr_availability</custom-field>
+    <custom-field action="copy">gemr_unit_kind</custom-field>
+    <custom-field action="translate">gemr_head_name</custom-field>
+    <custom-field action="translate">gemr_head_title</custom-field>
+    <custom-field action="copy">gemr_phone</custom-field>
+    <custom-field action="copy">gemr_email</custom-field>
+    <custom-field action="translate">gemr_address</custom-field>
+    <custom-field action="translate">gemr_hours</custom-field>
+    <custom-field action="ignore">_gemr_term_id</custom-field>
+    <custom-field action="copy">_gemr_ore_keys</custom-field>
+    <custom-field action="translate">gemr_seo_title</custom-field>
+    <custom-field action="translate">gemr_seo_desc</custom-field>
+    <custom-field action="copy">gemr_seo_noindex</custom-field>
+    <custom-field action="ignore">_gemr_import_key</custom-field>
+  </custom-fields>
+  <custom-term-fields>
+    <custom-term-field action="ignore">_gemr_post_id</custom-term-field>
+    <custom-term-field action="ignore">_gemr_gov_profile</custom-term-field>
+  </custom-term-fields>
+  <gutenberg-blocks>
+    <gutenberg-block type="gemr/hero" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="btn1Text" />
+      <key name="btn2Text" />
+      <key name="btn1Url" type="link" />
+      <key name="btn2Url" type="link" />
+      <key name="mapUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/news" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/ores" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/opportunities" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="btn2Text" />
+      <key name="linkUrl" type="link" />
+      <key name="btn2Url" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/procedures" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/numbers" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+      <key name="items">
+        <key name="*">
+          <key name="value" />
+          <key name="label" />
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="gemr/cards" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+      <key name="items">
+        <key name="*">
+          <key name="title" />
+          <key name="text" />
+          <key name="url" type="link" />
+        </key>
+      </key>
+    </gutenberg-block>
+    <gutenberg-block type="gemr/services" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/complaints" translate="1">
+      <key name="title" />
+      <key name="text" />
+      <key name="btnText" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/map" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/units" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/cta" translate="1">
+      <key name="title" />
+      <key name="text" />
+      <key name="btn1Text" />
+      <key name="btn2Text" />
+      <key name="btn1Url" type="link" />
+      <key name="btn2Url" type="link" />
+    </gutenberg-block>
+    <gutenberg-block type="gemr/contact" translate="1">
+      <key name="title" />
+    </gutenberg-block>
+  </gutenberg-blocks>
+  <admin-texts>
+    <key name="gemr_core_org">
+      <key name="state_line" />
+      <key name="ministry_name" />
+      <key name="address" />
+      <key name="hours" />
+      <key name="social">
+        <key name="*">
+          <key name="label" />
+          <key name="url" />
+        </key>
+      </key>
+      <key name="databank_label" />
+      <key name="databank_url" />
+      <key name="library_label" />
+      <key name="library_url" />
+      <key name="complaints" />
+      <key name="track" />
+    </key>
+    <key name="gemr_core_ore_meta">
+      <key name="*">
+        <key name="ar" />
+        <key name="class" />
+      </key>
+    </key>
+    <key name="theme_mods_gemr-strata">
+      <key name="gemr_footer_about" />
+    </key>
+  </admin-texts>
+</wpml-config>
