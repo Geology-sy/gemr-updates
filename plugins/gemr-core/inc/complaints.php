@@ -794,6 +794,28 @@ function gemr_core_complaints_desk_headers() {
 add_action( 'template_redirect', 'gemr_core_complaints_desk_headers' );
 
 /**
+ * WordPress guesses a page for an unknown address (redirect_canonical); it must never send anyone
+ * to the officers' desk that way (the old «Complain» page /complain/ went there). Such guesses go
+ * to the complaints form instead. The desk's own address is not affected.
+ *
+ * @param string|false $url       Address WordPress is about to redirect to.
+ * @param string       $requested Address asked for.
+ */
+function gemr_core_complaints_no_desk_guess( $url, $requested ) {
+	$id = (int) get_option( 'gemr_desk_page_id' );
+	if ( ! $id || ! $url || ! is_404() ) {
+		return $url;
+	}
+	$desk = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_PATH ) );
+	if ( '' !== $desk && untrailingslashit( (string) wp_parse_url( (string) $url, PHP_URL_PATH ) ) === $desk && untrailingslashit( (string) wp_parse_url( (string) $requested, PHP_URL_PATH ) ) !== $desk ) {
+		$form = (int) gemr_core_complaints_opt( 'form_page' );
+		return $form ? (string) get_permalink( $form ) : false;
+	}
+	return $url;
+}
+add_filter( 'redirect_canonical', 'gemr_core_complaints_no_desk_guess', 10, 2 );
+
+/**
  * Keeps the desk page out of sitemaps.
  *
  * @param array $args Query arguments.
