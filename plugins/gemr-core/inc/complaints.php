@@ -892,22 +892,41 @@ function gemr_core_complaints_menu() {
 add_action( 'admin_menu', 'gemr_core_complaints_menu' );
 
 /**
- * A published page that already holds one of these shortcodes, or has one of these addresses.
+ * Whether a page holds any of these shortcodes.
+ *
+ * @param WP_Post  $page       Page.
+ * @param string[] $shortcodes Shortcodes.
+ */
+function gemr_core_complaints_page_has( $page, array $shortcodes ) {
+	foreach ( $shortcodes as $tag ) {
+		if ( has_shortcode( (string) $page->post_content, $tag ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * A published page that already holds one of these shortcodes, or has one of these addresses;
+ * never one of the pages in $skip, nor one that holds a shortcode in $avoid (each page has one job).
  *
  * @param string[] $slugs      Page slugs to look for.
  * @param string[] $shortcodes Shortcodes to look for.
+ * @param int[]    $skip       Pages already given another job.
+ * @param string[] $avoid      Shortcodes of the other jobs.
  */
-function gemr_core_complaints_find_page( array $slugs, array $shortcodes ) {
+function gemr_core_complaints_find_page( array $slugs, array $shortcodes, array $skip = array(), array $avoid = array() ) {
+	$fits = static function ( $page ) use ( $skip, $avoid ) {
+		return $page instanceof WP_Post && 'publish' === $page->post_status && ! in_array( (int) $page->ID, $skip, true ) && ! gemr_core_complaints_page_has( $page, $avoid );
+	};
 	foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $page ) {
-		foreach ( $shortcodes as $tag ) {
-			if ( has_shortcode( (string) $page->post_content, $tag ) ) {
-				return $page;
-			}
+		if ( $fits( $page ) && gemr_core_complaints_page_has( $page, $shortcodes ) ) {
+			return $page;
 		}
 	}
 	foreach ( $slugs as $slug ) {
 		$page = get_page_by_path( $slug );
-		if ( $page instanceof WP_Post && 'publish' === $page->post_status ) {
+		if ( $fits( $page ) ) {
 			return $page;
 		}
 	}
@@ -933,10 +952,29 @@ function gemr_core_complaints_create_pages() {
 		'track_page' => 'gg_feedback_track',
 		'desk_page'  => 'gemr_complaints_desk',
 	);
+	// The desk never shares a page with the public form or tracking: take it off such pages first.
+	$public = array_merge( $pages['form_page'][2], $pages['track_page'][2] );
+	foreach ( get_pages( array( 'post_status' => 'publish' ) ) as $shared ) {
+		if ( has_shortcode( (string) $shared->post_content, 'gemr_complaints_desk' ) && gemr_core_complaints_page_has( $shared, $public ) ) {
+			wp_update_post(
+				array(
+					'ID'           => $shared->ID,
+					'post_content' => (string) preg_replace( '#\s*(<!-- wp:shortcode -->\s*)?\[gemr_complaints_desk\](\s*<!-- /wp:shortcode -->)?#', '', (string) $shared->post_content ),
+				)
+			);
+			++$made;
+		}
+	}
+	$used = array();
 	foreach ( $pages as $key => $page ) {
+		$avoid   = 'desk_page' === $key ? $public : array();
 		$current = 'desk_page' === $key ? (int) get_option( 'gemr_desk_page_id' ) : (int) ( $opts[ $key ] ?? 0 );
-		$post    = $current && 'publish' === get_post_status( $current ) ? get_post( $current ) : gemr_core_complaints_find_page( $page[1], $page[2] );
-		$block   = '<!-- wp:shortcode -->[' . $codes[ $key ] . ']<!-- /wp:shortcode -->';
+		$post    = $current ? get_post( $current ) : null;
+		// The page saved for this job is kept only if it is published and does not do another job.
+		if ( ! $post instanceof WP_Post || 'publish' !== $post->post_status || in_array( (int) $post->ID, $used, true ) || gemr_core_complaints_page_has( $post, $avoid ) ) {
+			$post = gemr_core_complaints_find_page( $page[1], $page[2], $used, $avoid );
+		}
+		$block = '<!-- wp:shortcode -->[' . $codes[ $key ] . ']<!-- /wp:shortcode -->';
 		if ( $post instanceof WP_Post ) {
 			$has = false;
 			foreach ( $page[2] as $tag ) {
@@ -983,6 +1021,7 @@ function gemr_core_complaints_create_pages() {
 		} else {
 			$opts[ $key ] = $id;
 		}
+		$used[] = (int) $id;
 	}
 	update_option( 'gemr_core_complaints', $opts );
 	// The header, footer and home links to the form and tracking pages, if not set by hand.
@@ -1027,10 +1066,12 @@ function gemr_core_complaints_save() {
 	foreach ( array( 'form_page', 'track_page' ) as $key ) {
 		$opts[ $key ] = isset( $_POST[ 'gemr_' . $key ] ) ? absint( $_POST[ 'gemr_' . $key ] ) : 0;
 	}
+	$desk  = isset( $_POST['gemr_desk_page'] ) ? absint( $_POST['gemr_desk_page'] ) : 0;
+	$clash = $desk && in_array( $desk, array( (int) $opts['form_page'], (int) $opts['track_page'] ), true );
 	update_option( 'gemr_core_complaints', $opts );
-	update_option( 'gemr_desk_page_id', isset( $_POST['gemr_desk_page'] ) ? absint( $_POST['gemr_desk_page'] ) : 0, false );
+	update_option( 'gemr_desk_page_id', $clash ? 0 : $desk, false ); // The desk needs a page of its own.
 	gemr_core_audit( 'complaints_settings', 'option', 0 );
-	wp_safe_redirect( add_query_arg( 'gemr_msg', 'saved', $back ) );
+	wp_safe_redirect( add_query_arg( 'gemr_msg', $clash ? 'clash' : 'saved', $back ) );
 	exit;
 }
 add_action( 'admin_init', 'gemr_core_complaints_save' );
@@ -1063,7 +1104,9 @@ function gemr_core_complaints_page() {
 	};
 	echo '<div class="wrap"><h1>' . esc_html__( 'الشكاوى', 'gemr-core' ) . '</h1>';
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- messages only.
-	if ( isset( $_GET['gemr_msg'] ) ) {
+	if ( isset( $_GET['gemr_msg'] ) && 'clash' === $_GET['gemr_msg'] ) {
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'حُفظت الإعدادات، عدا صفحة مكتب الشكاوى: يجب أن تكون صفحة مستقلة، لا صفحة النموذج أو المتابعة. اتركها «لا شيء» واضغط «تجهيز الصفحات» لتُنشأ.', 'gemr-core' ) . '</p></div>';
+	} elseif ( isset( $_GET['gemr_msg'] ) ) {
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'حُفظت الإعدادات.', 'gemr-core' ) . '</p></div>';
 	}
 	if ( isset( $_GET['gemr_made'] ) ) {
