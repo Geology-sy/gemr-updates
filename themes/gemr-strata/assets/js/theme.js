@@ -37,9 +37,16 @@
 	} );
 
 	document.addEventListener( 'click', function ( e ) {
+		var native = e.target.closest( '[data-gemr-native]' );
+		if ( native && navigator.share ) {
+			var box = native.closest( '.gemr-share' );
+			navigator.share( { title: box.getAttribute( 'data-title' ) || document.title, url: box.getAttribute( 'data-url' ) || window.location.href } ).catch( function () {} );
+			return;
+		}
 		var copy = e.target.closest( '[data-gemr-copy]' );
 		if ( copy && navigator.clipboard ) {
-			navigator.clipboard.writeText( window.location.href ).then( function () {
+			var bar = copy.closest( '.gemr-share' );
+			navigator.clipboard.writeText( ( bar && bar.getAttribute( 'data-url' ) ) || window.location.href ).then( function () {
 				var done = copy.getAttribute( 'data-done' );
 				if ( done ) { copy.textContent = done; }
 			} );
@@ -49,4 +56,7 @@
 			window.print();
 		}
 	} );
+	if ( navigator.share ) { // Phones: show the share-sheet button.
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-gemr-native]' ), function ( b ) { b.hidden = false; } );
+	}
 } )();

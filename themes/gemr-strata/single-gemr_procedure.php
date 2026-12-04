@@ -50,6 +50,7 @@ while ( have_posts() ) {
 					<?php echo $gemr_files; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by gemr_strata_files(). ?>
 				</section>
 			<?php endif; ?>
+			<?php gemr_strata_share(); ?>
 		</article>
 		<aside class="gemr-layout-aside">
 			<?php if ( '' !== $gemr_where ) : ?>

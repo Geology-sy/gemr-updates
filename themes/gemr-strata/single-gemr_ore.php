@@ -90,6 +90,7 @@ while ( have_posts() ) {
 					echo '<div id="' . esc_attr( $gemr_ids[ $gemr_key ] ) . '" class="gemr-inner">' . $gemr_html[ $gemr_key ] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in section templates.
 				}
 			}
+			gemr_strata_share();
 			?>
 		</article>
 		<aside class="gemr-layout-aside">

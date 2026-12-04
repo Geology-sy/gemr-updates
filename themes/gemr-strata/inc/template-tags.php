@@ -495,3 +495,41 @@ function gemr_strata_table_scroll( $content ) {
 	return (string) preg_replace( '/<figure(?![^>]*\btabindex=)([^>]*\bclass="[^"]*\bwp-block-table\b)/', '<figure tabindex="0"$1', (string) $content );
 }
 add_filter( 'the_content', 'gemr_strata_table_scroll', 20 );
+
+/**
+ * Share bar under a page: the phone's own share sheet where there is one, WhatsApp, Telegram, Facebook, X,
+ * copy the link, print. Plain links (no outside scripts). Switched off in Settings > Organisation.
+ */
+function gemr_strata_share() {
+	if ( function_exists( 'gemr_core_org' ) && ! gemr_core_org( 'share_bar' ) ) {
+		return;
+	}
+	if ( is_singular() ) {
+		$url   = (string) get_permalink();
+		$title = wp_strip_all_tags( get_the_title() );
+	} else {
+		$term  = get_queried_object();
+		$url   = $term instanceof WP_Term ? (string) get_term_link( $term ) : home_url( '/' );
+		$title = wp_strip_all_tags( single_term_title( '', false ) );
+	}
+	$links = array(
+		'WhatsApp' => 'https://wa.me/?text=' . rawurlencode( $title . "\n" . $url ),
+		'Telegram' => 'https://t.me/share/url?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title ),
+		'Facebook' => 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url ),
+		'X'        => 'https://x.com/intent/post?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title ),
+	);
+	echo '<div class="gemr-share" data-url="' . esc_url( $url ) . '" data-title="' . esc_attr( $title ) . '">';
+	echo '<strong>' . esc_html__( 'مشاركة', 'gemr-strata' ) . '</strong>';
+	echo '<button type="button" class="gemr-btn gemr-btn-outline" data-gemr-native hidden>' . esc_html__( 'مشاركة عبر الهاتف', 'gemr-strata' ) . '</button>';
+	foreach ( $links as $name => $href ) {
+		printf(
+			'<a class="gemr-btn gemr-btn-outline" href="%1$s" target="_blank" rel="noopener">%2$s<span class="screen-reader-text"> %3$s</span></a>',
+			esc_url( $href ),
+			esc_html( $name ),
+			esc_html__( '(يفتح في نافذة جديدة)', 'gemr-strata' )
+		);
+	}
+	echo '<button type="button" class="gemr-btn gemr-btn-outline" data-gemr-copy data-done="' . esc_attr__( 'نُسخ الرابط', 'gemr-strata' ) . '">' . esc_html__( 'نسخ الرابط', 'gemr-strata' ) . '</button>';
+	echo '<button type="button" class="gemr-btn gemr-btn-outline" data-gemr-print>' . esc_html__( 'طباعة', 'gemr-strata' ) . '</button>';
+	echo '</div>';
+}

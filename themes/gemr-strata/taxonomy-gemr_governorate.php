@@ -158,5 +158,8 @@ foreach ( array_keys( $gemr_parts ) as $gemr_key ) {
 	$gemr_flow[] = '<div class="gemr-part-' . esc_attr( $gemr_key ) . '">' . $gemr_html[ $gemr_key ] . '</div>';
 }
 $gemr_flush( $gemr_flow );
+echo '<div class="gemr-container gemr-share-wrap">';
+gemr_strata_share();
+echo '</div>';
 
 get_footer();

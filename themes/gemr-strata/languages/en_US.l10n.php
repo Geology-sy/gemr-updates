@@ -115,5 +115,7 @@ return array(
 		'أقسام الموقع' => 'Site sections',
 		'أخبار المؤسسة ونشاطاتها.' => 'News and activities of the Establishment.',
 		'الشريط العلوي' => 'Top bar',
+		'مشاركة عبر الهاتف' => 'Share from your phone',
+		'(يفتح في نافذة جديدة)' => '(opens in a new window)',
 	),
 );

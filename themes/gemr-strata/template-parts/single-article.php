@@ -95,12 +95,7 @@ if ( function_exists( 'gemr_core_strata' ) ) {
 			</section>
 		<?php endif; ?>
 
-		<div class="gemr-share">
-			<strong><?php esc_html_e( 'مشاركة', 'gemr-strata' ); ?></strong>
-			<button type="button" class="gemr-btn gemr-btn-outline" data-gemr-copy data-done="<?php esc_attr_e( 'نُسخ الرابط', 'gemr-strata' ); ?>"><?php esc_html_e( 'نسخ الرابط', 'gemr-strata' ); ?></button>
-			<a class="gemr-btn gemr-btn-outline" rel="noopener" href="<?php echo esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( get_permalink() ) ); ?>">Facebook</a>
-			<button type="button" class="gemr-btn gemr-btn-outline" data-gemr-print><?php esc_html_e( 'طباعة', 'gemr-strata' ); ?></button>
-		</div>
+		<?php gemr_strata_share(); ?>
 	</article>
 
 	<?php if ( $gemr_latest ) : ?>

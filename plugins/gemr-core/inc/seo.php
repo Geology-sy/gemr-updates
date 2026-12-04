@@ -406,6 +406,131 @@ function gemr_core_seo_complete( $post, $text ) {
 	return rtrim( $text, '.' ) . __( '. ', 'gemr-core' ) . $facts . __( '.', 'gemr-core' );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Site icon and link-preview pictures                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The establishment's emblem as the site icon (browser tab, search results, phone home screen) until one is
+ * chosen in Appearance > Customise > Site identity, which then takes over.
+ *
+ * @param string $url  Icon chosen in the dashboard, or ''.
+ * @param int    $size Size asked for.
+ */
+function gemr_core_site_icon_fallback( $url, $size ) {
+	if ( '' !== (string) $url ) {
+		return $url;
+	}
+	foreach ( array( 32, 180, 192, 270, 512 ) as $have ) {
+		if ( (int) $size <= $have ) {
+			return GEMR_CORE_URL . 'assets/icons/icon-' . $have . '.png';
+		}
+	}
+	return GEMR_CORE_URL . 'assets/icons/icon-512.png';
+}
+add_filter( 'get_site_icon_url', 'gemr_core_site_icon_fallback', 10, 2 );
+
+/**
+ * /favicon.ico: the emblem itself rather than WordPress's logo, when no site icon is chosen.
+ */
+function gemr_core_favicon_ico() {
+	if ( get_option( 'site_icon' ) || ! is_readable( GEMR_CORE_DIR . 'assets/icons/favicon.ico' ) ) {
+		return;
+	}
+	header( 'Content-Type: image/x-icon' );
+	header( 'Cache-Control: public, max-age=2592000' );
+	readfile( GEMR_CORE_DIR . 'assets/icons/favicon.ico' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- bundled icon.
+	exit;
+}
+add_action( 'do_faviconico', 'gemr_core_favicon_ico' );
+
+/**
+ * A picture from the media library as [url, width, height, alt], or null.
+ *
+ * @param int $id Attachment ID.
+ */
+function gemr_core_share_attachment( $id ) {
+	$src = $id ? wp_get_attachment_image_src( (int) $id, 'full' ) : false;
+	if ( ! $src ) {
+		return null;
+	}
+	if ( $src[1] > 1600 ) {
+		$large = wp_get_attachment_image_src( (int) $id, 'large' );
+		$src   = $large && $large[1] >= 1000 ? $large : $src;
+	}
+	return array( (string) $src[0], (int) $src[1], (int) $src[2], trim( (string) get_post_meta( (int) $id, '_wp_attachment_image_alt', true ) ) );
+}
+
+/**
+ * The picture shown when the current page is shared, in this order: the item's featured image, the first
+ * picture of a news gallery or of the text, the default set in Settings > Organisation, then the bundled
+ * picture of the section (emblem, name and section on the identity colours, 1200x630).
+ *
+ * @return array{0:string,1:int,2:int,3:string} URL, width, height, description.
+ */
+function gemr_core_share_image() {
+	static $image = null;
+	if ( null !== $image ) {
+		return $image;
+	}
+	$id = is_singular() ? get_queried_object_id() : 0;
+	if ( $id ) {
+		$candidates = array( (int) get_post_thumbnail_id( $id ) );
+		$gallery    = gemr_core_get( $id, 'gemr_gallery' );
+		$gallery    = array_filter( array_map( 'absint', is_array( $gallery ) ? $gallery : explode( ',', (string) $gallery ) ) );
+		if ( $gallery ) {
+			$candidates[] = (int) reset( $gallery );
+		}
+		if ( preg_match( '/wp-image-(\d+)/', (string) get_post_field( 'post_content', $id ), $m ) ) {
+			$candidates[] = (int) $m[1];
+		}
+		foreach ( $candidates as $candidate ) {
+			$found = gemr_core_share_attachment( $candidate );
+			if ( $found && $found[1] >= 200 && $found[2] >= 200 ) { // Smaller pictures make poor previews.
+				$found[3] = '' !== $found[3] ? $found[3] : wp_strip_all_tags( get_the_title( $id ) );
+				return $image = $found;
+			}
+		}
+	}
+	$set = (string) gemr_core_org( 'share_image' );
+	if ( '' !== $set ) {
+		$found = gemr_core_share_attachment( attachment_url_to_postid( $set ) );
+		return $image = $found ? $found : array( $set, 0, 0, get_bloginfo( 'name' ) );
+	}
+	$section = 'default';
+	if ( is_singular() ) {
+		$section = (string) get_post_type( $id );
+	} elseif ( is_post_type_archive() ) {
+		$section = (string) get_query_var( 'post_type' );
+	} elseif ( is_tax( 'gemr_governorate' ) ) {
+		$section = 'gemr_governorate';
+	} elseif ( is_home() || is_category() ) {
+		$section = 'post';
+	}
+	$lang = 'ar' === substr( get_locale(), 0, 2 ) ? 'ar' : 'en';
+	$file = 'assets/share/' . $lang . '-' . sanitize_key( $section ) . '.jpg';
+	if ( ! is_readable( GEMR_CORE_DIR . $file ) ) {
+		$file = 'assets/share/' . $lang . '-default.jpg';
+	}
+	$about = 'default' === $section ? '' : gemr_core_archive_seo( $section )[0];
+	return $image = array( GEMR_CORE_URL . $file, 1200, 630, get_bloginfo( 'name' ) . ( '' !== $about ? ' – ' . $about : '' ) );
+}
+
+/**
+ * The emblem as the organisation's logo for search engines: square, at least 112 pixels, on white.
+ *
+ * @return array<string,mixed>
+ */
+function gemr_core_schema_logo() {
+	$url = get_site_icon_url( 512 );
+	return array(
+		'@type'  => 'ImageObject',
+		'url'    => $url,
+		'width'  => 512,
+		'height' => 512,
+	);
+}
+
 /**
  * Open Graph locale for the current language.
  */
@@ -454,16 +579,9 @@ function gemr_core_head_tags() {
 	$desc  = gemr_core_meta_description();
 	$url   = gemr_core_canonical();
 	$title = wp_get_document_title();
-	$image = '';
-	if ( is_singular() && has_post_thumbnail() ) {
-		$image = (string) get_the_post_thumbnail_url( null, 'large' );
-	}
-	if ( '' === $image && has_custom_logo() ) {
-		$image = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' );
-	}
-	if ( '' === $image && is_readable( GEMR_CORE_DIR . 'assets/img/hero-bg.webp' ) ) {
-		$image = GEMR_CORE_URL . 'assets/img/hero-bg.webp';
-	}
+	$image = gemr_core_share_image();
+	$post  = is_singular() ? get_queried_object() : null;
+	$news  = $post instanceof WP_Post && 'post' === $post->post_type;
 
 	if ( '' !== $desc ) {
 		echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
@@ -487,7 +605,7 @@ function gemr_core_head_tags() {
 	}
 	echo '<meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '">' . "\n";
 	echo '<meta property="og:locale" content="' . esc_attr( gemr_core_og_locale() ) . '">' . "\n";
-	echo '<meta property="og:type" content="' . ( is_singular( 'post' ) ? 'article' : 'website' ) . '">' . "\n";
+	echo '<meta property="og:type" content="' . ( $news ? 'article' : 'website' ) . '">' . "\n";
 	echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
 	if ( '' !== $desc ) {
 		echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
@@ -495,10 +613,29 @@ function gemr_core_head_tags() {
 	if ( '' !== $url ) {
 		echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
 	}
-	if ( '' !== $image ) {
-		echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+	echo '<meta property="og:image" content="' . esc_url( $image[0] ) . '">' . "\n";
+	if ( $image[1] && $image[2] ) {
+		echo '<meta property="og:image:width" content="' . (int) $image[1] . '">' . "\n";
+		echo '<meta property="og:image:height" content="' . (int) $image[2] . '">' . "\n";
 	}
-	echo '<meta name="twitter:card" content="' . ( '' !== $image ? 'summary_large_image' : 'summary' ) . '">' . "\n";
+	if ( '' !== $image[3] ) {
+		echo '<meta property="og:image:alt" content="' . esc_attr( $image[3] ) . '">' . "\n";
+	}
+	if ( $news ) {
+		echo '<meta property="article:published_time" content="' . esc_attr( get_the_date( 'c', $post ) ) . '">' . "\n";
+		echo '<meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( 'c', $post ) ) . '">' . "\n";
+		$cats = get_the_category( $post->ID );
+		if ( $cats ) {
+			echo '<meta property="article:section" content="' . esc_attr( $cats[0]->name ) . '">' . "\n";
+		}
+	}
+	// X reads Open Graph, but only its own tags for the card type; title and picture are repeated for older readers.
+	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+	echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
+	if ( '' !== $desc ) {
+		echo '<meta name="twitter:description" content="' . esc_attr( $desc ) . '">' . "\n";
+	}
+	echo '<meta name="twitter:image" content="' . esc_url( $image[0] ) . '">' . "\n";
 
 	$graph = gemr_core_schema_graph();
 	if ( $graph ) {
@@ -523,8 +660,9 @@ function gemr_core_schema_org() {
 		'name'  => get_bloginfo( 'name' ),
 		'url'   => home_url( '/' ),
 	);
-	if ( has_custom_logo() ) {
-		$org['logo'] = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' );
+	$org['logo'] = gemr_core_schema_logo();
+	if ( is_front_page() ) {
+		$org['image'] = gemr_core_share_image()[0];
 	}
 	$same = array_values( array_filter( wp_list_pluck( gemr_core_social(), 'url' ) ) );
 	if ( $same ) {
@@ -678,13 +816,26 @@ function gemr_core_schema_graph() {
 		$base['description'] = $desc;
 	}
 	$publisher = array( '@id' => home_url( '/#organization' ) );
+	$share     = gemr_core_share_image();
+	$picture   = array_filter(
+		array(
+			'@type'  => 'ImageObject',
+			'url'    => $share[0],
+			'width'  => $share[1],
+			'height' => $share[2],
+		)
+	);
 
 	switch ( $post->post_type ) {
 		case 'post':
-			$node = array( '@type' => 'NewsArticle', 'headline' => get_the_title( $id ), 'publisher' => $publisher, 'author' => $publisher ) + $base;
-			if ( has_post_thumbnail( $id ) ) {
-				$node['image'] = get_the_post_thumbnail_url( $id, 'large' );
-			}
+			$node = array(
+				'@type'     => 'NewsArticle',
+				'headline'  => mb_substr( wp_strip_all_tags( get_the_title( $id ) ), 0, 110 ),
+				'publisher' => $publisher,
+				'author'    => $publisher,
+				'image'     => $picture,
+				'mainEntityOfPage' => get_permalink( $id ),
+			) + $base;
 			break;
 		case 'gemr_procedure':
 		case 'gemr_service':
@@ -722,8 +873,11 @@ function gemr_core_schema_graph() {
 		case 'gemr_ore':
 			$node = array(
 				'@type'     => 'Article',
-				'headline'  => get_the_title( $id ),
+				'headline'  => mb_substr( wp_strip_all_tags( get_the_title( $id ) ), 0, 110 ),
 				'publisher' => $publisher,
+				'author'    => $publisher,
+				'image'     => $picture,
+				'mainEntityOfPage' => get_permalink( $id ),
 				'about'     => array( '@type' => 'DefinedTerm', 'name' => get_the_title( $id ) ),
 			) + $base;
 			$latin = (string) gemr_core_get( $id, 'gemr_latin' );

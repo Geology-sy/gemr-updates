@@ -104,6 +104,7 @@ while ( have_posts() ) {
 					echo 'services' === $gemr_key ? $gemr_html[ $gemr_key ] : '<div class="gemr-inner">' . $gemr_html[ $gemr_key ] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above and in section templates.
 				}
 			}
+			gemr_strata_share();
 			?>
 		</article>
 		<aside class="gemr-layout-aside">

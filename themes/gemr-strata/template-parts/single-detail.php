@@ -83,6 +83,7 @@ gemr_strata_toc( $gemr_sections['toc'] );
 				<?php echo $gemr_files; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by gemr_strata_files(). ?>
 			</section>
 		<?php endif; ?>
+		<?php gemr_strata_share(); ?>
 	</article>
 	<?php if ( $gemr_others && $gemr_object ) : ?>
 		<aside class="gemr-layout-aside">

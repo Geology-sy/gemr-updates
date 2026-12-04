@@ -31,6 +31,8 @@ function gemr_core_org_fields() {
 		'seo_home_desc'  => array( __( 'محركات البحث: وصف الموقع (حتى 160 حرفاً)', 'gemr-core' ), 'textarea' ),
 		'google_verify'  => array( __( 'رمز التحقق من Google Search Console', 'gemr-core' ), 'verify' ),
 		'bing_verify'    => array( __( 'رمز التحقق من Bing Webmaster Tools', 'gemr-core' ), 'verify' ),
+		'share_image'    => array( __( 'المشاركة: صورة افتراضية لكل الصفحات (1200×630، اتركها فارغة لصور الأقسام الجاهزة)', 'gemr-core' ), 'url' ),
+		'share_bar'      => array( __( 'المشاركة: أزرار المشاركة أسفل الأخبار والخامات والفرص والصفحات المشابهة', 'gemr-core' ), 'checkbox' ),
 	);
 }
 
@@ -60,6 +62,8 @@ function gemr_core_org_defaults() {
 		'seo_home_desc'  => 'الخامات المعدنية في المحافظات السورية، وفرص الاستثمار التعديني، وإجراءات التراخيص المقلعية، والخدمات المخبرية والخرائط والمنشورات الجيولوجية.',
 		'google_verify'  => 'RMUX1Zqss3jCxzrgp8gtRyItL17TnaV5qI3Q_22G_iI', // Search Console, property https://geology.gov.sy/ (public).
 		'bing_verify'    => '',
+		'share_image'    => '',
+		'share_bar'      => 1,
 	);
 }
 
