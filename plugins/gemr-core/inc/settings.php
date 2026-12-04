@@ -26,6 +26,11 @@ function gemr_core_org_fields() {
 		'library_label'  => array( __( 'زر الهيدر الثاني: النص', 'gemr-core' ), 'text' ),
 		'library_url'    => array( __( 'زر الهيدر الثاني: الرابط (المكتبة الرقمية، موقع منفصل)', 'gemr-core' ), 'url' ),
 		'ai_training'   => array( __( 'السماح لزواحف تدريب نماذج الذكاء الاصطناعي (GPTBot، ClaudeBot، CCBot…)', 'gemr-core' ), 'checkbox' ),
+		'seo_name'       => array( __( 'محركات البحث: الاسم بعد عنوان كل صفحة (قصير)', 'gemr-core' ), 'text' ),
+		'seo_home_title' => array( __( 'محركات البحث: عنوان الصفحة الرئيسية', 'gemr-core' ), 'text' ),
+		'seo_home_desc'  => array( __( 'محركات البحث: وصف الموقع (حتى 160 حرفاً)', 'gemr-core' ), 'textarea' ),
+		'google_verify'  => array( __( 'رمز التحقق من Google Search Console', 'gemr-core' ), 'verify' ),
+		'bing_verify'    => array( __( 'رمز التحقق من Bing Webmaster Tools', 'gemr-core' ), 'verify' ),
 	);
 }
 
@@ -50,6 +55,11 @@ function gemr_core_org_defaults() {
 		'library_label'  => 'المكتبة الرقمية',
 		'library_url'    => '',
 		'ai_training'   => 1,
+		'seo_name'       => 'المؤسسة العامة للجيولوجيا',
+		'seo_home_title' => 'المؤسسة العامة للجيولوجيا والثروة المعدنية في سوريا',
+		'seo_home_desc'  => 'الخامات المعدنية في المحافظات السورية، وفرص الاستثمار التعديني، وإجراءات التراخيص المقلعية، والخدمات المخبرية والخرائط والمنشورات الجيولوجية.',
+		'google_verify'  => '',
+		'bing_verify'    => '',
 	);
 }
 
@@ -82,6 +92,14 @@ function gemr_core_org_sanitize( $input ) {
 				break;
 			case 'checkbox':
 				$out[ $key ] = empty( $raw ) ? 0 : 1;
+				break;
+			case 'textarea':
+				$out[ $key ] = sanitize_textarea_field( (string) $raw );
+				break;
+			case 'verify':
+				// The code alone, or the whole <meta …content="code"> tag as the console shows it.
+				$raw         = preg_match( '/content=["\']([^"\']+)/i', (string) $raw, $m ) ? $m[1] : (string) $raw;
+				$out[ $key ] = (string) preg_replace( '/[^A-Za-z0-9_\-]/', '', $raw );
 				break;
 			default:
 				$out[ $key ] = sanitize_text_field( (string) $raw );
@@ -164,6 +182,11 @@ function gemr_core_org_page() {
 						<td>
 							<?php if ( 'checkbox' === $def[1] ) : ?>
 								<input type="checkbox" id="gemr-org-<?php echo esc_attr( $key ); ?>" name="gemr_core_org[<?php echo esc_attr( $key ); ?>]" value="1" <?php checked( ! empty( $values[ $key ] ) ); ?>>
+							<?php elseif ( 'textarea' === $def[1] ) : ?>
+								<textarea class="large-text" rows="3" id="gemr-org-<?php echo esc_attr( $key ); ?>" name="gemr_core_org[<?php echo esc_attr( $key ); ?>]"><?php echo esc_textarea( $values[ $key ] ); ?></textarea>
+							<?php elseif ( 'verify' === $def[1] ) : ?>
+								<input type="text" class="regular-text" dir="ltr" id="gemr-org-<?php echo esc_attr( $key ); ?>" name="gemr_core_org[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $values[ $key ] ); ?>" placeholder="<meta name=&quot;…&quot; content=&quot;…&quot;>">
+								<p class="description"><?php esc_html_e( 'الصق الوسم كما تعطيه الخدمة أو الرمز وحده، ثم احفظ واضغط «تحقق» هناك.', 'gemr-core' ); ?></p>
 							<?php else : ?>
 								<input type="<?php echo esc_attr( $def[1] ); ?>" class="regular-text" id="gemr-org-<?php echo esc_attr( $key ); ?>" name="gemr_core_org[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $values[ $key ] ); ?>" <?php echo in_array( $def[1], array( 'url', 'email', 'tel' ), true ) ? 'dir="ltr"' : ''; ?>>
 							<?php endif; ?>

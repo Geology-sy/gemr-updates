@@ -58,7 +58,6 @@ function gemr_core_security_headers() {
 		return;
 	}
 	header( 'X-Content-Type-Options: nosniff' );
-	header( 'X-Frame-Options: SAMEORIGIN' );
 	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 	header( 'Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()' );
 	if ( is_ssl() ) {
@@ -73,9 +72,9 @@ function gemr_core_security_headers() {
 	 * @param string $policy Policy.
 	 */
 	$csp = (string) apply_filters( 'gemr_core_csp', '' );
-	if ( '' !== $csp ) {
-		header( 'Content-Security-Policy: ' . $csp );
-	}
+	// Framing through CSP frame-ancestors, not X-Frame-Options: the server may already send that header
+	// with another value, and two different values make browsers refuse every frame.
+	header( 'Content-Security-Policy: ' . ( '' !== $csp ? $csp : "frame-ancestors 'self'" ) );
 }
 add_action( 'send_headers', 'gemr_core_security_headers' );
 

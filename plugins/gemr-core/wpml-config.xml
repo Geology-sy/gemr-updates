@@ -204,6 +204,9 @@
       <key name="library_url" />
       <key name="complaints" />
       <key name="track" />
+      <key name="seo_name" />
+      <key name="seo_home_title" />
+      <key name="seo_home_desc" />
     </key>
     <key name="gemr_core_ore_meta">
       <key name="*">

@@ -13,6 +13,9 @@ get_header();
 $gemr_type  = is_post_type_archive() ? (string) get_query_var( 'post_type' ) : '';
 $gemr_title = is_post_type_archive() ? post_type_archive_title( '', false ) : single_term_title( '', false );
 $gemr_lead  = is_tax() ? wp_strip_all_tags( term_description() ) : '';
+if ( '' === $gemr_lead && '' !== $gemr_type && function_exists( 'gemr_core_archive_seo' ) ) {
+	$gemr_lead = gemr_core_archive_seo( $gemr_type )[1]; // One sentence on what the section holds (Interface phrases).
+}
 
 gemr_strata_page_head(
 	array(
