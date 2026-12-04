@@ -239,7 +239,7 @@ function gemr_core_geo_map( array $args = array() ) {
 		$out .= '<div class="gemr-geo-stage">'; // The corner tools and the legend panel are placed over the drawing.
 	}
 
-	$out .= sprintf( '<svg class="gemr-geo-svg" viewBox="0 0 %d %d" role="img" aria-label="%s" focusable="false">', (int) $geo['w'], (int) $geo['h'], esc_attr__( 'خريطة سورية مع مواقع الخامات', 'gemr-core' ) );
+	$out .= sprintf( '<svg class="gemr-geo-svg" viewBox="0 0 %d %d" role="group" aria-label="%s">', (int) $geo['w'], (int) $geo['h'], esc_attr__( 'خريطة سورية مع مواقع الخامات', 'gemr-core' ) );
 	if ( ! empty( $geo['sea'] ) ) {
 		$out .= '<path class="gemr-geo-sea" d="' . esc_attr( $geo['sea'] ) . '"/>';
 	}

@@ -114,5 +114,6 @@ return array(
 		'ابحث عنها، أو اختر قسماً من أقسام الموقع.' => 'Search for it, or choose one of the site\'s sections.',
 		'أقسام الموقع' => 'Site sections',
 		'أخبار المؤسسة ونشاطاتها.' => 'News and activities of the Establishment.',
+		'الشريط العلوي' => 'Top bar',
 	),
 );

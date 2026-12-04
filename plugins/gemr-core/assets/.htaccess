@@ -1,0 +1,10 @@
+# Browser caching for the plugin's files. Styles and scripts are loaded with ?ver=<version>, so their
+# address changes with every release and they can be kept for a year; pictures are kept for a month.
+<IfModule mod_headers.c>
+	<FilesMatch "\.(css|js|woff2)$">
+		Header set Cache-Control "public, max-age=31536000, immutable"
+	</FilesMatch>
+	<FilesMatch "\.(webp|png|jpe?g|gif|svg|ico)$">
+		Header set Cache-Control "public, max-age=2592000"
+	</FilesMatch>
+</IfModule>

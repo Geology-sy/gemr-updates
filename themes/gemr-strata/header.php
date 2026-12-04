@@ -37,7 +37,7 @@ if ( function_exists( 'gemr_core_symbol_defs' ) ) {
 	echo gemr_core_symbol_defs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG definitions.
 }
 ?>
-<div class="gemr-util">
+<nav class="gemr-util" aria-label="<?php esc_attr_e( 'الشريط العلوي', 'gemr-strata' ); ?>">
 	<div class="gemr-container">
 		<span class="gemr-state">
 			<?php
@@ -69,7 +69,7 @@ if ( function_exists( 'gemr_core_symbol_defs' ) ) {
 			?>
 		</ul>
 	</div>
-</div>
+</nav>
 <header class="gemr-header">
 	<div class="gemr-container gemr-header-bar">
 		<?php gemr_strata_logo(); ?>

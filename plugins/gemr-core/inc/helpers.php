@@ -221,3 +221,19 @@ function gemr_core_levantine_months() {
 }
 add_action( 'init', 'gemr_core_levantine_months', 2 );
 add_action( 'change_locale', 'gemr_core_levantine_months', 20 );
+
+/**
+ * The plugin's styles and scripts are kept by browsers for a year (assets/.htaccess), so their address
+ * carries the file's date as well as the release: a changed file is fetched again even within a release.
+ *
+ * @param string $src Address of a style or script.
+ */
+function gemr_core_asset_version( $src ) {
+	if ( 0 !== strpos( (string) $src, GEMR_CORE_URL ) ) {
+		return $src;
+	}
+	$file = GEMR_CORE_DIR . strtok( substr( (string) $src, strlen( GEMR_CORE_URL ) ), '?' );
+	return is_readable( $file ) ? add_query_arg( 'ver', GEMR_CORE_VERSION . '.' . filemtime( $file ), $src ) : $src;
+}
+add_filter( 'style_loader_src', 'gemr_core_asset_version' );
+add_filter( 'script_loader_src', 'gemr_core_asset_version' );

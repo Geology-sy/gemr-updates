@@ -486,3 +486,12 @@ function gemr_strata_has_content( $html ) {
 	return '' !== trim( wp_strip_all_tags( $html ) ) || (bool) preg_match( '/<(img|table|iframe|video|audio|svg)\b/i', $html );
 }
 
+/**
+ * Wide tables scroll sideways inside their figure; a keyboard user can reach the figure and scroll it.
+ *
+ * @param string $content Post content.
+ */
+function gemr_strata_table_scroll( $content ) {
+	return (string) preg_replace( '/<figure(?![^>]*\btabindex=)([^>]*\bclass="[^"]*\bwp-block-table\b)/', '<figure tabindex="0"$1', (string) $content );
+}
+add_filter( 'the_content', 'gemr_strata_table_scroll', 20 );

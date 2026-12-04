@@ -50,13 +50,21 @@ if ( ! empty( $a['bgId'] ) ) {
 		array(
 			'class'    => 'gemr-hero-bg',
 			'alt'      => '',
-			'loading'  => 'eager',
-			'decoding' => 'async',
-			'sizes'    => '100vw',
+			'loading'       => 'eager',
+			'fetchpriority' => 'high',
+			'decoding'      => 'async',
+			'sizes'         => '100vw',
 		)
 	);
 } elseif ( is_readable( GEMR_CORE_DIR . 'assets/img/hero-bg.webp' ) ) {
-	$gemr_bg = '<img class="gemr-hero-bg" src="' . esc_url( GEMR_CORE_URL . 'assets/img/hero-bg.webp' ) . '" alt="" width="1774" height="887" decoding="async">';
+	// Phones load the 800-pixel copy; the picture is the first thing on the home page, so it is fetched first.
+	$gemr_img = GEMR_CORE_URL . 'assets/img/';
+	$gemr_bg  = sprintf(
+		'<img class="gemr-hero-bg" src="%1$s" srcset="%2$s 800w, %3$s 1200w, %1$s 1774w" sizes="100vw" alt="" width="1774" height="887" fetchpriority="high" decoding="async">',
+		esc_url( $gemr_img . 'hero-bg.webp' ),
+		esc_url( $gemr_img . 'hero-bg-800.webp' ),
+		esc_url( $gemr_img . 'hero-bg-1200.webp' )
+	);
 }
 $gemr_veil = in_array( $a['bgVeil'] ?? '', array( 'light', 'medium', 'strong' ), true ) ? $a['bgVeil'] : 'medium';
 $gemr_hero = ' gemr-hero' . ( '' !== $gemr_bg ? ' has-bg is-veil-' . $gemr_veil . ( ! empty( $a['bgFlip'] ) ? ' is-flip' : '' ) : '' );

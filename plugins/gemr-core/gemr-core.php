@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       GEMR Core
  * Description:       أنواع المحتوى والتصنيفات والحقول والأقسام (البلوكات) الخاصة بموقع المؤسسة العامة للجيولوجيا والثروة المعدنية. البيانات كلها بصيغ ووردبريس القياسية وتبقى عند تغيير القالب.
- * Version:           1.14.2
+ * Version:           1.14.3
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            المؤسسة العامة للجيولوجيا والثروة المعدنية
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GEMR_CORE_VERSION', '1.14.2' );
+define( 'GEMR_CORE_VERSION', '1.14.3' );
 define( 'GEMR_CORE_FILE', __FILE__ );
 define( 'GEMR_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GEMR_CORE_URL', plugin_dir_url( __FILE__ ) );
