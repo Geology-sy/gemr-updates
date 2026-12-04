@@ -16,6 +16,9 @@ function gemr_strata_assets() {
 	$uri = get_template_directory_uri();
 
 	wp_enqueue_style( 'gemr-strata', $uri . '/assets/css/main.css', array(), (string) filemtime( $dir . '/assets/css/main.css' ) );
+	if ( is_404() ) {
+		wp_enqueue_style( 'gemr-strata-404', $uri . '/assets/css/not-found.css', array( 'gemr-strata' ), (string) filemtime( $dir . '/assets/css/not-found.css' ) );
+	}
 	wp_enqueue_script(
 		'gemr-strata',
 		$uri . '/assets/js/theme.js',

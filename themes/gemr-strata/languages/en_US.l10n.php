@@ -111,5 +111,8 @@ return array(
 		'محافظة' => 'Governorate',
 		'صفحات الموقع' => 'Site pages',
 		'الجهات التابعة' => 'Affiliated units',
+		'ابحث عنها، أو اختر قسماً من أقسام الموقع.' => 'Search for it, or choose one of the site\'s sections.',
+		'أقسام الموقع' => 'Site sections',
+		'أخبار المؤسسة ونشاطاتها.' => 'News and activities of the Establishment.',
 	),
 );

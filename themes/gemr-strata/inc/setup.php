@@ -43,6 +43,7 @@ function gemr_strata_setup() {
 			'footer-1' => __( 'الفوتر: العمود الأول', 'gemr-strata' ),
 			'footer-2' => __( 'الفوتر: العمود الثاني', 'gemr-strata' ),
 			'legal'    => __( 'الفوتر: الروابط القانونية', 'gemr-strata' ),
+			'not-found' => __( 'روابط صفحة «غير موجودة»', 'gemr-strata' ),
 		)
 	);
 

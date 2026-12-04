@@ -1,0 +1,71 @@
+/* "Page not found": the eagle geologist searching the 404 rock strata. Loaded on 404 pages only. */
+
+.gemr-404{background:var(--g-forest-900);color:var(--g-wheat-100)}
+.gemr-404-inner{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 48px;align-items:center;padding-block:40px}
+.gemr-404-text h1{margin:0 0 12px;color:#fff;font-size:clamp(2rem,4.4vw,3rem);line-height:1.25;font-weight:700}
+.gemr-404-lead{margin:0 0 28px;max-width:30em;font-size:1.125rem;line-height:1.8;color:var(--g-wheat-100)}
+.gemr-404 .gemr-search{max-width:440px;border-color:var(--g-wheat-400)}
+.gemr-404 .gemr-search input{flex:1;width:auto;height:48px;font-size:1rem}
+.gemr-404 .gemr-search button{height:48px;width:48px}
+.gemr-404-actions{margin:16px 0 0}
+.gemr-404-art,.gemr-404-text{min-width:0}
+.gemr-404-svg{display:block;width:100%;height:auto;overflow:visible}
+.g404-q{font-family:inherit}
+
+.gemr-404-sections{padding-block:40px 72px}
+.gemr-404-sections h2{margin:0 0 8px;font-size:1.5rem;line-height:1.35;color:var(--g-forest-900)}
+.gemr-404-links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 40px}
+.gemr-404-links a{display:block;height:100%;padding:16px 0;border-bottom:1px solid var(--g-line);color:var(--g-ink);text-decoration:none}
+.gemr-404-links strong{display:block;font-size:1.0625rem;color:var(--g-forest-700)}
+.gemr-404-links span{display:-webkit-box;margin-top:4px;font-size:.9375rem;line-height:1.7;color:var(--g-ink-2);-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gemr-404-links a:hover strong{color:var(--g-forest-900);text-decoration:underline;text-underline-offset:4px}
+.gemr-404-links a:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}
+
+@media (max-width:860px){
+	.gemr-404-inner{grid-template-columns:minmax(0,1fr);padding-block:16px 32px}
+	.gemr-404-art{order:-1;width:100%;max-width:420px;margin-inline:auto}
+}
+
+/* One entrance (the strata settle, the eagle lands), then a quiet search loop. */
+.g404-glyph,.g404-eagle,.g404-head,.g404-search,.g404-lid,.g404-q,.g404-chip,.g404-tail,.g404-ammonite{transform-box:fill-box}
+.g404-glyph{animation:g404-rise .7s cubic-bezier(.2,.8,.2,1) both}
+.g404-g2{animation-delay:.12s}
+.g404-g3{animation-delay:.24s}
+.g404-eagle{transform-origin:50% 100%;animation:g404-land 1s .55s cubic-bezier(.3,.9,.4,1) both}
+.g404-chip{opacity:0;animation:g404-chip1 .8s 1.08s ease-out both}
+.g404-chip2{animation-name:g404-chip2}
+.g404-chip3{animation-name:g404-chip3;animation-delay:1.12s}
+.g404-lid{transform-origin:50% 0;transform:scaleY(0);animation:g404-blink 4.6s 2.2s infinite}
+.g404-head{transform-origin:75% 95%;animation:g404-peer 7s 1.7s ease-in-out infinite}
+.g404-search{transform-origin:100% 0;animation:g404-sweep 7s 1.7s ease-in-out infinite}
+.g404-q{opacity:0;transform-origin:50% 100%;animation:g404-ask 7s 1.7s ease-in-out infinite}
+.g404-tail{transform-origin:0 0;animation:g404-flick 7s 1.7s ease-in-out infinite}
+.g404-ammonite{transform-origin:50% 50%;animation:g404-turn 40s linear infinite}
+.g404-glint{animation:g404-glint 7s 1.7s ease-in-out infinite}
+
+@keyframes g404-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes g404-land{
+	0%{opacity:0;transform:translateY(-240px) rotate(-10deg)}
+	12%{opacity:1}
+	55%{transform:translateY(0) scale(1.08,.88)}
+	72%{transform:translateY(-10px) scale(.97,1.04)}
+	86%{transform:translateY(0) scale(1.02,.98)}
+	100%{opacity:1;transform:none}
+}
+@keyframes g404-chip1{0%{opacity:0;transform:none}6%{opacity:1;transform:none}100%{opacity:0;transform:translate(-26px,30px) rotate(-120deg)}}
+@keyframes g404-chip2{0%{opacity:0;transform:none}6%{opacity:1;transform:none}100%{opacity:0;transform:translate(22px,34px) rotate(140deg)}}
+@keyframes g404-chip3{0%{opacity:0;transform:none}6%{opacity:1;transform:none}100%{opacity:0;transform:translate(-8px,40px) rotate(90deg)}}
+@keyframes g404-blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+/* Looks down through the lens, then up, puzzled. */
+@keyframes g404-peer{0%,100%{transform:none}14%,40%{transform:rotate(-9deg) translateY(3px)}54%,78%{transform:rotate(7deg)}}
+@keyframes g404-sweep{0%,100%{transform:none}14%{transform:rotate(-4deg)}27%{transform:rotate(3deg)}40%{transform:rotate(-3deg)}54%,78%{transform:rotate(2deg)}}
+@keyframes g404-ask{0%,50%{opacity:0;transform:translateY(8px) scale(.5)}58%,76%{opacity:1;transform:none}84%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes g404-flick{0%,52%,62%,100%{transform:none}57%{transform:rotate(-8deg)}}
+@keyframes g404-turn{to{transform:rotate(-360deg)}}
+@keyframes g404-glint{0%,100%{opacity:.85}27%{opacity:.25}40%{opacity:.95}}
+
+@media (prefers-reduced-motion:reduce){
+	.gemr-404-art *{animation:none!important}
+	.g404-chip{opacity:0}
+	.g404-q{opacity:1}
+}
