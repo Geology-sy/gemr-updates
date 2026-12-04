@@ -458,6 +458,15 @@ function gemr_core_share_attachment( $id ) {
 		$large = wp_get_attachment_image_src( (int) $id, 'large' );
 		$src   = $large && $large[1] >= 1000 ? $large : $src;
 	}
+	// Uploads are stored as WebP (theme); some apps still show no preview for WebP. The original JPEG or PNG
+	// is kept next to it: use it when it is a reasonable size for a preview.
+	if ( preg_match( '/\.webp$/i', (string) $src[0] ) ) {
+		$path = (string) wp_get_original_image_path( (int) $id );
+		$size = $path && is_readable( $path ) ? wp_getimagesize( $path ) : false;
+		if ( $size && in_array( $size['mime'] ?? '', array( 'image/jpeg', 'image/png' ), true ) && $size[0] <= 2400 && filesize( $path ) < 900 * KB_IN_BYTES ) {
+			$src = array( (string) wp_get_original_image_url( (int) $id ), (int) $size[0], (int) $size[1] );
+		}
+	}
 	return array( (string) $src[0], (int) $src[1], (int) $src[2], trim( (string) get_post_meta( (int) $id, '_wp_attachment_image_alt', true ) ) );
 }
 
