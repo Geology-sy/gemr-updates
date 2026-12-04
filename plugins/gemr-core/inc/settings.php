@@ -58,7 +58,7 @@ function gemr_core_org_defaults() {
 		'seo_name'       => 'المؤسسة العامة للجيولوجيا',
 		'seo_home_title' => 'المؤسسة العامة للجيولوجيا والثروة المعدنية في سوريا',
 		'seo_home_desc'  => 'الخامات المعدنية في المحافظات السورية، وفرص الاستثمار التعديني، وإجراءات التراخيص المقلعية، والخدمات المخبرية والخرائط والمنشورات الجيولوجية.',
-		'google_verify'  => '',
+		'google_verify'  => 'RMUX1Zqss3jCxzrgp8gtRyItL17TnaV5qI3Q_22G_iI', // Search Console, property https://geology.gov.sy/ (public).
 		'bing_verify'    => '',
 	);
 }

@@ -474,6 +474,9 @@ function gemr_core_head_tags() {
 			'bing_verify'   => 'msvalidate.01',
 		) as $key => $name ) {
 			$code = (string) gemr_core_org( $key );
+			if ( '' === $code ) {
+				$code = (string) ( gemr_core_org_defaults()[ $key ] ?? '' ); // Must stay for the property to stay verified.
+			}
 			if ( '' !== $code ) {
 				echo '<meta name="' . esc_attr( $name ) . '" content="' . esc_attr( $code ) . '">' . "\n";
 			}
