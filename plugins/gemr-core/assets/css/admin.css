@@ -12,3 +12,20 @@
 .gemr-map-admin h2{margin-top:28px}
 .gemr-lists-admin .gemr-list-move{white-space:nowrap}
 @media (max-width:782px){.gemr-lists-admin .gemr-list-key{display:none}}
+
+/* Settings > Redirects: on phones, drop the counts and dates so the table fits. */
+.gemr-redirects-admin .gemr-rows-table th:nth-child(3){width:90px}
+.gemr-redirects-admin .gemr-rows-table th:nth-child(4){width:90px}
+.gemr-redirects-admin .gemr-rows-table th:nth-child(5){width:50px}
+@media (max-width:782px){
+.gemr-redirects-admin .gemr-rows-table{table-layout:fixed}
+.gemr-redirects-admin .gemr-rows-table input[type=text]{min-width:0}
+.gemr-redirects-admin .gemr-rows-table th:nth-child(3){width:76px}
+.gemr-redirects-admin .gemr-rows-table th:nth-child(4),.gemr-redirects-admin .gemr-rows-table td:nth-child(4){display:none}
+.gemr-redirects-admin .gemr-rows-table td{padding-inline:4px}
+.gemr-redirects-admin .gemr-missing{table-layout:fixed}
+.gemr-redirects-admin .gemr-missing td:first-child{overflow-wrap:anywhere}
+.gemr-redirects-admin .gemr-missing th:nth-child(3),.gemr-redirects-admin .gemr-missing td:nth-child(3),.gemr-redirects-admin .gemr-missing th:nth-child(4),.gemr-redirects-admin .gemr-missing td:nth-child(4){display:none}
+.gemr-redirects-admin .gemr-missing th:nth-child(2){width:50px}
+.gemr-redirects-admin .gemr-missing th:nth-child(5){width:70px}
+}

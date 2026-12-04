@@ -1,4 +1,4 @@
-/* GEMR Core: editable tables of the map data page, the governorate screen and Settings > Lists. Needs wp.media only for symbols. */
+/* GEMR Core: editable tables of the map data page, the governorate screen, Settings > Lists and Settings > Redirects. Needs wp.media only for symbols. */
 ( function () {
 	'use strict';
 	var L = window.gemrCoreMapAdmin || {};
@@ -68,6 +68,21 @@
 		if ( del ) {
 			e.preventDefault();
 			del.closest( 'tr' ).remove();
+			return;
+		}
+		var prefill = e.target.closest( '[data-gemr-prefill]' );
+		if ( prefill ) { // Redirects: a missing address becomes a new row, waiting for its new address.
+			e.preventDefault();
+			var target = document.getElementById( prefill.getAttribute( 'data-gemr-target' ) );
+			if ( target ) {
+				var tbody = target.querySelector( 'tbody' );
+				tbody.appendChild( target.querySelector( 'template' ).content.cloneNode( true ) );
+				var added = tbody.lastElementChild;
+				added.querySelector( '[data-k="from"]' ).value = prefill.getAttribute( 'data-gemr-prefill' );
+				added.scrollIntoView( { block: 'center' } );
+				added.querySelector( '[data-k="to"]' ).focus();
+				prefill.disabled = true;
+			}
 			return;
 		}
 		var pick = e.target.closest( '[data-gemr-pick]' );

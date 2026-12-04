@@ -248,6 +248,9 @@ function gemr_core_tools_page() {
 		<?php
 		$table( __( 'عمليات البحث داخل الموقع', 'gemr-core' ), 'gemr_core_log_search', true );
 		$table( __( 'روابط غير موجودة (404)', 'gemr-core' ), 'gemr_core_log_404', false );
+		if ( current_user_can( 'manage_options' ) ) {
+			printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'options-general.php?page=gemr-core-redirects#gemr-missing' ) ), esc_html__( 'حوّل أي رابط منها إلى صفحته الجديدة من الإعدادات ← التحويلات', 'gemr-core' ) );
+		}
 		?>
 	</div>
 	<?php
