@@ -44,59 +44,92 @@ function gemr_core_seed_news_images_list() {
 
 /**
  * Adds those illustrations to the media library and sets each as its item's featured image, unless the
- * item already has one. Runs from WordPress's scheduler, so no visitor waits for it.
+ * item already has one. Retried up to five times if something fails; the outcome goes to the audit log.
  */
 function gemr_core_seed_news_images() {
-	if ( get_option( 'gemr_core_seed_news_images' ) || get_transient( 'gemr_core_seed_news_lock' ) ) {
+	$state = get_option( 'gemr_core_seed_news', array() );
+	$state = is_array( $state ) ? $state : array();
+	if ( ! empty( $state['done'] ) || (int) ( $state['tries'] ?? 0 ) >= 5 || get_transient( 'gemr_core_seed_news_lock' ) ) {
 		return;
 	}
-	set_transient( 'gemr_core_seed_news_lock', 1, 5 * MINUTE_IN_SECONDS );
-	require_once ABSPATH . 'wp-admin/includes/file.php';
-	require_once ABSPATH . 'wp-admin/includes/media.php';
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	$result = array();
-	foreach ( gemr_core_seed_news_images_list() as $slug => $alt ) {
-		$post = get_page_by_path( $slug, OBJECT, 'post' );
-		$src  = GEMR_CORE_DIR . 'assets/seed/news/' . $slug . '.jpg';
-		if ( ! $post || has_post_thumbnail( $post ) || ! is_readable( $src ) ) {
-			$result[ $slug ] = 'skipped';
-			continue;
+	set_transient( 'gemr_core_seed_news_lock', 1, 10 * MINUTE_IN_SECONDS );
+	$state['tries'] = (int) ( $state['tries'] ?? 0 ) + 1;
+	$result         = array();
+	try {
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		foreach ( gemr_core_seed_news_images_list() as $slug => $alt ) {
+			$post = get_page_by_path( $slug, OBJECT, 'post' );
+			$src  = GEMR_CORE_DIR . 'assets/seed/news/' . $slug . '.jpg';
+			if ( ! $post ) {
+				$result[ $slug ] = 'no-post';
+				continue;
+			}
+			if ( has_post_thumbnail( $post ) ) {
+				$result[ $slug ] = 'has-image';
+				continue;
+			}
+			$bits = is_readable( $src ) ? wp_upload_bits( $slug . '.jpg', null, (string) file_get_contents( $src ) ) : array( 'error' => 'no-file' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- bundled file.
+			if ( ! empty( $bits['error'] ) ) {
+				$result[ $slug ] = 'upload: ' . $bits['error'];
+				continue;
+			}
+			$id = wp_insert_attachment(
+				array(
+					'post_mime_type' => 'image/jpeg',
+					'post_title'     => wp_strip_all_tags( get_the_title( $post ) ),
+					'post_status'    => 'inherit',
+				),
+				$bits['file'],
+				$post->ID,
+				true
+			);
+			if ( is_wp_error( $id ) ) {
+				$result[ $slug ] = 'attach: ' . $id->get_error_code();
+				continue;
+			}
+			wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $bits['file'] ) );
+			update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+			set_post_thumbnail( $post, $id );
+			$result[ $slug ] = (int) $id;
 		}
-		$tmp = wp_tempnam( $slug . '.jpg' );
-		if ( ! $tmp || ! copy( $src, $tmp ) ) {
-			$result[ $slug ] = 'copy failed';
-			continue;
-		}
-		$id = media_handle_sideload(
-			array(
-				'name'     => $slug . '.jpg',
-				'tmp_name' => $tmp,
-			),
-			$post->ID,
-			wp_strip_all_tags( get_the_title( $post ) )
-		);
-		if ( is_wp_error( $id ) ) {
-			wp_delete_file( $tmp );
-			$result[ $slug ] = $id->get_error_message();
-			continue;
-		}
-		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
-		set_post_thumbnail( $post, $id );
-		$result[ $slug ] = $id;
+	} catch ( Throwable $e ) {
+		$result['error'] = get_class( $e ) . ': ' . $e->getMessage();
 	}
-	update_option( 'gemr_core_seed_news_images', $result, true );
+	$failed          = array_filter( $result, static fn( $r ) => ! is_int( $r ) && ! in_array( $r, array( 'has-image', 'no-post' ), true ) );
+	$state['done']   = ! $failed;
+	$state['result'] = $result;
+	update_option( 'gemr_core_seed_news', $state, true );
 	delete_transient( 'gemr_core_seed_news_lock' );
-	gemr_core_audit( 'news_images_added', 'post', 0, $result );
+	gemr_core_audit( $failed ? 'news_images_failed' : 'news_images_added', 'post', 0, $result );
 }
-add_action( 'gemr_core_seed_news_images', 'gemr_core_seed_news_images' );
-add_action( 'admin_init', 'gemr_core_seed_news_images' ); // Also when someone first opens the dashboard.
+add_action( 'admin_init', 'gemr_core_seed_news_images' ); // When someone opens the dashboard.
 
 /**
- * Queues the news illustrations once.
+ * Otherwise, after a visitor's page has been sent (they do not wait for it).
  */
-function gemr_core_seed_schedule() {
-	if ( ! get_option( 'gemr_core_seed_news_images' ) && ! wp_next_scheduled( 'gemr_core_seed_news_images' ) ) {
-		wp_schedule_single_event( time(), 'gemr_core_seed_news_images' );
+function gemr_core_seed_after_response() {
+	$state = get_option( 'gemr_core_seed_news', array() );
+	if ( ! empty( $state['done'] ) || (int) ( $state['tries'] ?? 0 ) >= 5 || is_admin() || wp_doing_cron() || wp_doing_ajax() || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared only.
+		return;
+	}
+	if ( function_exists( 'fastcgi_finish_request' ) ) {
+		fastcgi_finish_request();
+	}
+	gemr_core_seed_news_images();
+}
+add_action( 'shutdown', 'gemr_core_seed_after_response', 20 );
+
+/**
+ * Outcome for the weekly check: ?gemr-seed-status adds a header with short codes (no paths, no details).
+ */
+function gemr_core_seed_status_header() {
+	if ( isset( $_GET['gemr-seed-status'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only status.
+		$state = get_option( 'gemr_core_seed_news', array() );
+		$codes = array();
+		foreach ( (array) ( $state['result'] ?? array() ) as $slug => $r ) {
+			$codes[] = is_int( $r ) ? 'ok' : preg_replace( '/[^a-z-].*$/', '', (string) $r );
+		}
+		header( 'X-Gemr-Seed: tries=' . (int) ( $state['tries'] ?? 0 ) . ' done=' . ( empty( $state['done'] ) ? 0 : 1 ) . ' ' . implode( ',', $codes ) );
 	}
 }
-add_action( 'init', 'gemr_core_seed_schedule', 99 );
+add_action( 'send_headers', 'gemr_core_seed_status_header' );
