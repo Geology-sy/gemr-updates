@@ -74,12 +74,19 @@ function gemr_strata_languages() {
 		if ( ! empty( $language['active'] ) ) {
 			continue;
 		}
+		// A language still being translated is hidden from visitors (Site settings > Languages); editors see it marked.
+		$hidden = function_exists( 'gemr_core_lang_public' ) && ! gemr_core_lang_public( (string) $language['language_code'] );
+		if ( $hidden && ! ( function_exists( 'gemr_core_lang_preview' ) && gemr_core_lang_preview() ) ) {
+			continue;
+		}
 		printf(
-			'<li><a class="gemr-lang" href="%s" lang="%s" hreflang="%s">%s</a></li>',
+			'<li><a class="gemr-lang%5$s" href="%1$s" lang="%2$s" hreflang="%2$s"%6$s>%3$s%4$s</a></li>',
 			esc_url( $language['url'] ),
 			esc_attr( $language['language_code'] ),
-			esc_attr( $language['language_code'] ),
-			esc_html( $language['native_name'] )
+			esc_html( $language['native_name'] ),
+			$hidden ? ' <small>' . esc_html__( '(مخفية عن الزوار)', 'gemr-strata' ) . '</small>' : '',
+			$hidden ? ' is-hidden-lang' : '',
+			$hidden ? ' rel="nofollow"' : ''
 		);
 	}
 }

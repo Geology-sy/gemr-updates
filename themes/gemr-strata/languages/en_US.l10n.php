@@ -152,5 +152,8 @@ return array(
 		'صورة الرمز المعتمدة لكل صخر، أو الصورة المرفوعة له في بيانات الخريطة.' => 'The approved symbol image of each rock, or the image uploaded for it in Map data.',
 		'النقش الذي ترسم به الخرائط الجيولوجية كل صخر، بألوان الهوية. أوضح في الأحجام الصغيرة.' => 'The pattern geological maps use for each rock, in the identity colours. Clearer at small sizes.',
 		'يسري على بطاقات الخامات، ورمز صفحة كل خام، والخرائط ومفتاحها، وبطاقات الفرص. الخام الذي ليس له نقش يبقى بصورته.' => 'Applies to ore cards, the symbol on each ore page, the maps and their key, and opportunity cards. An ore without a pattern keeps its image.',
+		'(مخفية عن الزوار)' => '(hidden from visitors)',
+		'النسخة الإنكليزية: متى تظهر للزوار، وروابط الترجمة.' => 'The English version: when visitors see it, and translation links.',
+		'نص التذييل وشعار الجمهورية، ورموز الخامات، وروابط القوائم وأيقونة الموقع.' => 'Footer text and the state emblem, ore symbols, menu links and the site icon.',
 	),
 );

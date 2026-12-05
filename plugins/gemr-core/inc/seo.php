@@ -1043,8 +1043,10 @@ if ( class_exists( 'WP_Sitemaps_Provider' ) && ! class_exists( 'GEMR_Core_Archiv
 				)
 			);
 			foreach ( $types as $type ) {
-				$link   = get_post_type_archive_link( $type );
-				$latest = get_posts(
+				$link = get_post_type_archive_link( $type );
+				// Same filter as the items' sitemaps, so a languages plugin limits it to one language.
+				$args   = (array) apply_filters(
+					'wp_sitemaps_posts_query_args',
 					array(
 						'post_type'        => $type,
 						'post_status'      => 'publish',
@@ -1052,8 +1054,13 @@ if ( class_exists( 'WP_Sitemaps_Provider' ) && ! class_exists( 'GEMR_Core_Archiv
 						'orderby'          => 'modified',
 						'fields'           => 'ids',
 						'suppress_filters' => false,
-					)
+					),
+					$type
 				);
+				$args['numberposts']    = 1;
+				$args['posts_per_page'] = 1;
+				$args['fields']         = 'ids';
+				$latest                 = get_posts( $args );
 				if ( $link && $latest ) {
 					$out[] = array(
 						'loc'     => $link,
@@ -1070,7 +1077,7 @@ if ( class_exists( 'WP_Sitemaps_Provider' ) && ! class_exists( 'GEMR_Core_Archiv
 		 * @param string $object_subtype Unused.
 		 */
 		public function get_max_num_pages( $object_subtype = '' ) {
-			return 1;
+			return $this->get_url_list( 1 ) ? 1 : 0;
 		}
 	}
 }

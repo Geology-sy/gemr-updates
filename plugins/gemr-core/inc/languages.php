@@ -1,0 +1,392 @@
+<?php
+/**
+ * Languages of the site (Polylang, or WPML through the same filters).
+ *
+ * The site's main language is always public. Any other language stays hidden from visitors until it is shown
+ * from Site settings > Languages: visitors who open its addresses are sent to the main language, it gets no
+ * switcher link, no hreflang and no sitemap, and editors who are signed in can still browse it to prepare it.
+ *
+ * @package GemrCore
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Whether a languages plugin is running with at least two languages.
+ */
+function gemr_core_multilingual() {
+	$langs = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+	return is_array( $langs ) && count( $langs ) > 1;
+}
+
+/**
+ * Code of the main language, or '' without a languages plugin.
+ */
+function gemr_core_default_lang() {
+	$lang = apply_filters( 'wpml_default_language', null );
+	return $lang ? sanitize_key( (string) $lang ) : '';
+}
+
+/**
+ * Codes of the languages shown to visitors besides the main one.
+ *
+ * @return string[]
+ */
+function gemr_core_public_langs() {
+	return array_values( array_filter( array_map( 'sanitize_key', (array) get_option( 'gemr_public_languages', array() ) ) ) );
+}
+
+/**
+ * Whether visitors may see a language.
+ *
+ * @param string $lang Language code.
+ */
+function gemr_core_lang_public( $lang ) {
+	$lang    = sanitize_key( (string) $lang );
+	$default = gemr_core_default_lang();
+	return '' === $default || '' === $lang || $lang === $default || in_array( $lang, gemr_core_public_langs(), true );
+}
+
+/**
+ * Whether the current user may browse hidden languages (to write and check the translation).
+ */
+function gemr_core_lang_preview() {
+	return is_user_logged_in() && current_user_can( 'edit_posts' );
+}
+
+/**
+ * Address of the current page in the main language, or the main home page.
+ */
+function gemr_core_default_lang_url() {
+	$default = gemr_core_default_lang();
+	$url     = '';
+	if ( is_singular() ) {
+		$id = (int) apply_filters( 'wpml_object_id', get_queried_object_id(), get_post_type(), false, $default );
+		if ( $id && 'publish' === get_post_status( $id ) ) {
+			$url = (string) get_permalink( $id );
+		}
+	} elseif ( is_tax() || is_category() || is_tag() ) {
+		$term = get_queried_object();
+		if ( $term instanceof WP_Term ) {
+			$id = (int) apply_filters( 'wpml_object_id', $term->term_id, $term->taxonomy, false, $default );
+			if ( $id ) {
+				$link = get_term_link( $id, $term->taxonomy );
+				$url  = is_wp_error( $link ) ? '' : (string) $link;
+			}
+		}
+	}
+	if ( '' === $url ) {
+		$url = function_exists( 'pll_home_url' ) ? (string) pll_home_url( $default ) : (string) apply_filters( 'wpml_home_url', home_url( '/' ) );
+	}
+	return $url;
+}
+
+/**
+ * Visitors who open a hidden language are sent to the main language; editors see it with "noindex".
+ */
+function gemr_core_hidden_lang_redirect() {
+	if ( ! gemr_core_multilingual() || is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	$lang = gemr_core_lang();
+	if ( gemr_core_lang_public( $lang ) ) {
+		return;
+	}
+	if ( gemr_core_lang_preview() ) {
+		header( 'X-Robots-Tag: noindex, nofollow', true );
+		return;
+	}
+	nocache_headers();
+	// The address is built from the site's own links; anything else falls back to the main home page.
+	wp_redirect( wp_validate_redirect( gemr_core_default_lang_url(), trailingslashit( (string) get_option( 'home' ) ) ), 302, 'GEMR languages' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- validated just above.
+	exit;
+}
+add_action( 'template_redirect', 'gemr_core_hidden_lang_redirect', 0 );
+
+/**
+ * No search engine indexing of a hidden language, even for editors' previews.
+ *
+ * @param array<string,mixed> $robots Robots directives.
+ */
+function gemr_core_hidden_lang_robots( $robots ) {
+	if ( gemr_core_multilingual() && ! gemr_core_lang_public( gemr_core_lang() ) ) {
+		$robots['noindex']  = true;
+		$robots['nofollow'] = true;
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'gemr_core_hidden_lang_robots', 20 );
+
+/**
+ * Keys of a language as they appear in hreflang lists ("en", "en-US").
+ *
+ * @param string $lang Language code.
+ * @return string[]
+ */
+function gemr_core_lang_tags( $lang ) {
+	$tags = array( strtolower( $lang ) );
+	if ( function_exists( 'PLL' ) && PLL()->model ) {
+		$language = PLL()->model->get_language( $lang );
+		if ( $language ) {
+			$tags[] = strtolower( (string) $language->get_locale( 'display' ) );
+			$tags[] = strtolower( strtok( (string) $language->get_locale( 'display' ), '-' ) );
+		}
+	}
+	return array_unique( $tags );
+}
+
+/**
+ * Hidden languages are left out of the hreflang links (Polylang); a page left alone gets none.
+ *
+ * @param array<string,string> $hreflangs Language tag => URL.
+ */
+function gemr_core_hidden_lang_hreflang( $hreflangs ) {
+	$hidden = array();
+	foreach ( array_keys( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) ) as $code ) {
+		if ( ! gemr_core_lang_public( (string) $code ) ) {
+			$hidden = array_merge( $hidden, gemr_core_lang_tags( (string) $code ) );
+		}
+	}
+	if ( ! $hidden ) {
+		return $hreflangs;
+	}
+	foreach ( array_keys( $hreflangs ) as $tag ) {
+		if ( in_array( strtolower( (string) $tag ), $hidden, true ) ) {
+			unset( $hreflangs[ $tag ] );
+		}
+	}
+	$real = array_diff( array_keys( $hreflangs ), array( 'x-default' ) );
+	return count( $real ) > 1 ? $hreflangs : array();
+}
+add_filter( 'pll_rel_hreflang_attributes', 'gemr_core_hidden_lang_hreflang' );
+
+/**
+ * Whether a sitemap query is for a hidden language (Polylang adds "lang" to the query of each language's sitemap).
+ *
+ * @param array<string,mixed> $args Query arguments.
+ */
+function gemr_core_sitemap_hidden( $args ) {
+	if ( ! gemr_core_multilingual() ) {
+		return false;
+	}
+	$lang = isset( $args['lang'] ) && is_string( $args['lang'] ) && '' !== $args['lang'] ? $args['lang'] : gemr_core_lang();
+	return ! gemr_core_lang_public( $lang );
+}
+
+/**
+ * The pages of a hidden language are in no sitemap: its sitemaps are empty, so the index leaves them out.
+ *
+ * @param array<string,mixed> $args Query arguments of a posts sitemap.
+ */
+function gemr_core_hidden_lang_sitemap_posts( $args ) {
+	if ( gemr_core_sitemap_hidden( $args ) ) {
+		$args['post__in'] = array( 0 );
+	}
+	return $args;
+}
+add_filter( 'wp_sitemaps_posts_query_args', 'gemr_core_hidden_lang_sitemap_posts', 20 );
+
+/**
+ * Same for the terms (governorates, ores…) of a hidden language.
+ *
+ * @param array<string,mixed> $args Query arguments of a taxonomies sitemap.
+ */
+function gemr_core_hidden_lang_sitemap_terms( $args ) {
+	if ( gemr_core_sitemap_hidden( $args ) ) {
+		$args['include'] = array( 0 );
+	}
+	return $args;
+}
+add_filter( 'wp_sitemaps_taxonomies_query_args', 'gemr_core_hidden_lang_sitemap_terms', 20 );
+
+/**
+ * Pages imported from the old site in English (meta _gemr_lang) get their language and are linked
+ * to the Arabic page they translate (meta _gemr_translation_of). Runs once per set of languages.
+ */
+function gemr_core_link_imported_translations() {
+	if ( ! function_exists( 'pll_set_post_language' ) || ! function_exists( 'pll_save_post_translations' ) || ! current_user_can( 'edit_others_posts' ) ) {
+		return;
+	}
+	$langs   = function_exists( 'pll_languages_list' ) ? (array) pll_languages_list() : array();
+	$default = gemr_core_default_lang();
+	$stamp   = implode( ',', $langs );
+	if ( count( $langs ) < 2 || '' === $default || get_option( 'gemr_imported_translations' ) === $stamp ) {
+		return;
+	}
+	$posts = get_posts(
+		array(
+			'post_type'        => 'any',
+			'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+			'posts_per_page'   => 500,
+			'meta_key'         => '_gemr_lang', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a handful of imported pages, once.
+			'lang'             => '',
+			'suppress_filters' => false,
+		)
+	);
+	$done = 0;
+	foreach ( $posts as $post ) {
+		$lang = sanitize_key( (string) get_post_meta( $post->ID, '_gemr_lang', true ) );
+		if ( '' === $lang || ! in_array( $lang, $langs, true ) ) {
+			continue;
+		}
+		pll_set_post_language( $post->ID, $lang );
+		$origin = sanitize_title( (string) get_post_meta( $post->ID, '_gemr_translation_of', true ) );
+		if ( '' !== $origin && $lang !== $default ) {
+			$source = get_posts(
+				array(
+					'post_type'        => $post->post_type,
+					'name'             => $origin,
+					'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+					'posts_per_page'   => 1,
+					'lang'             => $default,
+					'suppress_filters' => false,
+				)
+			);
+			if ( $source ) {
+				$group           = function_exists( 'pll_get_post_translations' ) ? (array) pll_get_post_translations( $source[0]->ID ) : array();
+				$group[ $default ] = $source[0]->ID;
+				$group[ $lang ]    = $post->ID;
+				pll_save_post_translations( $group );
+			}
+		}
+		++$done;
+	}
+	update_option( 'gemr_imported_translations', $stamp, false );
+	if ( $done && function_exists( 'gemr_core_audit' ) ) {
+		gemr_core_audit( 'translations_linked', 'languages', 0, array( 'count' => $done ) );
+	}
+	if ( function_exists( 'gemr_core_cache_flush' ) ) {
+		gemr_core_cache_flush();
+	}
+}
+add_action( 'admin_init', 'gemr_core_link_imported_translations', 30 );
+
+/**
+ * Menu entry: Site settings > Languages.
+ */
+function gemr_core_languages_menu() {
+	gemr_core_add_page( __( 'اللغات', 'gemr-core' ), 'manage_options', 'gemr-core-languages', 'gemr_core_languages_page' );
+}
+add_action( 'admin_menu', 'gemr_core_languages_menu' );
+
+/**
+ * Number of published items in a language (posts, pages and the establishment's content).
+ *
+ * @param string $lang Language code.
+ */
+function gemr_core_lang_count( $lang ) {
+	$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
+	$q     = new WP_Query(
+		array(
+			'post_type'              => $types,
+			'post_status'            => 'publish',
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'lang'                   => $lang,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+	return (int) $q->found_posts;
+}
+
+/**
+ * The languages screen.
+ */
+function gemr_core_languages_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	$saved = isset( $_GET['gemr_msg'] ) && 'saved' === sanitize_key( wp_unslash( $_GET['gemr_msg'] ) );
+	$langs = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+	$pll   = function_exists( 'pll_languages_list' );
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'اللغات', 'gemr-core' ); ?></h1>
+		<?php if ( $saved ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'حُفظت التغييرات.', 'gemr-core' ); ?></p></div>
+		<?php endif; ?>
+		<?php if ( ! is_array( $langs ) || ! $langs ) : ?>
+			<p><?php esc_html_e( 'الموقع بلغة واحدة. لإضافة نسخة بلغة ثانية ثبّت إضافة Polylang المجانية وأضف اللغة العربية أولاً ثم اللغة الثانية، وتعود هنا لتقرّر متى تظهر للزوار.', 'gemr-core' ); ?></p>
+		<?php else : ?>
+			<p><?php esc_html_e( 'اللغة الأساسية ظاهرة دائماً. أي لغة ثانية تبقى مخفية عن الزوار حتى تُترجم صفحاتها: من يفتح عناوينها يُحوَّل إلى الصفحة العربية، ولا يظهر رابطها في الموقع ولا في محركات البحث. المحررون المسجّلون يرونها ليجهّزوها.', 'gemr-core' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="gemr_core_languages">
+				<?php wp_nonce_field( 'gemr_core_languages' ); ?>
+				<table class="widefat striped gemr-lang-table">
+					<thead><tr>
+						<th scope="col"><?php esc_html_e( 'اللغة', 'gemr-core' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'المحتوى المنشور', 'gemr-core' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'للزوار', 'gemr-core' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'معاينة', 'gemr-core' ); ?></th>
+					</tr></thead>
+					<tbody>
+					<?php
+					$default = gemr_core_default_lang();
+					foreach ( $langs as $code => $l ) :
+						$code = sanitize_key( (string) $code );
+						$main = $code === $default;
+						?>
+						<tr>
+							<th scope="row"><strong><?php echo esc_html( (string) ( $l['native_name'] ?? $code ) ); ?></strong> <code><?php echo esc_html( $code ); ?></code><?php echo $main ? ' <span class="description">' . esc_html__( '(الأساسية)', 'gemr-core' ) . '</span>' : ''; ?></th>
+							<td><bdi><?php echo esc_html( number_format_i18n( gemr_core_lang_count( $code ) ) ); ?></bdi></td>
+							<td>
+								<?php if ( $main ) : ?>
+									<?php esc_html_e( 'ظاهرة دائماً', 'gemr-core' ); ?>
+								<?php else : ?>
+									<label><input type="checkbox" name="gemr_public_languages[]" value="<?php echo esc_attr( $code ); ?>"<?php checked( gemr_core_lang_public( $code ) ); ?>> <?php esc_html_e( 'ظاهرة للزوار', 'gemr-core' ); ?></label>
+								<?php endif; ?>
+							</td>
+							<td><a href="<?php echo esc_url( (string) ( $l['url'] ?? home_url( '/' ) ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'فتح الموقع بهذه اللغة', 'gemr-core' ); ?></a></td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+				<?php submit_button( __( 'حفظ التغييرات', 'gemr-core' ) ); ?>
+			</form>
+			<?php if ( $pll ) : ?>
+				<h2><?php esc_html_e( 'الترجمة', 'gemr-core' ); ?></h2>
+				<ul class="ul-disc">
+					<li><?php esc_html_e( 'لترجمة صفحة أو خام أو خبر: افتح قائمته (مثل الخامات) واضغط علامة + في عمود اللغة الثانية بجانبه.', 'gemr-core' ); ?></li>
+					<li><?php esc_html_e( 'الصفحة الرئيسية تُترجم بالطريقة نفسها من الصفحات، ثم تُبنى أقسامها بالمحرر.', 'gemr-core' ); ?></li>
+					<li><?php esc_html_e( 'القوائم: لكل لغة قائمتها من المظهر ← القوائم.', 'gemr-core' ); ?></li>
+				</ul>
+				<p class="gemr-hub-links">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mlang' ) ); ?>"><?php esc_html_e( 'إعدادات اللغات في Polylang', 'gemr-core' ); ?></a>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mlang_strings' ) ); ?>"><?php esc_html_e( 'ترجمة اسم الموقع ووصفه', 'gemr-core' ); ?></a>
+					<a href="<?php echo esc_url( gemr_core_page_url( 'gemr-core-ui' ) ); ?>"><?php esc_html_e( 'عبارات الواجهة', 'gemr-core' ); ?></a>
+				</p>
+			<?php endif; ?>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
+ * Saves which languages visitors see.
+ */
+function gemr_core_languages_save() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'غير مسموح.', 'gemr-core' ) );
+	}
+	check_admin_referer( 'gemr_core_languages' );
+	$langs   = array_map( 'strval', array_keys( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) ) );
+	$default = gemr_core_default_lang();
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised below.
+	$in     = isset( $_POST['gemr_public_languages'] ) && is_array( $_POST['gemr_public_languages'] ) ? wp_unslash( $_POST['gemr_public_languages'] ) : array();
+	$public = array_values( array_intersect( array_map( 'sanitize_key', $in ), array_diff( array_map( 'sanitize_key', $langs ), array( $default ) ) ) );
+	$before = gemr_core_public_langs();
+	update_option( 'gemr_public_languages', $public, true );
+	if ( $before !== $public ) {
+		if ( function_exists( 'gemr_core_audit' ) ) {
+			gemr_core_audit( 'languages_shown', 'languages', 0, array( 'public' => implode( ',', $public ) ) );
+		}
+		if ( function_exists( 'gemr_core_cache_flush' ) ) {
+			gemr_core_cache_flush();
+		}
+	}
+	wp_safe_redirect( gemr_core_page_url( 'gemr-core-languages', array( 'gemr_msg' => 'saved' ) ) );
+	exit;
+}
+add_action( 'admin_post_gemr_core_languages', 'gemr_core_languages_save' );

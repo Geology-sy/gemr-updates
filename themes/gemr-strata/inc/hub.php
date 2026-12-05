@@ -36,8 +36,9 @@ function gemr_strata_hub_groups() {
 			'title' => __( 'الموقع والمظهر', 'gemr-strata' ),
 			'pages' => array(
 				'gemr-core-org'          => __( 'الاسم والعنوان والهاتف ووسائل التواصل، ومحركات البحث وصورة المشاركة.', 'gemr-strata' ),
-				'gemr-strata-appearance' => __( 'نص التذييل وشعار الجمهورية، وروابط القوائم وأيقونة الموقع.', 'gemr-strata' ),
+				'gemr-strata-appearance' => __( 'نص التذييل وشعار الجمهورية، ورموز الخامات، وروابط القوائم وأيقونة الموقع.', 'gemr-strata' ),
 				'gemr-core-ui'           => __( 'كل عبارة تظهر للزوار، بالعربية والإنكليزية.', 'gemr-strata' ),
+				'gemr-core-languages'    => __( 'النسخة الإنكليزية: متى تظهر للزوار، وروابط الترجمة.', 'gemr-strata' ),
 			),
 		),
 		'content'     => array(
