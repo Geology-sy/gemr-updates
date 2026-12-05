@@ -173,6 +173,23 @@ function gemr_core_org_page() {
 	<div class="wrap">
 		<h1><?php esc_html_e( 'بيانات المؤسسة', 'gemr-core' ); ?></h1>
 		<p><?php esc_html_e( 'تُستخدم هذه البيانات في الهيدر والفوتر وصفحة التواصل والبيانات المنظّمة. الحقل الفارغ لا يظهر في الموقع.', 'gemr-core' ); ?></p>
+		<?php
+		// With the admin bar's language filter on one language, Polylang saves the change for that language only.
+		$filtered = function_exists( 'pll_current_language' ) ? (string) pll_current_language( 'name' ) : '';
+		if ( '' !== $filtered ) :
+			?>
+			<div class="notice notice-warning inline"><p>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: %s: language name. */
+						__( 'شريط اللغة أعلى الصفحة على «%s»: ما تحفظه هنا يغيّر قيم هذه اللغة فقط. لتعديل القيم الأصلية اختر «كل اللغات» أولاً.', 'gemr-core' ),
+						$filtered
+					)
+				);
+				?>
+			</p></div>
+		<?php endif; ?>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'gemr_core_org_group' ); ?>
 			<table class="form-table" role="presentation">

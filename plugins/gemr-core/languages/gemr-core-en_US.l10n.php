@@ -334,5 +334,6 @@ return array(
 		'الترجمة لا تحتاج تغييراً' => 'Translation needs no change',
 		'لا تملك صلاحية تعديل هذه الترجمة.' => 'You are not allowed to edit this translation.',
 		'شعار %s' => 'Logo of the %s',
+		'شريط اللغة أعلى الصفحة على «%s»: ما تحفظه هنا يغيّر قيم هذه اللغة فقط. لتعديل القيم الأصلية اختر «كل اللغات» أولاً.' => 'The language bar at the top is set to “%s”: what you save here changes that language’s values only. To edit the original values, choose “Show all languages” first.',
 	),
 );
