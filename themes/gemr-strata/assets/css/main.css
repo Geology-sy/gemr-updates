@@ -231,3 +231,35 @@ button,input,select,textarea{font:inherit}
 .gemr-search-tabs .gemr-chip b,.gemr-search-terms .gemr-chip b{margin-inline-start:8px;font-weight:600;opacity:.75}
 .gemr-search-group h2{margin:0 0 12px;font-size:1.125rem}
 .gemr-search-terms{margin:0}
+
+/* Organisational chart (units archive): the offices of the general management as a dark cap; a line drops
+   from it down the gutter and joins the top lines of the two columns (directorates, branches). */
+.gemr-org-hint{margin:0 0 24px;max-width:70ch;color:var(--g-ink-2);font-size:.9375rem}
+.gemr-org-cap{padding:18px 24px 14px;background:var(--g-forest-900);color:var(--g-wheat-100);clip-path:polygon(var(--g-cut) 0,100% 0,100% calc(100% - var(--g-cut)),calc(100% - var(--g-cut)) 100%,0 100%,0 var(--g-cut))}
+.gemr-org-cap h2{margin:0 0 4px;font-size:1.125rem;color:#fff}
+.gemr-org-cap ul{display:flex;flex-wrap:wrap;gap:0 28px;margin:0;padding:0;list-style:none}
+.gemr-org-cap a{display:inline-block;padding:8px 0;color:var(--g-wheat-400);font-weight:600;text-decoration:none}
+.gemr-org-cap a:hover{color:#fff;text-decoration:underline}
+.gemr-org-cap+.gemr-org-cols{margin-top:40px}
+.gemr-layer::before{z-index:1}
+@media(min-width:960px){
+.gemr-org-cap+.gemr-org-cols{margin-top:0;padding-top:36px}
+.gemr-org-cap+.gemr-org-cols>.gemr-org-col:first-child>.gemr-org-head::after,.gemr-org-cap+.gemr-org-cols .gemr-column::before{content:"";position:absolute;background:var(--g-forest-900)}
+.gemr-org-cap+.gemr-org-cols>.gemr-org-col:first-child>.gemr-org-head::after{top:-36px;bottom:0;inset-inline-end:-21px;width:2px}
+.gemr-org-cap+.gemr-org-cols .gemr-column::before{top:-2px;width:20px;height:2px;inset-inline-end:-20px}
+.gemr-org-cap+.gemr-org-cols>.gemr-org-col:last-child .gemr-column::before{inset-inline-end:auto;inset-inline-start:-20px}
+}
+/* Unit page: its departments and sections; branch page: its governorate; governorate page: its branch. */
+.gemr-unit-tree .gemr-block-title{margin-bottom:4px}
+.gemr-unit-tree .gemr-org-totals{margin-bottom:20px}
+.gemr-gov-box-name{padding:2px 0;font-size:1.125rem;font-weight:700}
+.gemr-gov-box-label{margin:12px 0 0;font-size:.875rem;color:var(--g-ink-2)}
+.gemr-gov-box .gemr-gov-pills{margin-top:6px;gap:6px}.gemr-gov-box .gemr-gov-pills a,.gemr-gov-box .gemr-gov-pills li:not(:has(>a)){padding:4px 12px;font-size:14px}
+.gemr-gov-box-more{margin-top:14px;font-weight:600}
+.gemr-gov-branch{display:grid;gap:28px 56px;grid-template-columns:minmax(0,1fr);padding-top:28px;border-top:2px solid var(--g-forest-900)}
+@media(min-width:900px){.gemr-gov-branch{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.gemr-gov-branch h2{margin:0;font-size:1.5rem}
+.gemr-gov-branch-name{margin:2px 0 14px;font-size:1.25rem;font-weight:700}
+.gemr-gov-branch-units .gemr-org-totals{margin:0 0 12px}
+.gemr-gov-branch-units ul{margin:0 0 20px;padding:0;list-style:none;columns:2 220px;column-gap:28px}
+.gemr-gov-branch-units li{margin-bottom:8px;padding:2px 0;padding-inline-start:14px;border-inline-start:3px solid var(--g-wheat-400);font-weight:600;color:var(--g-forest-900);break-inside:avoid}

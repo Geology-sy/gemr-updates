@@ -55,8 +55,15 @@ function gemr_core_layout_parts( $page, $column = '' ) {
 	$defs  = gemr_core_layout_defs();
 	$parts = (array) ( $defs[ $page ]['parts'] ?? array() );
 	$cfg   = gemr_core_layout_config( $page );
-	$keys  = array_unique( array_merge( array_values( array_intersect( $cfg['order'], array_keys( $parts ) ) ), array_map( 'strval', array_keys( $parts ) ) ) );
-	$out   = array();
+	$keys  = array_values( array_intersect( $cfg['order'], array_map( 'strval', array_keys( $parts ) ) ) );
+	$prev  = null;
+	foreach ( array_map( 'strval', array_keys( $parts ) ) as $key ) { // A part added later goes after its neighbour, not to the end.
+		if ( ! in_array( $key, $keys, true ) ) {
+			array_splice( $keys, null === $prev ? 0 : (int) array_search( $prev, $keys, true ) + 1, 0, array( $key ) );
+		}
+		$prev = $key;
+	}
+	$out = array();
 	foreach ( $keys as $key ) {
 		$part = (array) $parts[ $key ];
 		if ( '' !== $column && ( $part['column'] ?? 'main' ) !== $column ) {

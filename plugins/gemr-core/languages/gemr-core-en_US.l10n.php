@@ -248,5 +248,13 @@ return array(
 		'المستفيد: %s' => 'For: %s',
 		'المدة: %s' => 'Duration: %s',
 		'الأجور: %s' => 'Fees: %s',
+		'الأقسام' => 'Divisions',
+		'الشعب' => 'Sections',
+		'المديريات' => 'Directorates',
+		'صفحة الفرع' => 'Branch page',
+		'صفحة المديرية' => 'Directorate page',
+		'محافظة %s: الخامات والاستثمار' => '%s governorate: ores and investment',
+		'الفروع في المحافظات' => 'Branches in the governorates',
+		'رمز الطبقة: %s، أبرز خامات المحافظة' => 'Layer symbol: %s, the main ore of the governorate',
 	),
 );

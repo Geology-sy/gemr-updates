@@ -212,6 +212,18 @@ function gemr_core_fields() {
 			'gemr_email'      => array( 'label' => __( 'البريد الإلكتروني', 'gemr-core' ), 'type' => 'email', 'public' => true ),
 			'gemr_address'    => array( 'label' => __( 'العنوان', 'gemr-core' ), 'type' => 'text', 'public' => true, 'translate' => 'translate' ),
 			'gemr_hours'      => array( 'label' => __( 'ساعات الدوام', 'gemr-core' ), 'type' => 'text', 'public' => true, 'translate' => 'translate' ),
+			'gemr_layer_ore'  => array(
+				'label'   => __( 'رمز الطبقة في الهيكل التنظيمي (للفروع)', 'gemr-core' ),
+				'type'    => 'select',
+				'options' => array( '' => __( 'بلا رمز (ألوان الطبقات بالتناوب)', 'gemr-core' ) ) + gemr_core_layer_ore_options(),
+				'help'    => __( 'نقش أبرز خام في محافظة الفرع، يظهر في عمود الفروع. اختر خاماً لا يستعمله فرع آخر.', 'gemr-core' ),
+			),
+			'gemr_structure'  => array(
+				'label'     => __( 'الهيكلية: الدوائر أو الأقسام والشعب', 'gemr-core' ),
+				'type'      => 'outline',
+				'help'      => __( 'سطر لكل دائرة أو قسم، وتحته سطر يبدأ بشَرطة (-) لكل شعبة فيه. الشعبة التابعة للجهة مباشرة تُكتب بلا شَرطة. الترتيب هنا هو ترتيب العرض.', 'gemr-core' ),
+				'translate' => 'translate',
+			),
 		),
 	);
 
@@ -244,6 +256,8 @@ function gemr_core_sanitize_field( $value, array $def ) {
 	switch ( $def['type'] ) {
 		case 'textarea':
 			return sanitize_textarea_field( (string) $value );
+		case 'outline':
+			return gemr_core_outline_clean( (string) $value );
 		case 'number':
 			return '' === $value || null === $value ? '' : (string) (int) $value;
 		case 'date':

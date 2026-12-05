@@ -117,6 +117,20 @@ function gemr_core_seed_after_response() {
 	}
 	gemr_core_seed_news_images();
 }
+
+/**
+ * Later one-time tasks, after a visitor's page has been sent.
+ */
+function gemr_core_seed_after_response_more() {
+	if ( ! gemr_core_seed_structure_pending() || is_admin() || wp_doing_cron() || wp_doing_ajax() || 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- compared only.
+		return;
+	}
+	if ( function_exists( 'fastcgi_finish_request' ) ) {
+		fastcgi_finish_request();
+	}
+	do_action( 'gemr_core_seed_after_response' );
+}
+add_action( 'shutdown', 'gemr_core_seed_after_response_more', 30 );
 add_action( 'shutdown', 'gemr_core_seed_after_response', 20 );
 
 /**
@@ -133,3 +147,77 @@ function gemr_core_seed_status_header() {
 	}
 }
 add_action( 'send_headers', 'gemr_core_seed_status_header' );
+
+/**
+ * The official structure (assets/seed/structure.json, from the paper chart of November 2026): fills each
+ * directorate's and branch's Structure field where it is still empty, sets their order, official names and
+ * kinds, gives each branch the symbol of its governorate's main ore (no two alike), and adds a directorate
+ * that does not exist yet. Runs once per version of the file; this tells if it is due.
+ */
+function gemr_core_seed_structure_pending() {
+	return (int) get_option( 'gemr_core_seed_structure' ) < 1; // 1 = "version" in structure.json.
+}
+
+/**
+ * Applies structure.json (see above).
+ */
+function gemr_core_seed_structure() {
+	if ( ! gemr_core_seed_structure_pending() || get_transient( 'gemr_core_seed_structure_lock' ) ) {
+		return;
+	}
+	$file = GEMR_CORE_DIR . 'assets/seed/structure.json';
+	$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- bundled file.
+	if ( ! is_array( $data ) || empty( $data['units'] ) ) {
+		return;
+	}
+	set_transient( 'gemr_core_seed_structure_lock', 1, 5 * MINUTE_IN_SECONDS );
+	$done = array();
+	foreach ( (array) ( $data['units'] ?? array() ) as $row ) {
+		$unit = get_page_by_path( (string) $row['slug'], OBJECT, 'gemr_unit' );
+		if ( ! $unit && ! empty( $row['title'] ) ) {
+			$id = wp_insert_post(
+				array(
+					'post_type'   => 'gemr_unit',
+					'post_status' => 'publish',
+					'post_title'  => (string) $row['title'],
+					'post_name'   => (string) $row['slug'],
+					'menu_order'  => (int) $row['order'],
+				),
+				true
+			);
+			if ( is_wp_error( $id ) ) {
+				$done[ $row['slug'] ] = 'error';
+				continue;
+			}
+			update_post_meta( $id, 'gemr_unit_kind', (string) $row['kind'] );
+			$unit                 = get_post( $id );
+			$done[ $row['slug'] ] = 'added';
+		} elseif ( ! $unit ) {
+			$done[ $row['slug'] ] = 'missing';
+			continue;
+		}
+		$change = array(
+			'ID'         => $unit->ID,
+			'menu_order' => (int) $row['order'],
+		);
+		if ( ! empty( $row['title'] ) && $unit->post_title !== $row['title'] ) {
+			$change['post_title'] = (string) $row['title']; // The address (slug) stays, so links keep working.
+		}
+		wp_update_post( $change );
+		if ( ! empty( $row['kind'] ) && (string) get_post_meta( $unit->ID, 'gemr_unit_kind', true ) !== $row['kind'] ) {
+			update_post_meta( $unit->ID, 'gemr_unit_kind', (string) $row['kind'] );
+		}
+		if ( ! empty( $row['ore'] ) && '' === (string) get_post_meta( $unit->ID, 'gemr_layer_ore', true ) ) {
+			update_post_meta( $unit->ID, 'gemr_layer_ore', (string) $row['ore'] );
+		}
+		if ( '' === trim( (string) get_post_meta( $unit->ID, 'gemr_structure', true ) ) ) {
+			update_post_meta( $unit->ID, 'gemr_structure', gemr_core_outline_clean( (string) $row['outline'] ) );
+		}
+		$done[ $row['slug'] ] = $done[ $row['slug'] ] ?? 'updated';
+	}
+	update_option( 'gemr_core_seed_structure', (int) $data['version'], true );
+	delete_transient( 'gemr_core_seed_structure_lock' );
+	gemr_core_audit( 'structure_imported', 'post', 0, $done );
+}
+add_action( 'admin_init', 'gemr_core_seed_structure' );
+add_action( 'gemr_core_seed_after_response', 'gemr_core_seed_structure' );

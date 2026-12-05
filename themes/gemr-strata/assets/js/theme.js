@@ -56,6 +56,17 @@
 			window.print();
 		}
 	} );
+	// Organisational chart: a link to #unit-<name> opens that directorate's or branch's layer.
+	function openLayer() {
+		var id = window.location.hash.slice( 1 );
+		try { id = decodeURIComponent( id ); } catch ( err ) { return; }
+		var layer = id ? document.getElementById( id ) : null;
+		var box = layer && layer.classList.contains( 'gemr-layer' ) ? layer.querySelector( 'details' ) : null;
+		if ( box ) { box.open = true; }
+	}
+	openLayer();
+	window.addEventListener( 'hashchange', openLayer );
+
 	if ( navigator.share ) { // Phones: show the share-sheet button.
 		Array.prototype.forEach.call( document.querySelectorAll( '[data-gemr-native]' ), function ( b ) { b.hidden = false; } );
 	}

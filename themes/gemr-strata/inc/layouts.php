@@ -47,6 +47,11 @@ function gemr_strata_layout_defs() {
 					'help'    => __( 'الفرص المنشورة في المحافظة، أو الأفكار المقترحة إن لم توجد.', 'gemr-strata' ),
 					'heading' => '',
 				),
+				'branch'        => array(
+					'label'   => __( 'فرع المؤسسة في المحافظة', 'gemr-strata' ),
+					'help'    => __( 'الفرع المرتبط بالمحافظة: معلومات التواصل والدوائر أو الأقسام.', 'gemr-strata' ),
+					'heading' => __( 'فرع المؤسسة في المحافظة', 'gemr-strata' ),
+				),
 			),
 		),
 		'ore'         => array(
@@ -94,6 +99,11 @@ function gemr_strata_layout_defs() {
 					'heading'  => null,
 					'required' => true,
 				),
+				'tree'      => array(
+					'label'   => __( 'الهيكل الإداري', 'gemr-strata' ),
+					'help'    => __( 'الدوائر أو الأقسام والشعب، من خانة «الهيكلية» في صفحة الجهة.', 'gemr-strata' ),
+					'heading' => __( 'الهيكل الإداري', 'gemr-strata' ),
+				),
 				'children'  => array(
 					'label'   => __( 'الجهات التابعة', 'gemr-strata' ),
 					'help'    => __( 'العنوان التلقائي من نوعها: الدوائر، الشعب…', 'gemr-strata' ),
@@ -106,6 +116,12 @@ function gemr_strata_layout_defs() {
 				'news'      => array(
 					'label'   => __( 'الأخبار', 'gemr-strata' ),
 					'heading' => __( 'أخبار الجهة', 'gemr-strata' ),
+				),
+				'governorate' => array(
+					'label'   => __( 'المحافظة (في صفحة الفرع)', 'gemr-strata' ),
+					'column'  => 'aside',
+					'help'    => __( 'محافظة الفرع: خاماتها وفرصها الاستثمارية.', 'gemr-strata' ),
+					'heading' => __( 'المحافظة', 'gemr-strata' ),
 				),
 				'siblings'  => array(
 					'label'   => __( 'جهات من النوع نفسه', 'gemr-strata' ),

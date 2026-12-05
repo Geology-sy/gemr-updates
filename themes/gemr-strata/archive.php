@@ -1,7 +1,8 @@
 <?php
 /**
  * Archives of the custom types and of the shared taxonomies.
- * Ores show as a rock-sample grid with the governorate map; units are grouped by kind; everything else lists as rows.
+ * Ores show as a rock-sample grid with the governorate map; units as the organisational chart (offices, then
+ * directorates and branches as two columns of layers, then the other kinds); everything else lists as rows.
  *
  * @package GemrStrata
  */
@@ -59,7 +60,41 @@ if ( 'gemr_unit' === $gemr_type ) {
 		}
 		$gemr_groups = $gemr_named;
 	}
-	$gemr_alt    = false;
+	$gemr_alt = false;
+	if ( function_exists( 'gemr_core_org_column' ) ) {
+		/*
+		 * The organisational chart: the offices of the general management on top, then the directorates and
+		 * the branches as two columns of layers. Other kinds (companies, kinds added in Settings > Lists)
+		 * follow as before.
+		 */
+		$gemr_cols = '';
+		if ( isset( $gemr_groups['technical'] ) || isset( $gemr_groups['admin'] ) ) {
+			$gemr_cols .= gemr_core_org_column( 'directorates', __( 'المديريات', 'gemr-strata' ) );
+		}
+		if ( isset( $gemr_groups['branch'] ) ) {
+			$gemr_cols .= gemr_core_org_column( 'branches', $gemr_groups['branch'] );
+		}
+		$gemr_offices = isset( $gemr_groups['office'] ) ? gemr_core_units_of( array( 'office' ) ) : array();
+		if ( '' !== $gemr_cols || $gemr_offices ) {
+			echo '<section class="gemr-section is-bg-white gemr-org"><div class="gemr-container">';
+			if ( '' !== $gemr_cols ) {
+				echo '<p class="gemr-org-hint">' . esc_html__( 'افتح أي مديرية أو فرع لترى دوائره أو أقسامه وشعبه، والروابط إلى صفحته ومحافظته.', 'gemr-strata' ) . '</p>';
+			}
+			if ( $gemr_offices ) {
+				echo '<div class="gemr-org-cap"><h2>' . esc_html__( 'مكاتب الإدارة العامة', 'gemr-strata' ) . '</h2><ul>';
+				foreach ( $gemr_offices as $gemr_office ) {
+					echo '<li><a href="' . esc_url( get_permalink( $gemr_office ) ) . '">' . esc_html( get_the_title( $gemr_office ) ) . '</a></li>';
+				}
+				echo '</ul></div>';
+			}
+			if ( '' !== $gemr_cols ) {
+				echo '<div class="gemr-org-cols">' . $gemr_cols . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in gemr_core_org_column().
+			}
+			echo '</div></section>';
+			$gemr_alt = true;
+		}
+		unset( $gemr_groups['technical'], $gemr_groups['admin'], $gemr_groups['branch'], $gemr_groups['office'] );
+	}
 	foreach ( $gemr_groups as $gemr_kind => $gemr_label ) {
 		$gemr_html = gemr_strata_has_core() ? gemr_core_block(
 			'units',

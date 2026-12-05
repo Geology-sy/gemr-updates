@@ -1,6 +1,6 @@
 <?php
 /**
- * Governorate profile: description, headline figure, ores, map, reserves, opportunities.
+ * Governorate profile: description, headline figure, ores, map, reserves, opportunities, the branch serving it.
  * Content comes from the governorate's fields (GEMR Core); the order of the parts from Settings > Page parts.
  *
  * @package GemrStrata
@@ -117,6 +117,10 @@ if ( isset( $gemr_parts['opportunities'] ) ) {
 	$gemr_html['opportunities'] = trim( (string) ob_get_clean() );
 }
 
+if ( isset( $gemr_parts['branch'] ) ) {
+	$gemr_html['branch'] = gemr_strata_governorate_branch( $gemr_term, $gemr_parts['branch']['heading'] );
+}
+
 /*
  * Parts flow inside white sections; the opportunities part is a band of its own. The map and the
  * reserves sit side by side when they follow each other.
@@ -141,7 +145,7 @@ foreach ( array_keys( $gemr_parts ) as $gemr_key ) {
 	}
 	if ( isset( $gemr_bands[ $gemr_key ] ) ) {
 		$gemr_flush( $gemr_flow );
-		echo '<section class="gemr-section is-bg-' . esc_attr( $gemr_bands[ $gemr_key ] ) . '"><div class="gemr-container">' . $gemr_html[ $gemr_key ] . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		echo '<section id="' . esc_attr( $gemr_key ) . '" class="gemr-section is-bg-' . esc_attr( $gemr_bands[ $gemr_key ] ) . '"><div class="gemr-container">' . $gemr_html[ $gemr_key ] . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		continue;
 	}
 	$gemr_pos  = array_search( $gemr_key, $gemr_keys, true );
@@ -155,7 +159,7 @@ foreach ( array_keys( $gemr_parts ) as $gemr_key ) {
 		$gemr_flow[] = '<div class="gemr-gov-grid' . ( 'reserves' === $gemr_key ? ' is-swapped' : '' ) . '"><div>' . $gemr_html[ $gemr_key ] . '</div><div>' . $gemr_html[ $gemr_next ] . '</div></div>';
 		continue;
 	}
-	$gemr_flow[] = '<div class="gemr-part-' . esc_attr( $gemr_key ) . '">' . $gemr_html[ $gemr_key ] . '</div>';
+	$gemr_flow[] = '<div id="' . esc_attr( $gemr_key ) . '" class="gemr-part-' . esc_attr( $gemr_key ) . '">' . $gemr_html[ $gemr_key ] . '</div>';
 }
 $gemr_flush( $gemr_flow );
 echo '<div class="gemr-container gemr-share-wrap">';

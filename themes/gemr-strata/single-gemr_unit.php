@@ -1,6 +1,7 @@
 <?php
 /**
- * Directorate, branch or affiliated company: contact card, tasks, units under it, services, news.
+ * Directorate, branch or affiliated company: contact card, tasks, its departments and sections, units under it,
+ * services, news; a branch also shows its governorate.
  * Order of the parts: Settings > Page parts.
  *
  * @package GemrStrata
@@ -37,6 +38,15 @@ while ( have_posts() ) {
 			$gemr_heading    = '' !== $gemr_child_kind && isset( $gemr_titles[ $gemr_child_kind ] ) ? $gemr_titles[ $gemr_child_kind ] : __( 'الجهات التابعة', 'gemr-strata' );
 		}
 		$gemr_html['children'] = gemr_core_block( 'units', array( 'spacing' => 'none', 'title' => $gemr_heading, 'cols' => '2' ), array( 'parent' => $gemr_id ) );
+	}
+	if ( isset( $gemr_main['tree'] ) && function_exists( 'gemr_core_structure_html' ) ) {
+		$gemr_tree = gemr_core_structure_html( $gemr_id, 'is-wide' );
+		if ( '' !== $gemr_tree ) {
+			$gemr_html['tree'] = '<section id="structure" class="gemr-unit-tree">'
+				. ( '' !== $gemr_main['tree']['heading'] ? '<h2 class="gemr-block-title">' . esc_html( $gemr_main['tree']['heading'] ) . '</h2>' : '' )
+				. '<p class="gemr-org-totals">' . gemr_core_outline_summary( gemr_core_outline_parse( (string) gemr_core_get( $gemr_id, 'gemr_structure' ) ) ) . '</p>'
+				. $gemr_tree . '</section>';
+		}
 	}
 	if ( isset( $gemr_main['news'] ) && $gemr_context ) {
 		$gemr_html['news'] = gemr_core_block( 'news', array( 'spacing' => 'none', 'title' => $gemr_main['news']['heading'], 'featured' => false, 'filters' => false, 'images' => false, 'count' => 4 ), $gemr_context );
@@ -101,7 +111,7 @@ while ( have_posts() ) {
 						echo '<div class="gemr-prose">' . $gemr_sections['html'] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- post content through the_content filters.
 					}
 				} elseif ( '' !== ( $gemr_html[ $gemr_key ] ?? '' ) ) {
-					echo 'services' === $gemr_key ? $gemr_html[ $gemr_key ] : '<div class="gemr-inner">' . $gemr_html[ $gemr_key ] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above and in section templates.
+					echo in_array( $gemr_key, array( 'services', 'tree' ), true ) ? $gemr_html[ $gemr_key ] : '<div class="gemr-inner">' . $gemr_html[ $gemr_key ] . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above and in section templates.
 				}
 			}
 			gemr_strata_share();
@@ -110,7 +120,9 @@ while ( have_posts() ) {
 		<aside class="gemr-layout-aside">
 			<?php
 			foreach ( $gemr_aside as $gemr_key => $gemr_part ) {
-				if ( 'siblings' === $gemr_key && count( $gemr_siblings ) > 1 ) {
+				if ( 'governorate' === $gemr_key ) {
+					echo gemr_strata_unit_governorate( $gemr_id, $gemr_part['heading'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+				} elseif ( 'siblings' === $gemr_key && count( $gemr_siblings ) > 1 ) {
 					$gemr_heading = '' !== $gemr_part['heading'] ? $gemr_part['heading'] : ( $gemr_titles[ $gemr_kind ] ?? ( $gemr_kinds[ $gemr_kind ] ?? '' ) );
 					echo '<div class="gemr-aside-box">' . ( '' !== $gemr_heading ? '<h2>' . esc_html( $gemr_heading ) . '</h2>' : '' );
 					foreach ( $gemr_siblings as $gemr_sibling ) {
@@ -122,7 +134,8 @@ while ( have_posts() ) {
 					}
 					echo '</div>';
 				} elseif ( 'structure' === $gemr_key ) {
-					echo '<div class="gemr-aside-box">' . ( '' !== $gemr_part['heading'] ? '<h2>' . esc_html( $gemr_part['heading'] ) . '</h2>' : '' ) . '<a href="' . esc_url( (string) get_post_type_archive_link( 'gemr_unit' ) ) . '">' . esc_html__( 'كل المديريات والفروع', 'gemr-strata' ) . '</a></div>';
+					$gemr_anchor = in_array( $gemr_kind, array( 'technical', 'admin', 'branch' ), true ) ? '#unit-' . rawurldecode( get_post_field( 'post_name', $gemr_id ) ) : '';
+					echo '<div class="gemr-aside-box">' . ( '' !== $gemr_part['heading'] ? '<h2>' . esc_html( $gemr_part['heading'] ) . '</h2>' : '' ) . '<a href="' . esc_url( get_post_type_archive_link( 'gemr_unit' ) . $gemr_anchor ) . '">' . esc_html__( 'كل المديريات والفروع', 'gemr-strata' ) . '</a></div>';
 				}
 			}
 			?>

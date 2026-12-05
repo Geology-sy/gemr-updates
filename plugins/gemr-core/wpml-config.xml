@@ -69,6 +69,7 @@
     <custom-field action="copy">gemr_email</custom-field>
     <custom-field action="translate">gemr_address</custom-field>
     <custom-field action="translate">gemr_hours</custom-field>
+    <custom-field action="translate">gemr_structure</custom-field>
     <custom-field action="ignore">_gemr_term_id</custom-field>
     <custom-field action="copy">_gemr_ore_keys</custom-field>
     <custom-field action="translate">gemr_seo_title</custom-field>

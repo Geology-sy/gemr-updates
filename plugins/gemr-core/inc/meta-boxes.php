@@ -72,8 +72,12 @@ function gemr_core_render_meta_box( $post ) {
 			case 'textarea':
 				printf( '<textarea id="%s" name="%s" rows="3" class="large-text">%s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( (string) $value ) );
 				break;
+			case 'outline':
+				printf( '<textarea id="%1$s" name="%2$s" rows="16" class="large-text gemr-outline" aria-describedby="%1$s-help">%3$s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( (string) $value ) );
+				printf( '<p class="description" id="%s-help">%s</p>', esc_attr( $id ), esc_html( $def['help'] ?? '' ) );
+				break;
 			case 'select':
-				printf( '<select id="%s" name="%s">', esc_attr( $id ), esc_attr( $name ) );
+				printf( '<select id="%s" name="%s"%s>', esc_attr( $id ), esc_attr( $name ), empty( $def['help'] ) ? '' : ' aria-describedby="' . esc_attr( $id ) . '-help"' );
 				foreach ( $def['options'] as $opt => $label ) {
 					// Hidden in Settings > Lists: offered only to items that already use it.
 					if ( (string) $opt !== (string) $value && function_exists( 'gemr_core_list_hidden' ) && gemr_core_list_hidden( $post->post_type . ':' . $key, (string) $opt ) ) {
@@ -82,6 +86,9 @@ function gemr_core_render_meta_box( $post ) {
 					printf( '<option value="%s" %s>%s</option>', esc_attr( $opt ), selected( (string) $value, (string) $opt, false ), esc_html( $label ) );
 				}
 				echo '</select>';
+				if ( ! empty( $def['help'] ) ) {
+					printf( '<p class="description" id="%s-help">%s</p>', esc_attr( $id ), esc_html( $def['help'] ) );
+				}
 				break;
 			case 'checkbox':
 				printf( '<input type="checkbox" id="%s" name="%s" value="1" %s>', esc_attr( $id ), esc_attr( $name ), checked( ! empty( $value ), true, false ) );
