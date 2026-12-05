@@ -521,7 +521,13 @@ function gemr_core_tr_status_section() {
 				<?php foreach ( array_slice( $rows, 0, 100 ) as $row ) : ?>
 					<tr>
 						<td><a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $row['title'] ); ?></a> · <a href="<?php echo esc_url( (string) get_edit_post_link( (int) $row['id'] ) ); ?>"><?php esc_html_e( 'تحرير', 'gemr-core' ); ?></a></td>
-						<td><?php echo esc_html( $row['why'] ); ?></td>
+						<td>
+							<?php echo esc_html( $row['why'] ); ?>
+							<?php if ( ! empty( $row['translation'] ) ) : ?>
+								· <a href="<?php echo esc_url( $row['translation'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'الترجمة', 'gemr-core' ); ?></a>
+								· <a href="<?php echo esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'gemr_core_tr_mark', 'id' => (int) $row['id'], 'lang' => (string) $code ), admin_url( 'admin-post.php' ) ), 'gemr_core_tr_mark_' . (int) $row['id'] ) ); ?>"><?php esc_html_e( 'الترجمة لا تحتاج تغييراً', 'gemr-core' ); ?></a>
+							<?php endif; ?>
+						</td>
 						<td><bdi><?php echo esc_html( $row['modified'] ); ?></bdi></td>
 					</tr>
 				<?php endforeach; ?>
@@ -532,6 +538,28 @@ function gemr_core_tr_status_section() {
 	}
 }
 add_action( 'gemr_core_languages_after', 'gemr_core_tr_status_section', 20 );
+
+/**
+ * "The translation needs no change": after an Arabic edit that does not touch the meaning (a typo, spacing),
+ * the translation is recorded as made from the Arabic as it is now.
+ */
+function gemr_core_tr_mark() {
+	$id   = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked just below.
+	$lang = isset( $_GET['lang'] ) ? sanitize_key( wp_unslash( $_GET['lang'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	check_admin_referer( 'gemr_core_tr_mark_' . $id );
+	$tr = $id && function_exists( 'pll_get_post' ) ? (int) pll_get_post( $id, $lang ) : 0;
+	if ( ! $tr || $tr === $id || ! current_user_can( 'edit_post', $tr ) ) {
+		wp_die( esc_html__( 'لا تملك صلاحية تعديل هذه الترجمة.', 'gemr-core' ), 403 );
+	}
+	update_post_meta( $tr, '_gemr_tr_source_fp', gemr_core_tr_fingerprint( $id ) );
+	gemr_core_tr_status_flush();
+	if ( function_exists( 'gemr_core_audit' ) ) {
+		gemr_core_audit( 'translation_marked', get_post_type( $id ), $id, array( 'translation' => $tr ) );
+	}
+	wp_safe_redirect( admin_url( 'admin.php?page=gemr-core-languages#gemr-tr-status' ) );
+	exit;
+}
+add_action( 'admin_post_gemr_core_tr_mark', 'gemr_core_tr_mark' );
 
 /**
  * The same list for the weekly check (published items only: what visitors can already see).
