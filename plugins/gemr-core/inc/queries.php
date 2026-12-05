@@ -120,14 +120,17 @@ function gemr_core_term_base_slug( $term ) {
 		$base_id = (int) apply_filters( 'wpml_object_id', $term->term_id, $term->taxonomy, true, $default );
 		if ( $base_id && $base_id !== (int) $term->term_id ) {
 			global $sitepress;
-			if ( is_object( $sitepress ) && method_exists( $sitepress, 'switch_lang' ) ) {
+			$wpml = is_object( $sitepress ) && method_exists( $sitepress, 'switch_lang' );
+			if ( $wpml ) {
 				$current = apply_filters( 'wpml_current_language', null );
 				$sitepress->switch_lang( $default );
-				$base = get_term( $base_id, $term->taxonomy );
+			}
+			$base = get_term( $base_id, $term->taxonomy ); // Polylang returns any language's term by id.
+			if ( $wpml ) {
 				$sitepress->switch_lang( $current );
-				if ( $base && ! is_wp_error( $base ) ) {
-					return $base->slug;
-				}
+			}
+			if ( $base && ! is_wp_error( $base ) ) {
+				return $base->slug;
 			}
 		}
 	}
@@ -226,10 +229,7 @@ function gemr_core_rock_svg( $post_id, $width = 60 ) {
  */
 function gemr_core_number_token( $value ) {
 	$value = trim( (string) $value );
-	$count = static function ( $type ) {
-		$counts = wp_count_posts( $type );
-		return isset( $counts->publish ) ? (int) $counts->publish : 0;
-	};
+	$count = 'gemr_core_count_published'; // In the language of the page.
 	switch ( $value ) {
 		case '%ores%':
 			$n = $count( 'gemr_ore' );

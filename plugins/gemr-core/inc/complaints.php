@@ -56,8 +56,13 @@ function gemr_core_complaint_types() {
  * @param string $key Key.
  */
 function gemr_core_complaints_opt( $key ) {
-	$all = (array) get_option( 'gemr_core_complaints', array() );
-	return isset( $all[ $key ] ) ? $all[ $key ] : '';
+	$all   = (array) get_option( 'gemr_core_complaints', array() );
+	$value = isset( $all[ $key ] ) ? $all[ $key ] : '';
+	// On the site, the form and tracking pages are those of the page's language.
+	if ( $value && ! is_admin() && in_array( $key, array( 'form_page', 'track_page' ), true ) ) {
+		$value = (int) apply_filters( 'wpml_object_id', (int) $value, 'page', true );
+	}
+	return $value;
 }
 
 /**

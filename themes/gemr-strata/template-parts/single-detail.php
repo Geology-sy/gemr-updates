@@ -43,7 +43,7 @@ foreach ( $gemr_tax_rows as $gemr_tax => $gemr_label ) {
 			? '<a href="' . esc_url( get_permalink( $gemr_linked ) ) . '">' . esc_html( $gemr_term->name ) . '</a>'
 			: esc_html( $gemr_term->name );
 	}
-	$gemr_extra[] = array( $gemr_label, implode( '، ', $gemr_names ) );
+	$gemr_extra[] = array( $gemr_label, implode( __( '، ', 'gemr-strata' ), $gemr_names ) );
 }
 
 $gemr_sections = gemr_strata_sections();

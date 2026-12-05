@@ -203,7 +203,7 @@ function gemr_strata_term_links( $post_id, $taxonomy ) {
 			$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $term->name ) . '</a>';
 		}
 	}
-	return implode( '، ', $links );
+	return implode( __( '، ', 'gemr-strata' ), $links );
 }
 
 /**
@@ -425,7 +425,7 @@ function gemr_strata_row( $post ) {
 		case 'gemr_opportunity':
 			$terms = get_the_terms( $id, 'gemr_ore_term' );
 			if ( $terms && ! is_wp_error( $terms ) ) {
-				$lines[] = implode( '، ', wp_list_pluck( $terms, 'name' ) );
+				$lines[] = implode( __( '، ', 'gemr-strata' ), wp_list_pluck( $terms, 'name' ) );
 			}
 			if ( '' !== $get( 'gemr_site' ) ) {
 				$lines[] = $get( 'gemr_site' );
@@ -598,7 +598,8 @@ function gemr_strata_menu_hide_empty( $items ) {
 	$empty = array();
 	foreach ( get_post_types( array( 'public' => true, '_builtin' => false ), 'names' ) as $type ) {
 		$link = get_post_type_archive_link( $type );
-		if ( $link && ! (int) ( wp_count_posts( $type )->publish ?? 0 ) ) {
+		$count = function_exists( 'gemr_core_count_published' ) ? gemr_core_count_published( $type ) : (int) ( wp_count_posts( $type )->publish ?? 0 );
+		if ( $link && ! $count ) {
 			$empty[ untrailingslashit( (string) $link ) ] = $type;
 		}
 	}

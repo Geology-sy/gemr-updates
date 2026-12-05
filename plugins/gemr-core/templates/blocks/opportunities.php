@@ -41,7 +41,7 @@ foreach ( $gemr_items as $gemr_item ) {
 	}
 	echo '<h3 class="gemr-card-title">' . esc_html( get_the_title( $gemr_item ) ) . '</h3>';
 	if ( $gemr_ores && ! is_wp_error( $gemr_ores ) ) {
-		echo '<span class="gemr-line">' . esc_html__( 'الخام:', 'gemr-core' ) . ' ' . esc_html( implode( '، ', wp_list_pluck( $gemr_ores, 'name' ) ) ) . '</span>';
+		echo '<span class="gemr-line">' . esc_html__( 'الخام:', 'gemr-core' ) . ' ' . esc_html( implode( __( '، ', 'gemr-core' ), wp_list_pluck( $gemr_ores, 'name' ) ) ) . '</span>';
 	}
 	if ( '' !== $gemr_site ) {
 		echo '<span class="gemr-line">' . esc_html__( 'الموقع:', 'gemr-core' ) . ' ' . $gemr_site . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

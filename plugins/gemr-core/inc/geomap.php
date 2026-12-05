@@ -108,20 +108,32 @@ function gemr_core_gov_term( $base_slug ) {
 	static $cache = array();
 	$lang = gemr_core_lang();
 	if ( ! isset( $cache[ $lang ][ $base_slug ] ) ) {
-		$term    = get_term_by( 'slug', $base_slug, 'gemr_governorate' );
-		$default = apply_filters( 'wpml_default_language', null );
-		$current = apply_filters( 'wpml_current_language', null );
-		if ( $default && $current && $current !== $default ) {
-			global $sitepress;
-			if ( is_object( $sitepress ) && method_exists( $sitepress, 'switch_lang' ) ) {
-				$sitepress->switch_lang( $default );
-				$base = get_term_by( 'slug', $base_slug, 'gemr_governorate' );
-				$sitepress->switch_lang( $current );
-				if ( $base ) {
-					$id   = (int) apply_filters( 'wpml_object_id', $base->term_id, 'gemr_governorate', true, $current );
-					$tr   = $id ? get_term( $id, 'gemr_governorate' ) : null;
-					$term = ( $tr && ! is_wp_error( $tr ) ) ? $tr : $base;
-				}
+		$default = (string) apply_filters( 'wpml_default_language', null );
+		$current = (string) apply_filters( 'wpml_current_language', null );
+		$other   = '' !== $default && '' !== $current && $current !== $default;
+		global $sitepress;
+		$wpml = is_object( $sitepress ) && method_exists( $sitepress, 'switch_lang' );
+		if ( $other && $wpml ) {
+			$sitepress->switch_lang( $default );
+		}
+		// The term of the main language (Polylang reads "lang"; WPML follows the switched language).
+		$found = get_terms(
+			array(
+				'taxonomy'   => 'gemr_governorate',
+				'slug'       => $base_slug,
+				'hide_empty' => false,
+				'lang'       => $default,
+			)
+		);
+		if ( $other && $wpml ) {
+			$sitepress->switch_lang( $current );
+		}
+		$term = $found && ! is_wp_error( $found ) ? reset( $found ) : false;
+		if ( $term && $other ) {
+			$id = (int) apply_filters( 'wpml_object_id', $term->term_id, 'gemr_governorate', true, $current );
+			$tr = $id ? get_term( $id, 'gemr_governorate' ) : null;
+			if ( $tr instanceof WP_Term ) {
+				$term = $tr;
 			}
 		}
 		$cache[ $lang ][ $base_slug ] = $term ? $term : false;
@@ -311,7 +323,7 @@ function gemr_core_geo_map( array $args = array() ) {
 		}
 		$name = $name_of( $c['ore'] );
 		$gov  = (string) ( $gov_name[ $c['gov'] ] ?? '' );
-		$out .= '<g class="gemr-geo-pt" tabindex="0" role="button" aria-label="' . esc_attr( $name . '، ' . $gov ) . '" data-ore="' . esc_attr( $c['ore'] ) . '" data-gov="' . esc_attr( $c['gov'] ) . '" data-n="' . (int) $c['n'] . '" data-name="' . esc_attr( $name ) . '" data-govname="' . esc_attr( $gov ) . '" data-class="' . esc_attr( $class_of( $c['ore'] ) ) . '" data-img="' . gemr_core_symbol_src( gemr_core_ore_symbol_url( $c['ore'], 36, 26 ) ) . '" data-color="' . esc_attr( (string) ( $meta[ $c['ore'] ]['color'] ?? '' ) ) . '" data-url="' . esc_url( $pages[ $c['ore'] ]['url'] ?? '' ) . '" data-rows="' . esc_attr( (string) wp_json_encode( $rows ) ) . '">';
+		$out .= '<g class="gemr-geo-pt" tabindex="0" role="button" aria-label="' . esc_attr( $name . __( '، ', 'gemr-core' ) . $gov ) . '" data-ore="' . esc_attr( $c['ore'] ) . '" data-gov="' . esc_attr( $c['gov'] ) . '" data-n="' . (int) $c['n'] . '" data-name="' . esc_attr( $name ) . '" data-govname="' . esc_attr( $gov ) . '" data-class="' . esc_attr( $class_of( $c['ore'] ) ) . '" data-img="' . gemr_core_symbol_src( gemr_core_ore_symbol_url( $c['ore'], 36, 26 ) ) . '" data-color="' . esc_attr( (string) ( $meta[ $c['ore'] ]['color'] ?? '' ) ) . '" data-url="' . esc_url( $pages[ $c['ore'] ]['url'] ?? '' ) . '" data-rows="' . esc_attr( (string) wp_json_encode( $rows ) ) . '">';
 		if ( $moved ) {
 			$out .= '<line class="gemr-geo-lead" x1="' . round( $c['ax'], 1 ) . '" y1="' . round( $c['ay'], 1 ) . '" x2="' . round( $c['x'], 1 ) . '" y2="' . round( $c['y'], 1 ) . '"/><circle class="gemr-geo-anchor" cx="' . round( $c['ax'], 1 ) . '" cy="' . round( $c['ay'], 1 ) . '" r="2.2"/>';
 		}
@@ -359,7 +371,7 @@ function gemr_core_geo_map( array $args = array() ) {
 			$out   .= '<div class="gemr-geo-panel" id="' . esc_attr( $panel ) . '" hidden>' . $chips . '<p class="gemr-geo-hint" data-gemr-preview></p></div>';
 		}
 		if ( $empty_names ) {
-			$tip    = __( 'قيد الاستكشاف أو بلا مواقع مسجلة:', 'gemr-core' ) . ' ' . implode( '، ', $empty_names );
+			$tip    = __( 'قيد الاستكشاف أو بلا مواقع مسجلة:', 'gemr-core' ) . ' ' . implode( __( '، ', 'gemr-core' ), $empty_names );
 			$tools .= '<button type="button" class="gemr-geo-tool" data-gemr-tip-toggle aria-label="' . esc_attr( $tip ) . '" data-tip="' . esc_attr( $tip ) . '">' . gemr_core_icon( 'info', 20 ) . '</button>';
 		}
 		// Full screen: the map opens over the page with a side panel for the selected ore or governorate.
@@ -446,7 +458,8 @@ function gemr_core_ore_points() {
  */
 function gemr_core_ore_meta() {
 	$saved = get_option( 'gemr_core_ore_meta', null );
-	return is_array( $saved ) && $saved ? $saved : gemr_core_geo_file( 'ore-meta' );
+	$meta  = is_array( $saved ) && $saved ? $saved : gemr_core_geo_file( 'ore-meta' );
+	return (array) apply_filters( 'gemr_core_ore_meta', $meta ); // Names and kinds in the language of the page.
 }
 
 /**
@@ -596,7 +609,7 @@ function gemr_core_geo_full_data( array $geo, array $empty_names ) {
 	}
 	$data = array(
 		'govs'    => $govs,
-		'pending' => $empty_names ? __( 'قيد الاستكشاف أو بلا مواقع مسجلة:', 'gemr-core' ) . ' ' . implode( '، ', $empty_names ) : '',
+		'pending' => $empty_names ? __( 'قيد الاستكشاف أو بلا مواقع مسجلة:', 'gemr-core' ) . ' ' . implode( __( '، ', 'gemr-core' ), $empty_names ) : '',
 		'l'       => array(
 			'title'    => __( 'خريطة الثروات المعدنية', 'gemr-core' ),
 			'close'    => __( 'إغلاق', 'gemr-core' ),

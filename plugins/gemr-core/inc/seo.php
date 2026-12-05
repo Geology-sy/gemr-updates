@@ -471,7 +471,7 @@ function gemr_core_share_attachment( $id ) {
 			$src = array( (string) wp_get_original_image_url( (int) $id ), (int) $size[0], (int) $size[1] );
 		}
 	}
-	return array( (string) $src[0], (int) $src[1], (int) $src[2], trim( (string) get_post_meta( (int) $id, '_wp_attachment_image_alt', true ) ) );
+	return array( (string) $src[0], (int) $src[1], (int) $src[2], trim( function_exists( 'gemr_core_media_text' ) && '' !== gemr_core_media_text( (int) $id, 'alt' ) ? gemr_core_media_text( (int) $id, 'alt' ) : (string) get_post_meta( (int) $id, '_wp_attachment_image_alt', true ) ) );
 }
 
 /**
@@ -999,6 +999,7 @@ function gemr_core_sitemap_terms( $args, $taxonomy ) {
 		array(
 			'taxonomy'   => $taxonomy,
 			'hide_empty' => false,
+			'lang'       => '', // Every language: each language's sitemap and the index must agree.
 		)
 	);
 	$thin  = array();

@@ -296,3 +296,22 @@ function gemr_core_page_url( $slug, array $args = array(), $fallback = 'options-
 function gemr_core_on_page( $hook, $slug ) {
 	return str_ends_with( (string) $hook, '_page_' . $slug );
 }
+
+/**
+ * Published items of a type in the language of the page (wp_count_posts() counts every language).
+ *
+ * @param string $type Post type.
+ */
+function gemr_core_count_published( $type ) {
+	$query = new WP_Query(
+		array(
+			'post_type'              => $type,
+			'post_status'            => 'publish',
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+		)
+	);
+	return (int) $query->found_posts;
+}

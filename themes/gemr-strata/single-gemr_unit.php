@@ -96,7 +96,7 @@ while ( have_posts() ) {
 	gemr_strata_page_head(
 		array(
 			'title'  => get_the_title(),
-			'kicker' => $gemr_kinds[ $gemr_kind ] ?? __( 'الهيكل التنظيمي', 'gemr-strata' ),
+			'kicker' => '' !== $gemr_kind && isset( $gemr_kinds[ $gemr_kind ] ) ? $gemr_kinds[ $gemr_kind ] : __( 'الهيكل التنظيمي', 'gemr-strata' ),
 			'lead'   => has_excerpt() ? get_the_excerpt() : '',
 			'facts'  => gemr_strata_facts( $gemr_id, '' !== $gemr_title_x ? array( array( __( 'الصفة', 'gemr-strata' ), esc_html( $gemr_title_x ) ) ) : array() ),
 		)

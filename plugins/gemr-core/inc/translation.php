@@ -322,7 +322,7 @@ function gemr_core_tr_section() {
 	$folder = gemr_core_tr_folder();
 	$exists = is_file( $folder['dir'] . 'source.json' );
 	?>
-	<h2><?php esc_html_e( 'تجهيز النسخة الإنكليزية', 'gemr-core' ); ?></h2>
+	<h2 id="gemr-tr"><?php esc_html_e( 'تجهيز النسخة الإنكليزية', 'gemr-core' ); ?></h2>
 	<p><?php esc_html_e( 'تصدير المحتوى العربي المنشور (النصوص والحقول والتصنيفات والقوائم ونصوص الإعدادات والصور) في ملف واحد لترجمته. الملف لا يحوي إلا ما يراه الزوار أصلاً، ويُحذف بعد قراءته.', 'gemr-core' ); ?></p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="gemr-hub-links">
 		<input type="hidden" name="action" value="gemr_core_tr_export">
@@ -334,8 +334,62 @@ function gemr_core_tr_section() {
 		<?php endif; ?>
 	</form>
 	<?php
+	$pack = function_exists( 'pll_languages_list' ) ? gemr_core_tr_pack( 'en' ) : array();
+	if ( $pack ) :
+		$when   = (array) get_option( 'gemr_core_tr_imported', array() );
+		$report = get_transient( 'gemr_core_tr_report_' . get_current_user_id() );
+		?>
+		<h3><?php esc_html_e( 'النسخة الإنكليزية الجاهزة', 'gemr-core' ); ?></h3>
+		<p>
+			<?php
+			/* translators: 1: number of items, 2: number of terms, 3: date of the Arabic content it was made from. */
+			echo esc_html( sprintf( __( 'حزمة الترجمة في الإضافة: %1$s صفحة وعنصراً و%2$s تصنيفاً، مترجمة من المحتوى العربي بتاريخ %3$s.', 'gemr-core' ), number_format_i18n( count( (array) ( $pack['posts'] ?? array() ) ) ), number_format_i18n( count( (array) ( $pack['terms'] ?? array() ) ) ), wp_date( 'j F Y', strtotime( (string) ( $pack['source_generated'] ?? 'now' ) ) ) ) );
+			if ( ! empty( $when['en'] ) ) {
+				/* translators: %s: date. */
+				echo ' ' . esc_html( sprintf( __( 'آخر إنشاء أو تحديث: %s.', 'gemr-core' ), wp_date( 'j F Y H:i', (int) $when['en'] ) ) );
+			}
+			?>
+		</p>
+		<p class="description"><?php esc_html_e( 'يُنشئ الصفحات الإنكليزية مربوطة بأصلها العربي (بنفس الصور والملفات والتصنيفات)، والقوائم، وترجمة اسم الموقع ونصوص الإعدادات والصور. إعادة التشغيل آمنة: لا يكرر شيئاً، ويحدّث ما تغيّر في الحزمة فقط. لا يغيّر شيئاً في المحتوى العربي، ولا يُظهر الإنكليزية للزوار.', 'gemr-core' ); ?></p>
+		<?php if ( is_array( $report ) ) : ?>
+			<?php delete_transient( 'gemr_core_tr_report_' . get_current_user_id() ); ?>
+			<div class="notice <?php echo empty( $report['error'] ) ? 'notice-success' : 'notice-error'; ?> inline"><p>
+				<?php
+				if ( ! empty( $report['error'] ) ) {
+					echo esc_html( (string) $report['error'] );
+				} else {
+					/* translators: 1: created, 2: updated, 3: unchanged, 4: terms, 5: menus. */
+					echo esc_html( sprintf( __( 'أُنشئ %1$s، وحُدّث %2$s، وبقي %3$s كما هو. التصنيفات: %4$s. القوائم: %5$s.', 'gemr-core' ), number_format_i18n( (int) $report['created'] ), number_format_i18n( (int) $report['updated'] ), number_format_i18n( (int) $report['same'] ), number_format_i18n( (int) $report['terms'] ), number_format_i18n( (int) $report['menus'] ) ) );
+					if ( ! empty( $report['missing'] ) ) {
+						echo ' ' . esc_html__( 'لم يُعثر على أصل:', 'gemr-core' ) . ' <code>' . esc_html( implode( ', ', array_slice( (array) $report['missing'], 0, 20 ) ) ) . '</code>';
+					}
+				}
+				?>
+			</p></div>
+		<?php endif; ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="gemr_core_tr_import">
+			<?php wp_nonce_field( 'gemr_core_tr_import' ); ?>
+			<?php submit_button( __( 'إنشاء النسخة الإنكليزية أو تحديثها', 'gemr-core' ), 'primary', 'submit', false ); ?>
+		</form>
+		<?php
+	endif;
 }
 add_action( 'gemr_core_languages_after', 'gemr_core_tr_section' );
+
+/**
+ * Import button.
+ */
+function gemr_core_tr_import_action() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'غير مسموح.', 'gemr-core' ) );
+	}
+	check_admin_referer( 'gemr_core_tr_import' );
+	set_transient( 'gemr_core_tr_report_' . get_current_user_id(), gemr_core_tr_import( 'en' ), 10 * MINUTE_IN_SECONDS );
+	wp_safe_redirect( gemr_core_page_url( 'gemr-core-languages' ) . '#gemr-tr' );
+	exit;
+}
+add_action( 'admin_post_gemr_core_tr_import', 'gemr_core_tr_import_action' );
 
 /**
  * Export and delete buttons.
@@ -368,3 +422,619 @@ function gemr_core_tr_export_expire() {
 	}
 }
 add_action( 'admin_init', 'gemr_core_tr_export_expire' );
+
+/* -------------------------------------------------------------------------
+ * Import: data/<lang>/pack.json -> linked translations (posts, terms, menus,
+ * Polylang strings, image texts, governorate profiles, ore names).
+ * ---------------------------------------------------------------------- */
+
+/**
+ * The translation pack shipped with the plugin.
+ *
+ * @param string $lang Language code.
+ * @return array<string,mixed>
+ */
+function gemr_core_tr_pack( $lang = 'en' ) {
+	$file = GEMR_CORE_DIR . 'data/' . sanitize_key( $lang ) . '/pack.json';
+	if ( ! is_readable( $file ) ) {
+		return array();
+	}
+	$pack = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- bundled file.
+	return is_array( $pack ) ? $pack : array();
+}
+
+/**
+ * The item in the main language with this type and slug.
+ *
+ * @param string $type Post type.
+ * @param string $slug Slug.
+ */
+function gemr_core_tr_source_post( $type, $slug ) {
+	$default = gemr_core_default_lang();
+	$ids     = get_posts(
+		array(
+			'post_type'        => $type,
+			'name'             => $slug,
+			'post_status'      => array( 'publish', 'future', 'private', 'draft', 'pending' ),
+			'posts_per_page'   => 10,
+			'fields'           => 'ids',
+			'lang'             => '',
+			'suppress_filters' => true,
+		)
+	);
+	foreach ( $ids as $id ) {
+		if ( (string) pll_get_post_language( (int) $id ) === $default ) {
+			return get_post( (int) $id );
+		}
+	}
+	return null;
+}
+
+/**
+ * The term in the main language with this taxonomy and slug.
+ *
+ * @param string $tax  Taxonomy.
+ * @param string $slug Slug (as stored, possibly percent-encoded).
+ */
+function gemr_core_tr_source_term( $tax, $slug ) {
+	$default = gemr_core_default_lang();
+	$terms   = get_terms(
+		array(
+			'taxonomy'   => $tax,
+			'slug'       => $slug,
+			'hide_empty' => false,
+			'lang'       => '',
+		)
+	);
+	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+		if ( (string) pll_get_term_language( $term->term_id ) === $default ) {
+			return $term;
+		}
+	}
+	return null;
+}
+
+/**
+ * Links a new term to its source as a translation.
+ *
+ * @param int    $source Source term id.
+ * @param int    $id     Translation id.
+ * @param string $lang   Language.
+ */
+function gemr_core_tr_link_term( $source, $id, $lang ) {
+	pll_set_term_language( $id, $lang );
+	$group          = (array) pll_get_term_translations( $source );
+	$group[ $lang ] = $id;
+	$group[ gemr_core_default_lang() ] = $source;
+	pll_save_term_translations( $group );
+}
+
+/**
+ * Translation of a term, created when missing.
+ *
+ * @param WP_Term $source Source term.
+ * @param string  $lang   Language.
+ * @param string  $name   Name in that language.
+ * @param string  $slug   Slug in that language.
+ * @param string  $desc   Description.
+ * @return int Term id, 0 on failure.
+ */
+function gemr_core_tr_term( $source, $lang, $name, $slug, $desc = '' ) {
+	$id     = (int) pll_get_term( $source->term_id, $lang );
+	$parent = $source->parent ? (int) pll_get_term( $source->parent, $lang ) : 0;
+	if ( $id && $id !== (int) $source->term_id ) {
+		wp_update_term(
+			$id,
+			$source->taxonomy,
+			array(
+				'name'        => $name,
+				'slug'        => $slug,
+				'description' => $desc,
+				'parent'      => $parent,
+			)
+		);
+		return $id;
+	}
+	$made = wp_insert_term(
+		$name,
+		$source->taxonomy,
+		array(
+			'slug'        => $slug,
+			'description' => $desc,
+			'parent'      => $parent,
+		)
+	);
+	if ( is_wp_error( $made ) ) {
+		$id = (int) $made->get_error_data( 'term_exists' );
+		if ( ! $id || $id === (int) $source->term_id ) {
+			return 0;
+		}
+		// A term with this name already exists: reuse it if it is not a translation of something else
+		// (e.g. the term of an English page imported from the old site and given the main language).
+		if ( (string) pll_get_term_language( $id ) === gemr_core_default_lang() && count( (array) pll_get_term_translations( $id ) ) > 1 ) {
+			return 0;
+		}
+		wp_update_term(
+			$id,
+			$source->taxonomy,
+			array(
+				'slug'        => $slug,
+				'description' => $desc,
+				'parent'      => $parent,
+			)
+		);
+	} else {
+		$id = (int) $made['term_id'];
+	}
+	gemr_core_tr_link_term( $source->term_id, $id, $lang );
+	return $id;
+}
+
+/**
+ * Internal addresses of a text in another language (/ores/ -> /en/ores/, a page -> its translation).
+ *
+ * @param string $text Content or attribute JSON.
+ * @param string $lang Language.
+ */
+function gemr_core_tr_localize_links( $text, $lang ) {
+	$home     = untrailingslashit( (string) get_option( 'home' ) );
+	$language = PLL()->model->get_language( $lang );
+	if ( ! $language || '' === $home ) {
+		return $text;
+	}
+	$pattern = '#' . preg_quote( $home, '#' ) . '(/[^"\'\s<>\\\\]*)?#';
+	return (string) preg_replace_callback(
+		$pattern,
+		static function ( $m ) use ( $home, $lang, $language ) {
+			$url  = $m[0];
+			$path = $m[1] ?? '';
+			if ( 0 === strpos( $path, '/wp-content/' ) || 0 === strpos( $path, '/wp-json/' ) || preg_match( '#^/' . preg_quote( $lang, '#' ) . '(/|$)#', $path ) ) {
+				return $url;
+			}
+			$id = url_to_postid( $url );
+			if ( $id ) {
+				$tr = (int) pll_get_post( $id, $lang );
+				if ( $tr && 'publish' === get_post_status( $tr ) ) {
+					return (string) get_permalink( $tr );
+				}
+			}
+			return (string) PLL()->links_model->switch_language_in_link( $url, $language );
+		},
+		$text
+	);
+}
+
+/**
+ * Creates or updates every translation of the pack.
+ *
+ * @param string $lang  Language of the pack.
+ * @param bool   $force Rewrite items even when the pack has not changed.
+ * @return array<string,mixed> Report.
+ */
+function gemr_core_tr_import( $lang = 'en', $force = false ) {
+	$report = array(
+		'created' => 0,
+		'updated' => 0,
+		'same'    => 0,
+		'terms'   => 0,
+		'menus'   => 0,
+		'strings' => 0,
+		'media'   => 0,
+		'missing' => array(),
+	);
+	if ( ! function_exists( 'pll_set_post_language' ) || ! PLL()->model->get_language( $lang ) ) {
+		$report['error'] = __( 'أضف اللغة في Polylang أولاً.', 'gemr-core' );
+		return $report;
+	}
+	$pack = gemr_core_tr_pack( $lang );
+	if ( ! $pack ) {
+		$report['error'] = __( 'لا توجد حزمة ترجمة لهذه اللغة.', 'gemr-core' );
+		return $report;
+	}
+	$default = gemr_core_default_lang();
+	wp_raise_memory_limit( 'admin' );
+	if ( function_exists( 'set_time_limit' ) ) {
+		set_time_limit( 300 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one-off import of a few hundred items.
+	}
+	gemr_core_writing_lang( $lang );
+	wp_defer_term_counting( true );
+
+	// 1. Terms (governorates, news categories, legislation and publication types).
+	foreach ( (array) ( $pack['terms'] ?? array() ) as $row ) {
+		$source = gemr_core_tr_source_term( (string) $row['taxonomy'], (string) $row['source'] );
+		if ( ! $source ) {
+			$report['missing'][] = $row['taxonomy'] . ':' . $row['source'];
+			continue;
+		}
+		$id = gemr_core_tr_term( $source, $lang, (string) $row['name'], (string) $row['slug'], (string) ( $row['description'] ?? '' ) );
+		if ( $id ) {
+			++$report['terms'];
+			if ( 'gemr_governorate' === $source->taxonomy && ! empty( $pack['gov_profiles'][ $source->slug ] ) ) {
+				update_term_meta( $id, '_gemr_gov_profile', $pack['gov_profiles'][ $source->slug ] );
+			}
+		}
+	}
+
+	// 2. Items: ores and directorates first (their terms are used by the other items), pages last.
+	$rank  = array(
+		'gemr_ore'  => 0,
+		'gemr_unit' => 1,
+		'page'      => 9,
+	);
+	$posts = (array) ( $pack['posts'] ?? array() );
+	usort( $posts, static fn( $a, $b ) => ( $rank[ $a['type'] ] ?? 5 ) <=> ( $rank[ $b['type'] ] ?? 5 ) );
+	$fields = gemr_core_fields();
+	$sync   = function_exists( 'gemr_core_sync_map' ) ? gemr_core_sync_map() : array();
+	$skip   = array( '_edit_lock', '_edit_last', '_wp_old_slug', '_wp_old_date', '_gemr_legacy_path', '_gemr_approved_at', '_gemr_approved_by', '_gemr_reviewed_at', '_gemr_reviewed_by', '_gemr_term_id', '_gemr_import_key', '_gemr_tr_hash', '_gemr_tr_source', '_gemr_lang', '_gemr_translation_of', '_encloseme', '_pingme' );
+	$done  = array();
+	foreach ( $posts as $row ) {
+		$source = gemr_core_tr_source_post( (string) $row['type'], (string) $row['source'] );
+		if ( ! $source ) {
+			$report['missing'][] = $row['type'] . ':' . $row['source'];
+			continue;
+		}
+		$hash = md5( (string) wp_json_encode( $row ) );
+		$id   = (int) pll_get_post( $source->ID, $lang );
+		if ( $id === (int) $source->ID ) {
+			$id = 0;
+		}
+		if ( $id && ! $force && get_post_meta( $id, '_gemr_tr_hash', true ) === $hash ) {
+			++$report['same'];
+			$done[ $id ] = $source;
+			continue;
+		}
+		$is_new  = ! $id;
+		$postarr = array(
+			'post_type'      => $source->post_type,
+			'post_title'     => (string) $row['title'],
+			'post_name'      => (string) $row['slug'],
+			'post_content'   => (string) $row['content'],
+			'post_excerpt'   => (string) $row['excerpt'],
+			'post_status'    => $is_new ? 'draft' : $source->post_status,
+			'post_author'    => (int) $source->post_author,
+			'post_date'      => $source->post_date,
+			'post_date_gmt'  => $source->post_date_gmt,
+			'menu_order'     => (int) $source->menu_order,
+			'post_parent'    => $source->post_parent ? (int) pll_get_post( $source->post_parent, $lang ) : 0,
+			'comment_status' => $source->comment_status,
+			'ping_status'    => $source->ping_status,
+		);
+		if ( $id ) {
+			$postarr['ID'] = $id;
+		}
+		$id = wp_insert_post( wp_slash( $postarr ), true );
+		if ( is_wp_error( $id ) ) {
+			$report['missing'][] = $row['type'] . ':' . $row['source'] . ' (' . $id->get_error_message() . ')';
+			continue;
+		}
+		pll_set_post_language( $id, $lang );
+		$group             = (array) pll_get_post_translations( $source->ID );
+		$group[ $default ] = $source->ID;
+		$group[ $lang ]    = $id;
+		pll_save_post_translations( $group );
+
+		// Fields: translated values from the pack, the others copied; links to other items follow their translation.
+		$type_fields = (array) ( $fields[ $source->post_type ] ?? array() );
+		foreach ( gemr_core_tr_meta( get_post_meta( $source->ID ) ) as $key => $value ) {
+			if ( in_array( $key, $skip, true ) || 0 === strpos( $key, '_gemr_tr_' ) ) {
+				continue;
+			}
+			if ( array_key_exists( $key, (array) $row['meta'] ) ) {
+				$value = $row['meta'][ $key ];
+			} elseif ( 'post' === ( $type_fields[ $key ]['type'] ?? '' ) && is_numeric( $value ) ) {
+				$value = (int) pll_get_post( (int) $value, $lang ) ?: $value;
+			} elseif ( 'posts' === ( $type_fields[ $key ]['type'] ?? '' ) && is_array( $value ) ) {
+				$value = array_map( static fn( $v ) => (int) pll_get_post( (int) $v, $lang ) ?: (int) $v, $value );
+			}
+			update_post_meta( $id, $key, is_string( $value ) ? wp_slash( $value ) : $value );
+		}
+		foreach ( (array) $row['meta'] as $key => $value ) {
+			if ( ! metadata_exists( 'post', $source->ID, $key ) ) {
+				update_post_meta( $id, $key, is_string( $value ) ? wp_slash( $value ) : $value );
+			}
+		}
+
+		// Ores and directorates have a term of their own; it is made here, so the automatic one is not.
+		if ( isset( $sync[ $source->post_type ] ) ) {
+			$tax       = $sync[ $source->post_type ];
+			$src_term  = (int) get_post_meta( $source->ID, '_gemr_term_id', true );
+			$src_term  = $src_term ? get_term( $src_term, $tax ) : null;
+			$term_id   = $src_term instanceof WP_Term ? gemr_core_tr_term( $src_term, $lang, (string) $row['title'], $src_term->slug . '-' . $lang ) : 0;
+			if ( $term_id ) {
+				update_post_meta( $id, '_gemr_term_id', $term_id );
+				update_term_meta( $term_id, '_gemr_post_id', $id );
+			}
+		}
+
+		// Terms: the translation of each term of the source.
+		foreach ( get_object_taxonomies( $source->post_type ) as $tax ) {
+			if ( in_array( $tax, array( 'language', 'post_translations' ), true ) ) {
+				continue;
+			}
+			$ids = wp_get_object_terms( $source->ID, $tax, array( 'fields' => 'ids' ) );
+			if ( is_wp_error( $ids ) ) {
+				continue;
+			}
+			$mapped = array_values( array_filter( array_map( static fn( $t ) => (int) pll_get_term( (int) $t, $lang ), $ids ) ) );
+			wp_set_object_terms( $id, $mapped, $tax );
+		}
+
+		if ( $is_new && 'draft' !== $source->post_status ) {
+			wp_update_post(
+				array(
+					'ID'          => $id,
+					'post_status' => $source->post_status,
+				)
+			);
+		}
+		update_post_meta( $id, '_gemr_tr_hash', $hash );
+		update_post_meta( $id, '_gemr_tr_source', $source->ID );
+		++$report[ $is_new ? 'created' : 'updated' ];
+		$done[ $id ] = $source;
+	}
+
+	// 3. Links inside the new texts point to the same language.
+	foreach ( array_keys( $done ) as $id ) {
+		$post = get_post( $id );
+		if ( ! $post ) {
+			continue;
+		}
+		$content = gemr_core_tr_localize_links( $post->post_content, $lang );
+		if ( $content !== $post->post_content ) {
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $id,
+						'post_content' => $content,
+					)
+				)
+			);
+		}
+	}
+
+	// 4. Texts of images and files (title, alternative text, caption) for this language.
+	foreach ( (array) ( $pack['media'] ?? array() ) as $row ) {
+		$found = get_posts(
+			array(
+				'post_type'        => 'attachment',
+				'post_status'      => 'inherit',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'meta_key'         => '_wp_attached_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a few files, once.
+				'meta_value'       => (string) $row['file'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- a few files, once.
+				'suppress_filters' => true,
+			)
+		);
+		if ( $found ) {
+			$i18n          = get_post_meta( (int) $found[0], '_gemr_i18n', true );
+			$i18n          = is_array( $i18n ) ? array_filter( $i18n, 'is_array' ) : array();
+			$i18n[ $lang ] = array_filter(
+				array(
+					'title'   => (string) ( $row['title'] ?? '' ),
+					'alt'     => (string) ( $row['alt'] ?? '' ),
+					'caption' => (string) ( $row['caption'] ?? '' ),
+				)
+			);
+			update_post_meta( (int) $found[0], '_gemr_i18n', $i18n );
+			++$report['media'];
+		}
+	}
+
+	// 5. Ore names and kinds on the maps.
+	$ore_i18n          = (array) get_option( 'gemr_core_ore_meta_i18n', array() );
+	$ore_i18n[ $lang ] = (array) ( $pack['ore_meta'] ?? array() );
+	update_option( 'gemr_core_ore_meta_i18n', $ore_i18n, false );
+
+	// 6. Menus: a copy of each menu of the main language, pointing to the translations.
+	$report['menus'] = gemr_core_tr_menus( (array) ( $pack['menus'] ?? array() ), $lang );
+
+	// 7. Strings Polylang translates (site name, tagline, setting texts).
+	$strings = (array) ( $pack['strings'] ?? array() );
+	$org     = (array) get_option( 'gemr_core_org', array() );
+	foreach ( array( 'complaints', 'track' ) as $key ) {
+		if ( ! empty( $org[ $key ] ) ) {
+			$strings[ (string) $org[ $key ] ] = gemr_core_tr_localize_links( (string) $org[ $key ], $lang );
+		}
+	}
+	if ( class_exists( 'PLL_MO' ) && $strings ) {
+		$language = PLL()->model->get_language( $lang );
+		$mo       = new PLL_MO();
+		$mo->import_from_db( $language );
+		foreach ( $strings as $original => $translation ) {
+			$mo->add_entry( $mo->make_entry( (string) $original, (string) $translation ) );
+			++$report['strings'];
+		}
+		$mo->export_to_db( $language );
+	}
+
+	wp_defer_term_counting( false );
+	gemr_core_writing_lang( '' );
+	update_option( 'gemr_core_tr_imported', array( $lang => time() ) + (array) get_option( 'gemr_core_tr_imported', array() ), false );
+	if ( function_exists( 'gemr_core_cache_flush' ) ) {
+		gemr_core_cache_flush();
+	}
+	if ( function_exists( 'gemr_core_audit' ) ) {
+		gemr_core_audit( 'translation_imported', 'languages', 0, array_diff_key( $report, array( 'missing' => 1 ) ) );
+	}
+	return $report;
+}
+
+/**
+ * Menus of a language: one per menu of the main language, same order, items pointing to translations.
+ *
+ * @param array<int,array<string,mixed>> $rows Pack menus (English names and item titles, in the source order).
+ * @param string                         $lang Language.
+ * @return int Menus written.
+ */
+function gemr_core_tr_menus( array $rows, $lang ) {
+	$default   = gemr_core_default_lang();
+	$theme     = get_stylesheet();
+	$nav_menus = (array) PLL()->options->get( 'nav_menus' );
+	$locations = get_nav_menu_locations();
+	$made      = (array) get_option( 'gemr_core_tr_menus', array() );
+	$count     = 0;
+	foreach ( $rows as $row ) {
+		$loc = (string) ( $row['locations'][0] ?? '' );
+		if ( '' === $loc ) {
+			continue;
+		}
+		$source = (int) ( $nav_menus[ $theme ][ $loc ][ $default ] ?? 0 );
+		if ( ! $source ) {
+			$source = (int) ( $locations[ $loc ] ?? 0 );
+		}
+		if ( ! $source || ! is_nav_menu( $source ) ) {
+			continue;
+		}
+		$menu_id = (int) ( $made[ $lang ][ $loc ] ?? 0 );
+		if ( ! $menu_id || ! is_nav_menu( $menu_id ) ) {
+			$menu_id = wp_create_nav_menu( (string) $row['name'] );
+			if ( is_wp_error( $menu_id ) ) {
+				$existing = wp_get_nav_menu_object( (string) $row['name'] );
+				$menu_id  = $existing ? (int) $existing->term_id : 0;
+			}
+		}
+		if ( ! $menu_id ) {
+			continue;
+		}
+		$object = wp_get_nav_menu_object( $menu_id );
+		if ( $object && $object->name !== (string) $row['name'] ) {
+			wp_update_nav_menu_object( $menu_id, array( 'menu-name' => (string) $row['name'] ) ); // Footer columns show the menu name.
+		}
+		foreach ( (array) wp_get_nav_menu_items( $menu_id, array( 'post_status' => 'any' ) ) as $old ) {
+			wp_delete_post( $old->ID, true );
+		}
+		$items  = (array) wp_get_nav_menu_items( $source, array( 'post_status' => 'any' ) );
+		$titles = (array) ( $row['items'] ?? array() );
+		$map    = array();
+		foreach ( array_values( $items ) as $i => $item ) {
+			$title = (string) ( $titles[ $i ]['title'] ?? '' );
+			$args  = array(
+				'menu-item-title'     => $title,
+				'menu-item-attr-title' => (string) ( $titles[ $i ]['attr_title'] ?? '' ),
+				'menu-item-type'      => $item->type,
+				'menu-item-object'    => $item->object,
+				'menu-item-parent-id' => (int) ( $map[ (int) $item->menu_item_parent ] ?? 0 ),
+				'menu-item-position'  => (int) $item->menu_order,
+				'menu-item-classes'   => implode( ' ', array_filter( (array) $item->classes ) ),
+				'menu-item-target'    => $item->target,
+				'menu-item-status'    => 'publish',
+			);
+			if ( 'post_type' === $item->type ) {
+				$tr = (int) pll_get_post( (int) $item->object_id, $lang );
+				if ( ! $tr ) {
+					continue; // No translation of that page yet.
+				}
+				$args['menu-item-object-id'] = $tr;
+			} elseif ( 'taxonomy' === $item->type ) {
+				$tr = (int) pll_get_term( (int) $item->object_id, $lang );
+				if ( ! $tr ) {
+					continue;
+				}
+				$args['menu-item-object-id'] = $tr;
+			} elseif ( 'custom' === $item->type ) {
+				$args['menu-item-url'] = gemr_core_tr_localize_links( (string) $item->url, $lang );
+			}
+			$new = wp_update_nav_menu_item( $menu_id, 0, $args );
+			if ( ! is_wp_error( $new ) ) {
+				$map[ (int) $item->ID ] = (int) $new;
+			}
+		}
+		$nav_menus[ $theme ][ $loc ][ $default ] = $source;
+		$nav_menus[ $theme ][ $loc ][ $lang ]    = $menu_id;
+		$made[ $lang ][ $loc ]                   = $menu_id;
+		++$count;
+	}
+	PLL()->options->set( 'nav_menus', $nav_menus );
+	PLL()->options->save();
+	update_option( 'gemr_core_tr_menus', $made, false );
+	return $count;
+}
+
+/**
+ * Title, alternative text and caption of an image or file in the language of the page.
+ *
+ * @param int    $id   Attachment id.
+ * @param string $part title, alt or caption.
+ */
+function gemr_core_media_text( $id, $part ) {
+	if ( is_admin() || ! function_exists( 'gemr_core_default_lang' ) ) {
+		return '';
+	}
+	$lang = gemr_core_lang();
+	if ( '' === $lang || gemr_core_default_lang() === $lang ) {
+		return '';
+	}
+	$i18n = get_post_meta( (int) $id, '_gemr_i18n', true );
+	return is_array( $i18n ) ? (string) ( $i18n[ $lang ][ $part ] ?? '' ) : '';
+}
+
+/**
+ * File titles in download lists.
+ *
+ * @param string $title Title.
+ * @param int    $id    Post id.
+ */
+function gemr_core_media_title( $title, $id = 0 ) {
+	if ( $id && 'attachment' === get_post_type( (int) $id ) ) {
+		$text = gemr_core_media_text( (int) $id, 'title' );
+		return '' !== $text ? $text : $title;
+	}
+	return $title;
+}
+add_filter( 'the_title', 'gemr_core_media_title', 10, 2 );
+
+/**
+ * Alternative text of images.
+ *
+ * @param array<string,string> $attr       Attributes.
+ * @param WP_Post              $attachment Image.
+ */
+function gemr_core_media_alt( $attr, $attachment ) {
+	$text = gemr_core_media_text( (int) $attachment->ID, 'alt' );
+	if ( '' !== $text ) {
+		$attr['alt'] = $text;
+	}
+	return $attr;
+}
+add_filter( 'wp_get_attachment_image_attributes', 'gemr_core_media_alt', 10, 2 );
+
+/**
+ * Captions of images.
+ *
+ * @param string $caption Caption.
+ * @param int    $id      Image id.
+ */
+function gemr_core_media_caption( $caption, $id ) {
+	$text = gemr_core_media_text( (int) $id, 'caption' );
+	return '' !== $text ? $text : $caption;
+}
+add_filter( 'wp_get_attachment_caption', 'gemr_core_media_caption', 10, 2 );
+
+/**
+ * Ore names and kinds on the maps in the language of the page (the dashboard keeps the main language).
+ *
+ * @param array<string,array<string,mixed>> $meta Ore data.
+ * @return array<string,array<string,mixed>>
+ */
+function gemr_core_ore_meta_localized( $meta ) {
+	if ( is_admin() || ! function_exists( 'gemr_core_default_lang' ) ) {
+		return $meta;
+	}
+	$lang = gemr_core_lang();
+	if ( '' === gemr_core_default_lang() || gemr_core_default_lang() === $lang ) {
+		return $meta;
+	}
+	$i18n = (array) ( get_option( 'gemr_core_ore_meta_i18n', array() )[ $lang ] ?? array() );
+	foreach ( $meta as $key => $row ) {
+		if ( ! empty( $i18n[ $key ]['name'] ) ) {
+			$meta[ $key ]['ar'] = (string) $i18n[ $key ]['name']; // "ar" is the display name field.
+		} elseif ( ! empty( $row[ $lang ] ) ) {
+			$meta[ $key ]['ar'] = (string) $row[ $lang ];
+		}
+		if ( ! empty( $i18n[ $key ]['class'] ) ) {
+			$meta[ $key ]['class'] = (string) $i18n[ $key ]['class'];
+		}
+	}
+	return $meta;
+}
+add_filter( 'gemr_core_ore_meta', 'gemr_core_ore_meta_localized' );

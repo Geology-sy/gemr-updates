@@ -47,8 +47,8 @@ function gemr_strata_404_links() {
 		'objects'
 	);
 	foreach ( $types as $type ) {
-		$count = wp_count_posts( $type->name );
-		if ( empty( $count->publish ) ) {
+		$count = function_exists( 'gemr_core_count_published' ) ? gemr_core_count_published( $type->name ) : (int) ( wp_count_posts( $type->name )->publish ?? 0 );
+		if ( ! $count ) {
 			continue;
 		}
 		$about = function_exists( 'gemr_core_archive_seo' ) ? gemr_core_archive_seo( $type->name )[1] : '';

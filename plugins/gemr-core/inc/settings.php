@@ -41,8 +41,8 @@ function gemr_core_org_fields() {
  */
 function gemr_core_org_defaults() {
 	return array(
-		'state_line'    => 'الجمهورية العربية السورية',
-		'ministry_name' => 'وزارة الطاقة',
+		'state_line'    => __( 'الجمهورية العربية السورية', 'gemr-core' ),
+		'ministry_name' => __( 'وزارة الطاقة', 'gemr-core' ),
 		'ministry_url'  => 'https://moenergy.gov.sy/',
 		'address'       => '',
 		'phone'         => '',
@@ -52,14 +52,14 @@ function gemr_core_org_defaults() {
 		'youtube'       => '',
 		'complaints'    => '',
 		'track'         => '',
-		'databank_label' => 'بنك المعلومات',
+		'databank_label' => __( 'بنك المعلومات', 'gemr-core' ),
 		'databank_url'   => 'https://www.geobank.sy',
-		'library_label'  => 'المكتبة الرقمية',
+		'library_label'  => __( 'المكتبة الرقمية', 'gemr-core' ),
 		'library_url'    => '',
 		'ai_training'   => 1,
-		'seo_name'       => 'المؤسسة العامة للجيولوجيا',
-		'seo_home_title' => 'المؤسسة العامة للجيولوجيا والثروة المعدنية في سوريا',
-		'seo_home_desc'  => 'الخامات المعدنية في المحافظات السورية، وفرص الاستثمار التعديني، وإجراءات التراخيص المقلعية، والخدمات المخبرية والخرائط والمنشورات الجيولوجية.',
+		'seo_name'       => __( 'المؤسسة العامة للجيولوجيا', 'gemr-core' ),
+		'seo_home_title' => __( 'المؤسسة العامة للجيولوجيا والثروة المعدنية في سوريا', 'gemr-core' ),
+		'seo_home_desc'  => __( 'الخامات المعدنية في المحافظات السورية، وفرص الاستثمار التعديني، وإجراءات التراخيص المقلعية، والخدمات المخبرية والخرائط والمنشورات الجيولوجية.', 'gemr-core' ),
 		// Search Console, property https://geology.gov.sy/: the establishment's account first, then the owner's (public codes).
 		'google_verify'  => 'vIUWgdBQW0qMW5_vqNuQ2wTGNj4LX_Lu8k_7r9SO53M RMUX1Zqss3jCxzrgp8gtRyItL17TnaV5qI3Q_22G_iI',
 		'bing_verify'    => '',

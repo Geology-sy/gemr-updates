@@ -402,3 +402,116 @@ function gemr_core_languages_save() {
 	exit;
 }
 add_action( 'admin_post_gemr_core_languages', 'gemr_core_languages_save' );
+
+/**
+ * Language being written by the English import (the post has no language yet when its slug is chosen).
+ *
+ * @param string|null $lang Set a language, or '' to clear; null reads it.
+ */
+function gemr_core_writing_lang( $lang = null ) {
+	static $current = '';
+	if ( null !== $lang ) {
+		$current = sanitize_key( (string) $lang );
+	}
+	return $current;
+}
+
+/**
+ * The same address slug in every language (/ores/phosphate/ and /en/ores/phosphate/), as Polylang Pro does:
+ * a slug only has to be unique among the posts of the same type in the same language.
+ * Hierarchical types (pages, directorates) resolve addresses without the language, so they keep unique slugs.
+ *
+ * @param string $slug          Slug WordPress made unique.
+ * @param int    $post_id       Post id.
+ * @param string $status        Post status.
+ * @param string $type          Post type.
+ * @param int    $parent        Parent id.
+ * @param string $original      Slug asked for.
+ */
+function gemr_core_shared_slug( $slug, $post_id, $status, $type, $parent, $original ) {
+	if ( $slug === $original || '' === (string) $original || 'page' === $type || ! function_exists( 'pll_is_translated_post_type' ) || ! pll_is_translated_post_type( $type ) ) {
+		return $slug;
+	}
+	$lang = $post_id ? (string) pll_get_post_language( (int) $post_id ) : '';
+	if ( '' === $lang ) {
+		$lang = gemr_core_writing_lang();
+	}
+	if ( '' === $lang ) {
+		// phpcs:ignore WordPress.Security.NonceVerification -- read only: the language Polylang's own form sends with the post.
+		foreach ( array( 'post_lang_choice', 'new_lang' ) as $key ) {
+			if ( ! empty( $_REQUEST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$lang = sanitize_key( wp_unslash( $_REQUEST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				break;
+			}
+		}
+	}
+	if ( '' === $lang ) {
+		return $slug;
+	}
+	$others = get_posts(
+		array(
+			'post_type'        => $type,
+			'name'             => $original,
+			'post_status'      => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+			'post__not_in'     => array( (int) $post_id ),
+			'posts_per_page'   => 20,
+			'fields'           => 'ids',
+			'lang'             => '',
+			'suppress_filters' => true,
+		)
+	);
+	foreach ( $others as $other ) {
+		$other_lang = (string) pll_get_post_language( (int) $other );
+		if ( '' === $other_lang || $other_lang === $lang ) {
+			return $slug; // Taken in the same language (or by a post without a language).
+		}
+	}
+	return $original;
+}
+add_filter( 'wp_unique_post_slug', 'gemr_core_shared_slug', 20, 6 );
+
+/**
+ * With shared slugs, the single item of an address is the one in the language of the address.
+ * WordPress ignores taxonomy (language) conditions on single-item queries, so the item is picked here by id.
+ *
+ * @param WP_Query $query Query.
+ */
+function gemr_core_shared_slug_query( $query ) {
+	$name = (string) $query->get( 'name' );
+	if ( is_admin() || ! $query->is_main_query() || '' === $name || $query->get( 'p' ) || ! function_exists( 'pll_current_language' ) ) {
+		return;
+	}
+	$lang = (string) pll_current_language();
+	$type = $query->get( 'post_type' );
+	$type = '' === $type || null === $type ? 'post' : $type;
+	if ( '' === $lang || is_array( $type ) || 'page' === $type || ! pll_is_translated_post_type( $type ) ) {
+		return;
+	}
+	$ids = get_posts(
+		array(
+			'post_type'        => $type,
+			'name'             => $name,
+			'post_status'      => 'any',
+			'posts_per_page'   => 10,
+			'fields'           => 'ids',
+			'lang'             => '',
+			'suppress_filters' => true,
+		)
+	);
+	if ( count( $ids ) < 2 ) {
+		return; // Only one item has this slug: nothing to choose.
+	}
+	foreach ( $ids as $id ) {
+		if ( (string) pll_get_post_language( (int) $id ) === $lang ) {
+			$query->set( 'p', (int) $id );
+			$query->set( 'name', '' );
+			$query->set( 'post_type', $type );
+			$object = get_post_type_object( $type );
+			if ( $object && $object->hierarchical && is_string( $object->query_var ) && '' !== $object->query_var ) {
+				$query->set( $object->query_var, '' ); // Otherwise WordPress looks the path up again without the language.
+			}
+			return;
+		}
+	}
+}
+add_action( 'pre_get_posts', 'gemr_core_shared_slug_query', 5 );
