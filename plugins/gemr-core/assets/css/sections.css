@@ -273,7 +273,7 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 .gemr-geo-pop-head img{width:30px;height:21px;object-fit:cover;border:1px solid var(--g-line)}
 .gemr-geo-pop-head i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 .gemr-geo-pop-head strong{font-size:1rem;color:var(--g-forest-900)}
-.gemr-geo-pop-sub{margin:2px 0 8px;font-size:.8125rem;color:var(--g-ink-2)}
+.gemr-geo-pop-sub{margin:2px 0 8px;font-size:.875rem;color:var(--g-ink-2)}
 .gemr-geo-pop-list{margin:0}
 .gemr-geo-pop-list div{display:flex;gap:12px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--g-line-soft)}
 .gemr-geo-pop-list dt{color:var(--g-ink-2);flex:0 1 45%}
@@ -335,7 +335,7 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-geo-side h2{margin:0;font-size:1.375rem;color:var(--g-forest-900)}
 .gemr-geo-side-h{margin:22px 0 8px;font-size:.875rem;font-weight:700;color:var(--g-ink-2)}
 .gemr-geo-side-hint{margin:0;color:var(--g-ink-2)}
-.gemr-geo-side-note{margin:10px 0 0;font-size:.8125rem;color:var(--g-ink-2)}
+.gemr-geo-side-note{margin:10px 0 0;font-size:.875rem;color:var(--g-ink-2)}
 .gemr-geo-side-head{display:flex;align-items:center;gap:10px}
 .gemr-geo-side-head img{width:44px;height:30px;object-fit:cover;border:1px solid var(--g-line)}
 .gemr-geo-side-head i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
@@ -352,7 +352,7 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-geo-side-item img{width:30px;height:21px;object-fit:cover;border:1px solid var(--g-line);flex:none}
 .gemr-geo-side-item i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
 .gemr-geo-side-item span,.gemr-geo-side-cardhead span{flex:1 1 auto;font-weight:600}
-.gemr-geo-side-item b,.gemr-geo-side-cardhead b{font-weight:600;color:var(--g-ink-2);font-size:.8125rem}
+.gemr-geo-side-item b,.gemr-geo-side-cardhead b{font-weight:600;color:var(--g-ink-2);font-size:.875rem}
 .gemr-geo-side-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .gemr-geo-side-tag{padding:6px 12px;border:1px solid var(--g-line);border-radius:999px;background:#fff;color:var(--g-ink);font:inherit;font-size:.875rem;cursor:pointer}
 .gemr-geo-side-tag:hover,.gemr-geo-side-tag:focus-visible{border-color:var(--g-forest-500);background:var(--g-wheat-100);outline:none}
@@ -411,3 +411,17 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-tree ul li{position:relative;padding-inline-start:18px;font-size:.9375rem;line-height:1.6;color:var(--g-ink-2)}
 .gemr-tree ul li::before{content:"";position:absolute;inset-inline-start:2px;top:.8em;width:9px;height:1px;background:var(--g-wheat-600)}
 .gemr-tree.is-wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:24px 32px;align-items:start}
+
+/* A row with fewer items than columns spreads them over the row instead of leaving empty columns. */
+@media(min-width:900px){
+.gemr-grid:has(>:last-child:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.has-cols-4 .gemr-grid:has(>:last-child:nth-child(3)),.has-cols-5 .gemr-grid:has(>:last-child:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Phones: figures two by two; the ores of a home-page section in one row the visitor swipes (the ores
+   archive keeps the full grid). */
+@media(max-width:600px){
+.gemr-numbers{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+.gemr-b-ores:not(.has-cols-4) .gemr-ore-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-inline:-24px;padding-inline:24px;scrollbar-width:thin}
+.gemr-b-ores:not(.has-cols-4) .gemr-ore-tile{flex:0 0 42%;scroll-snap-align:start}
+}
+.gemr-section-head h3.gemr-section-title{font-size:1.375rem}

@@ -535,7 +535,7 @@ function gemr_core_block( $name, array $atts = array(), array $context = array()
 			: '';
 	}
 
-	$key  = 'block|' . $name . '|' . md5( (string) wp_json_encode( array( $a, $context ) ) );
+	$key  = 'block|' . $name . '|' . md5( (string) wp_json_encode( array( $a, $context, gemr_core_section_kickers() ) ) );
 	$html = gemr_core_cache(
 		$key,
 		static function () use ( $name, $def, $a, $context ) {
@@ -597,6 +597,13 @@ function gemr_core_block_build( $name, array $def, array $a, array $context ) {
 }
 
 /**
+ * Whether sections show the small line above their title (theme setting, Site settings > Appearance).
+ */
+function gemr_core_section_kickers() {
+	return (bool) apply_filters( 'gemr_core_section_kickers', true );
+}
+
+/**
  * Section header: kicker, title, description and the "all" link. Each part prints only when set.
  *
  * @param array $a     Attributes.
@@ -605,6 +612,13 @@ function gemr_core_block_build( $name, array $def, array $a, array $context ) {
 function gemr_core_section_head( array $a, $level = 2 ) {
 	$kicker = isset( $a['kicker'] ) ? trim( (string) $a['kicker'] ) : '';
 	$title  = isset( $a['title'] ) ? trim( (string) $a['title'] ) : '';
+	if ( '' !== $kicker && ! gemr_core_section_kickers() ) {
+		if ( '' === $title ) { // A section named only by its small line keeps it, as its heading.
+			$title = $kicker;
+			$level = 3;
+		}
+		$kicker = '';
+	}
 	$text   = isset( $a['text'] ) ? trim( (string) $a['text'] ) : '';
 	$link   = gemr_core_button( $a['linkText'] ?? '', $a['linkUrl'] ?? '', 'gemr-more' );
 	if ( '' === $kicker && '' === $title && '' === $text && '' === $link ) {

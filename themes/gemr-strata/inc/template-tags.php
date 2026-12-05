@@ -533,3 +533,71 @@ function gemr_strata_share() {
 	echo '<button type="button" class="gemr-btn gemr-btn-outline" data-gemr-print>' . esc_html__( 'طباعة', 'gemr-strata' ) . '</button>';
 	echo '</div>';
 }
+
+/**
+ * Small line above section titles: off unless chosen in Site settings > Appearance and footer.
+ */
+function gemr_strata_section_kickers() {
+	return (bool) get_theme_mod( 'gemr_section_kickers', false );
+}
+add_filter( 'gemr_core_section_kickers', 'gemr_strata_section_kickers' );
+
+/**
+ * Phone numbers typed in Arabic text (+963 …) keep their order: the "+" would otherwise move to the end.
+ *
+ * @param string $content Post content.
+ */
+function gemr_strata_isolate_numbers( $content ) {
+	if ( false === strpos( (string) $content, '+' ) ) {
+		return $content;
+	}
+	$parts = preg_split( '/(<[^>]*>)/', (string) $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+	$skip  = 0; // Inside <bdi> or <code> already.
+	foreach ( $parts as $i => $part ) {
+		if ( '' === $part ) {
+			continue;
+		}
+		if ( '<' === $part[0] ) {
+			if ( preg_match( '#^<(bdi|code|pre|script|style)\b#i', $part ) ) {
+				++$skip;
+			} elseif ( preg_match( '#^</(bdi|code|pre|script|style)>#i', $part ) ) {
+				$skip = max( 0, $skip - 1 );
+			}
+			continue;
+		}
+		if ( ! $skip ) {
+			$parts[ $i ] = preg_replace( '/(?<![\w\/])\+\d[\d \-]{5,}\d/u', '<bdi dir="ltr">$0</bdi>', $part );
+		}
+	}
+	return implode( '', $parts );
+}
+add_filter( 'the_content', 'gemr_strata_isolate_numbers', 20 );
+
+/**
+ * Menu links to a section with nothing published yet (for example Services) are left out until it has
+ * content, so visitors never land on an empty page. They come back by themselves.
+ *
+ * @param WP_Post[] $items Menu items.
+ */
+function gemr_strata_menu_hide_empty( $items ) {
+	$empty = array();
+	foreach ( get_post_types( array( 'public' => true, '_builtin' => false ), 'names' ) as $type ) {
+		$link = get_post_type_archive_link( $type );
+		if ( $link && ! (int) ( wp_count_posts( $type )->publish ?? 0 ) ) {
+			$empty[ untrailingslashit( (string) $link ) ] = $type;
+		}
+	}
+	if ( ! $empty ) {
+		return $items;
+	}
+	$gone = array();
+	foreach ( $items as $i => $item ) {
+		$type = 'post_type_archive' === $item->type ? (string) $item->object : ( $empty[ untrailingslashit( (string) $item->url ) ] ?? '' );
+		if ( ( 'post_type_archive' === $item->type && in_array( $type, $empty, true ) ) || ( 'custom' === $item->type && '' !== $type ) || in_array( (int) $item->menu_item_parent, $gone, true ) ) {
+			$gone[] = (int) $item->ID;
+			unset( $items[ $i ] );
+		}
+	}
+	return $items;
+}
+add_filter( 'wp_nav_menu_objects', 'gemr_strata_menu_hide_empty' );

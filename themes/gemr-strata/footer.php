@@ -80,10 +80,10 @@ $gemr_menus   = get_nav_menu_locations();
 					<p><?php echo esc_html( $gemr_address ); ?></p>
 				<?php endif; ?>
 				<?php if ( '' !== $gemr_phone ) : ?>
-					<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $gemr_phone ) ); ?>" dir="ltr"><?php echo esc_html( $gemr_phone ); ?></a>
+					<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $gemr_phone ) ); ?>"><bdi dir="ltr"><?php echo esc_html( $gemr_phone ); ?></bdi></a>
 				<?php endif; ?>
 				<?php if ( '' !== $gemr_email ) : ?>
-					<a href="mailto:<?php echo esc_attr( antispambot( $gemr_email ) ); ?>" dir="ltr"><?php echo esc_html( antispambot( $gemr_email ) ); ?></a>
+					<a href="mailto:<?php echo esc_attr( antispambot( $gemr_email ) ); ?>"><bdi dir="ltr"><?php echo esc_html( antispambot( $gemr_email ) ); ?></bdi></a>
 				<?php endif; ?>
 				<?php if ( $gemr_social ) : ?>
 					<div class="gemr-footer-social">

@@ -263,3 +263,30 @@ button,input,select,textarea{font:inherit}
 .gemr-gov-branch-units .gemr-org-totals{margin:0 0 12px}
 .gemr-gov-branch-units ul{margin:0 0 20px;padding:0;list-style:none;columns:2 220px;column-gap:28px}
 .gemr-gov-branch-units li{margin-bottom:8px;padding:2px 0;padding-inline-start:14px;border-inline-start:3px solid var(--g-wheat-400);font-weight:600;color:var(--g-forest-900);break-inside:avoid}
+
+/* Phones: one header row (logo, search, menu); search and header buttons move into the menu panel. */
+.gemr-search-toggle,.gemr-nav-extra,.gemr-nav-util{display:none}
+.gemr-burger{position:relative;width:18px;height:2px;background:currentColor}
+.gemr-burger::before,.gemr-burger::after{content:"";position:absolute;inset-inline:0;height:2px;background:currentColor}
+.gemr-burger::before{top:-6px}.gemr-burger::after{top:6px}
+.gemr-nav-toggle[aria-expanded="true"] .gemr-burger{background:transparent}
+.gemr-nav-toggle[aria-expanded="true"] .gemr-burger::before{top:0;transform:rotate(45deg)}
+.gemr-nav-toggle[aria-expanded="true"] .gemr-burger::after{top:0;transform:rotate(-45deg)}
+@media(max-width:760px){
+.gemr-util{display:none}
+.gemr-header-bar{flex-wrap:nowrap;min-height:64px;padding-block:8px;gap:12px}
+.gemr-header .gemr-brand{min-width:0;flex:1 1 auto}
+.gemr-header .gemr-brand img{height:42px;max-width:100%;object-fit:contain;object-position:inline-start}
+.gemr-header-tools{flex:none;flex-wrap:nowrap;gap:8px}
+.gemr-header-tools>.gemr-search,.gemr-header-tools>.gemr-btn{display:none}
+.gemr-search-toggle{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--g-ink-2);border-radius:var(--g-radius);background:#fff;color:var(--g-forest-700);cursor:pointer}
+.gemr-nav-extra{display:flex;flex-direction:column;gap:12px;padding:14px 2px}
+.gemr-nav-extra .gemr-search input{width:auto;flex:1;min-width:0}
+.gemr-nav-extra-btns{display:flex;flex-wrap:wrap;gap:8px}
+.gemr-nav-extra-btns .gemr-btn{min-height:44px;padding:0 16px;font-size:.9375rem}
+.gemr-nav-util{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:8px 14px 14px;list-style:none;font-size:.9375rem}
+.gemr-nav-util a{display:inline-block;padding:8px 0;color:var(--g-ink-2)}
+.gemr-toc .gemr-container{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.gemr-toc a{white-space:nowrap;min-height:48px}
+}
+.gemr-searchpage{grid-template-columns:minmax(0,1fr)}

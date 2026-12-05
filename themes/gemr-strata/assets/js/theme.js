@@ -10,6 +10,16 @@
 			toggle.setAttribute( 'aria-expanded', String( ! open ) );
 			nav.classList.toggle( 'is-open', ! open );
 		} );
+		// Phones: the search button opens the menu panel on its search field.
+		var find = document.querySelector( '.gemr-search-toggle' );
+		var field = document.getElementById( 'gemr-s-m' );
+		if ( find && field ) {
+			find.addEventListener( 'click', function () {
+				toggle.setAttribute( 'aria-expanded', 'true' );
+				nav.classList.add( 'is-open' );
+				field.focus();
+			} );
+		}
 	}
 
 	var subs = nav ? nav.querySelectorAll( '.gemr-sub-toggle' ) : [];

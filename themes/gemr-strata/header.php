@@ -85,11 +85,28 @@ if ( function_exists( 'gemr_core_symbol_defs' ) ) {
 			<?php if ( '' !== $gemr_complaints ) : ?>
 				<a class="gemr-btn" href="<?php echo esc_url( $gemr_complaints ); ?>"><?php echo gemr_strata_icon( 'message', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><?php esc_html_e( 'الشكاوى', 'gemr-strata' ); ?></a>
 			<?php endif; ?>
-			<button type="button" class="gemr-nav-toggle" aria-expanded="false" aria-controls="gemr-nav"><?php esc_html_e( 'القائمة', 'gemr-strata' ); ?></button>
+			<button type="button" class="gemr-search-toggle" aria-controls="gemr-nav" aria-label="<?php esc_attr_e( 'بحث', 'gemr-strata' ); ?>"><?php echo gemr_strata_icon( 'search', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
+			<button type="button" class="gemr-nav-toggle" aria-expanded="false" aria-controls="gemr-nav"><span class="gemr-burger" aria-hidden="true"></span><?php esc_html_e( 'القائمة', 'gemr-strata' ); ?></button>
 		</div>
 	</div>
 	<nav id="gemr-nav" class="gemr-nav" aria-label="<?php esc_attr_e( 'القائمة الرئيسية', 'gemr-strata' ); ?>">
 		<div class="gemr-container">
+			<?php // Phones: the search and the header buttons live in the menu panel, so the header is one row. ?>
+			<div class="gemr-nav-extra">
+				<form class="gemr-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+					<label class="screen-reader-text" for="gemr-s-m"><?php esc_html_e( 'ابحث في الموقع', 'gemr-strata' ); ?></label>
+					<input id="gemr-s-m" type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="<?php esc_attr_e( 'ابحث في الموقع', 'gemr-strata' ); ?>">
+					<button type="submit" aria-label="<?php esc_attr_e( 'بحث', 'gemr-strata' ); ?>"><?php echo gemr_strata_icon( 'search', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
+				</form>
+				<div class="gemr-nav-extra-btns">
+					<?php foreach ( $gemr_portals as $gemr_portal ) : ?>
+						<a class="gemr-btn gemr-btn-portal" href="<?php echo esc_url( $gemr_portal[1] ); ?>" rel="noopener"><?php echo gemr_strata_icon( $gemr_portal[2], 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><?php echo esc_html( $gemr_portal[0] ); ?></a>
+					<?php endforeach; ?>
+					<?php if ( '' !== $gemr_complaints ) : ?>
+						<a class="gemr-btn" href="<?php echo esc_url( $gemr_complaints ); ?>"><?php echo gemr_strata_icon( 'message', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><?php esc_html_e( 'الشكاوى', 'gemr-strata' ); ?></a>
+					<?php endif; ?>
+				</div>
+			</div>
 			<?php
 			wp_nav_menu(
 				array(
@@ -100,6 +117,17 @@ if ( function_exists( 'gemr_core_symbol_defs' ) ) {
 					'fallback_cb'    => 'gemr_strata_menu_fallback',
 				)
 			);
+			if ( has_nav_menu( 'utility' ) ) {
+				wp_nav_menu(
+					array(
+						'theme_location' => 'utility',
+						'container'      => false,
+						'menu_class'     => 'gemr-nav-util',
+						'depth'          => 1,
+						'fallback_cb'    => false,
+					)
+				);
+			}
 			?>
 		</div>
 	</nav>

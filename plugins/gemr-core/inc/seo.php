@@ -25,6 +25,10 @@ function gemr_core_title_parts( $parts ) {
 	if ( ! gemr_core_seo_enabled() ) {
 		return $parts;
 	}
+	if ( is_404() ) {
+		$parts['title'] = __( 'الصفحة غير موجودة', 'gemr-core' ); // WordPress's own wording ends with a full stop.
+		return $parts;
+	}
 	if ( is_front_page() ) {
 		$home = trim( (string) gemr_core_org( 'seo_home_title' ) );
 		return '' !== $home ? array( 'title' => $home ) : $parts;

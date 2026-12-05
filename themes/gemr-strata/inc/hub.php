@@ -509,6 +509,13 @@ function gemr_strata_hub_appearance() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><?php esc_html_e( 'العناوين الصغيرة فوق الأقسام', 'gemr-strata' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="gemr_section_kickers" value="1"<?php checked( (bool) get_theme_mod( 'gemr_section_kickers', false ) ); ?>> <?php esc_html_e( 'إظهار السطر الصغير فوق عنوان كل قسم (مثل «أعمال المؤسسة» فوق «آخر الأخبار»)', 'gemr-strata' ); ?></label>
+						<p class="description"><?php esc_html_e( 'مخفي افتراضياً: العنوان وحده أوضح. القسم الذي ليس له عنوان يظهر سطره الصغير عنواناً له.', 'gemr-strata' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><?php esc_html_e( 'إعدادات أخرى للمظهر', 'gemr-strata' ); ?></th>
 					<td class="gemr-hub-links">
 						<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>"><?php esc_html_e( 'قوائم الموقع', 'gemr-strata' ); ?></a>
@@ -536,6 +543,10 @@ function gemr_strata_hub_appearance_save() {
 	set_theme_mod( 'gemr_footer_about', sanitize_textarea_field( wp_unslash( $_POST['gemr_footer_about'] ?? '' ) ) );
 	$emblem = absint( $_POST['gemr_emblem'] ?? 0 );
 	set_theme_mod( 'gemr_emblem', $emblem && wp_attachment_is_image( $emblem ) ? $emblem : 0 );
+	set_theme_mod( 'gemr_section_kickers', ! empty( $_POST['gemr_section_kickers'] ) );
+	if ( function_exists( 'gemr_core_cache_flush' ) ) {
+		gemr_core_cache_flush(); // Sections are cached with their headings.
+	}
 	if ( function_exists( 'gemr_core_audit' ) ) {
 		gemr_core_audit( 'appearance_saved', 'theme', 0 );
 	}
