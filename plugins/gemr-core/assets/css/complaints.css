@@ -37,7 +37,7 @@
 .gemr-desk-note.err{border-color:#a12a1f;background:#fbe9e7}
 .gemr-desk-note.ok{border-color:#1d6b3f;background:#e8f4ec}
 .gemr-desk-body{white-space:pre-wrap;background:#f8f6f2;border:1px solid var(--g-line-soft,#e4dfd5);border-radius:6px;padding:16px}
-.gemr-badge-sens,.gemr-badge-plain{display:inline-block;margin-inline-start:8px;font-size:.8rem;font-weight:600;padding:0 8px;border-radius:999px}
+.gemr-badge-sens,.gemr-badge-plain{display:inline-block;margin-inline-start:8px;font-size:.875rem;font-weight:600;padding:0 8px;border-radius:999px}
 .gemr-badge-sens{background:#fbe9e7;color:#a12a1f}
 .gemr-badge-plain{background:#fbf2dc;color:#8a5a00}
 .gemr-desk-msg{max-width:40rem;margin:48px auto;text-align:center}

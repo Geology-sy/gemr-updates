@@ -57,9 +57,9 @@ a.gemr-card:hover{border-color:var(--g-forest-500);color:var(--g-ink)}
 .gemr-icon-tile.is-sm{width:44px;height:44px;--g-cut:10px}
 .gemr-icon{display:block}
 
-.gemr-badge{display:inline-block;align-self:flex-start;font-size:.8125rem;font-weight:600;line-height:1.7;padding:0 10px;border:1px solid var(--g-forest-500);border-radius:var(--g-radius);color:var(--g-forest-700);background:#fff}
+.gemr-badge{display:inline-block;align-self:flex-start;font-size:.875rem;font-weight:600;line-height:1.7;padding:0 10px;border:1px solid var(--g-forest-500);border-radius:var(--g-radius);color:var(--g-forest-700);background:#fff}
 .gemr-badge.is-solid{background:var(--g-wheat-400);border-color:var(--g-wheat-400);color:var(--g-forest-900)}
-.gemr-status{display:inline-block;align-self:flex-start;font-size:.8125rem;font-weight:600;line-height:1.7;padding:0 10px;border-radius:var(--g-radius);color:#fff;background:var(--g-ink-2)}
+.gemr-status{display:inline-block;align-self:flex-start;font-size:.875rem;font-weight:600;line-height:1.7;padding:0 10px;border-radius:var(--g-radius);color:#fff;background:var(--g-ink-2)}
 .gemr-status.is-open{background:var(--g-forest-700)}.gemr-status.is-closed{background:var(--g-ink-2)}.gemr-status.is-awarded{background:var(--g-wheat-800)}.gemr-status.is-cancelled{background:var(--g-umber)}
 .gemr-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.875rem;color:var(--g-ink-2)}
 .gemr-note{margin:12px 0 0;font-size:.875rem;color:var(--g-ink-2)}
@@ -82,7 +82,7 @@ a.gemr-card:hover{border-color:var(--g-forest-500);color:var(--g-ink)}
 .gemr-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .gemr-map-tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:8px 10px;text-decoration:none;background:#fff;border:1px solid var(--g-line);color:var(--g-forest-900);font-size:.875rem;line-height:1.4;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .gemr-map-tile:focus-visible{clip-path:none}
-.gemr-map-name{font-weight:600}.gemr-map-count{font-size:.75rem;color:var(--g-ink-2)}
+.gemr-map-name{font-weight:600}.gemr-map-count{font-size:.875rem;color:var(--g-ink-2)}
 .gemr-map-tile.has-ores,.gemr-map-tile.is-on{background:var(--g-wheat-400);border-color:var(--g-wheat-400)}
 .gemr-map-tile.has-ores .gemr-map-count,.gemr-map-tile.is-on .gemr-map-count{color:var(--g-forest-900)}
 .gemr-map-tile.is-off{background:transparent;color:var(--g-ink-2);border-style:dashed}
@@ -166,7 +166,7 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 .gemr-section{--sp:48px}.gemr-section.is-space-lg{--sp:64px}
 .gemr-hero-inner{padding-block:48px 40px;gap:32px}
 .gemr-strip{padding:20px}.gemr-frame.is-sm{width:88px}
-.gemr-map-tile{min-height:56px;padding:6px;font-size:.75rem}.gemr-map-count{display:none}
+.gemr-map-tile{min-height:56px;padding:6px;font-size:.875rem}.gemr-map-count{display:none}
 .gemr-ore-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gemr-ore-tile{flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:12px;font-size:.9375rem}
 }
@@ -175,8 +175,8 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 /* Interactive map of Syria */
 .gemr-geo{max-width:960px}
 .gemr-geo-filter{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-.gemr-geo-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;background:#fff;border:1px solid var(--g-line);border-radius:var(--g-radius);font:inherit;font-size:.8125rem;color:var(--g-forest-900);cursor:pointer}
-.gemr-geo-chip b{font-weight:600;color:var(--g-ink-2);font-size:.75rem}
+.gemr-geo-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;background:#fff;border:1px solid var(--g-line);border-radius:var(--g-radius);font:inherit;font-size:.875rem;color:var(--g-forest-900);cursor:pointer}
+.gemr-geo-chip b{font-weight:600;color:var(--g-ink-2);font-size:.875rem}
 .gemr-geo-chip img{display:block;width:20px;height:14px;object-fit:cover;border:1px solid var(--g-line)}
 .gemr-geo-chip i{display:block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 .gemr-geo-chip:hover{border-color:var(--g-forest-500)}
@@ -207,7 +207,7 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 .gemr-geo-chip.is-empty{opacity:.45;cursor:default;border-style:dashed}
 .gemr-geo-info a{margin-inline-start:8px;font-weight:600}
 .gemr-geo-hero .gemr-geo-filter{gap:5px;margin-top:10px}
-.gemr-geo-hero .gemr-geo-chip{background:transparent;border-color:var(--g-forest-500);color:var(--g-wheat-100);min-height:28px;padding:2px 8px;font-size:.75rem}
+.gemr-geo-hero .gemr-geo-chip{background:transparent;border-color:var(--g-forest-500);color:var(--g-wheat-100);min-height:28px;padding:2px 8px;font-size:.875rem}
 .gemr-geo-hero .gemr-geo-chip b{color:var(--g-wheat-400)}
 .gemr-geo-hero .gemr-geo-chip img,.gemr-geo-hero .gemr-geo-chip i{border-color:var(--g-wheat-600);background:#fff}
 .gemr-geo-hero .gemr-geo-chip:hover:not(:disabled){border-color:var(--g-wheat-400)}
@@ -255,11 +255,11 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 
 /* Compact tiles for the hero legend */
 .gemr-geo-filter.is-tiles{gap:6px;align-items:stretch}
-.gemr-geo-filter.is-tiles .gemr-geo-all{min-height:44px}
-.gemr-geo-filter.is-tiles .gemr-geo-chip:not(.gemr-geo-all){position:relative;flex-direction:column;justify-content:center;width:46px;height:44px;min-height:0;padding:0;gap:0}
+.gemr-geo-filter.is-tiles .gemr-geo-all{min-height:56px}
+.gemr-geo-filter.is-tiles .gemr-geo-chip:not(.gemr-geo-all){position:relative;flex-direction:column;justify-content:center;width:46px;height:56px;min-height:0;padding:0;gap:4px}
 .gemr-geo-filter.is-tiles .gemr-geo-chip img{width:30px;height:21px}
 .gemr-geo-filter.is-tiles .gemr-geo-chip i{width:18px;height:18px}
-.gemr-geo-filter.is-tiles .gemr-geo-chip:not(.gemr-geo-all) b{position:absolute;inset-block-end:1px;inset-inline-end:3px;font-size:.625rem;line-height:1}
+.gemr-geo-filter.is-tiles .gemr-geo-chip:not(.gemr-geo-all) b{font-size:.875rem;line-height:1}
 .gemr-geo-filter.is-tiles .gemr-geo-chip-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* Marker card */
@@ -284,7 +284,7 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 .gemr-geo-tool{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--g-forest-500);border-radius:8px;background:rgba(0,38,35,.88);color:var(--g-wheat-100);cursor:pointer;text-decoration:none}
 .gemr-geo-tool:hover,.gemr-geo-tool:focus-visible{border-color:var(--g-wheat-400);color:var(--g-wheat-400);outline:none}
 .gemr-geo-tool.is-on{background:var(--g-wheat-400);border-color:var(--g-wheat-400);color:var(--g-forest-900)}
-.gemr-geo-tool[data-tip]::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);width:max-content;max-width:240px;padding:8px 10px;border-radius:8px;background:#fff;color:var(--g-ink);font-size:.8125rem;font-weight:400;line-height:1.6;text-align:start;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s}
+.gemr-geo-tool[data-tip]::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);width:max-content;max-width:240px;padding:8px 10px;border-radius:8px;background:#fff;color:var(--g-ink);font-size:.875rem;font-weight:400;line-height:1.6;text-align:start;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s}
 .gemr-geo-tool:hover::after,.gemr-geo-tool:focus-visible::after,.gemr-geo-tool.is-open::after{opacity:1;visibility:visible}
 .gemr-geo-tool[aria-expanded="true"]::after{display:none}
 .gemr-geo-panel{position:absolute;right:10px;bottom:58px;z-index:4;width:min(292px,calc(100% - 20px));padding:10px;border:1px solid var(--g-forest-500);border-radius:10px;background:rgba(0,30,27,.97);box-shadow:0 12px 32px rgba(0,0,0,.35)}

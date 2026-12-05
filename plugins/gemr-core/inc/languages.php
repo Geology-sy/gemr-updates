@@ -97,6 +97,44 @@ function gemr_core_lang_home( $path = '' ) {
 }
 
 /**
+ * A link to a page of this site, in the language being viewed. Settings hold the main language's links
+ * (the header buttons, for example); in English they lead to the English page when there is one.
+ *
+ * @param string $url Address.
+ */
+function gemr_core_local_url( $url ) {
+	$url = (string) $url;
+	if ( '' === $url || is_admin() || ! gemr_core_multilingual() || ! function_exists( 'pll_get_post' ) || ! function_exists( 'PLL' ) ) {
+		return $url;
+	}
+	$lang = gemr_core_lang();
+	$home = untrailingslashit( (string) get_option( 'home' ) );
+	if ( $lang === gemr_core_default_lang() || '' === $home || ( 0 !== strpos( $url, $home . '/' ) && $url !== $home ) ) {
+		return $url;
+	}
+	$path = (string) substr( $url, strlen( $home ) );
+	if ( preg_match( '#^/(wp-content|wp-json|wp-admin|' . preg_quote( $lang, '#' ) . ')(/|$)#', $path ) ) {
+		return $url;
+	}
+	static $memo = array();
+	if ( isset( $memo[ $lang ][ $url ] ) ) {
+		return $memo[ $lang ][ $url ];
+	}
+	$id = url_to_postid( $url );
+	if ( ! $id ) {
+		$page = get_page_by_path( trim( (string) wp_parse_url( $path, PHP_URL_PATH ), '/' ) );
+		$id   = $page ? (int) $page->ID : 0;
+	}
+	$tr  = $id ? (int) pll_get_post( $id, $lang ) : 0;
+	$out = $tr && 'publish' === get_post_status( $tr ) ? (string) get_permalink( $tr ) : '';
+	if ( '' === $out ) {
+		$language = PLL()->model->get_language( $lang );
+		$out      = $language ? (string) PLL()->links_model->switch_language_in_link( $url, $language ) : $url;
+	}
+	return $memo[ $lang ][ $url ] = $out;
+}
+
+/**
  * WordPress locale of a language ("en_US"), or ''.
  *
  * @param string $lang Language code.

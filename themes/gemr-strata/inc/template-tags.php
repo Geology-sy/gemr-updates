@@ -26,7 +26,12 @@ function gemr_strata_block( $name, array $atts = array(), array $context = array
  * @param string $key Key.
  */
 function gemr_strata_org( $key ) {
-	return function_exists( 'gemr_core_org' ) ? (string) gemr_core_org( $key ) : '';
+	$value = function_exists( 'gemr_core_org' ) ? (string) gemr_core_org( $key ) : '';
+	// A link to one of the site's own pages leads to that page in the language being viewed.
+	if ( '_url' === substr( (string) $key, -4 ) && function_exists( 'gemr_core_local_url' ) ) {
+		$value = gemr_core_local_url( $value );
+	}
+	return $value;
 }
 
 /**
