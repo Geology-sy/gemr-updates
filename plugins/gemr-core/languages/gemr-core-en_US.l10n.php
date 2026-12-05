@@ -339,5 +339,7 @@ return array(
 		'تابعونا على فيسبوك' => 'Follow us on Facebook',
 		'(يفتح فيسبوك في نافذة جديدة)' => '(opens Facebook in a new window)',
 		'المنشور كاملاً على فيسبوك' => 'Full post on Facebook',
+		'لا أخبار في هذا التصنيف بعد.' => 'No news in this category yet.',
+		'تُعرض أخبار: %s' => 'Showing news: %s',
 	),
 );

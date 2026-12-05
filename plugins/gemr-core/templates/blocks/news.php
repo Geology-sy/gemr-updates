@@ -18,6 +18,9 @@ $gemr_args = array(
 if ( '' !== $a['category'] ) {
 	$gemr_args['cat'] = absint( $a['category'] );
 }
+if ( ! empty( $context['lang'] ) ) {
+	$gemr_args['lang'] = sanitize_key( $context['lang'] ); // The category filter (REST) names the language.
+}
 if ( ! empty( $context['taxonomy'] ) && ! empty( $context['term'] ) ) {
 	$gemr_args['tax_query'] = array(
 		array(
@@ -41,30 +44,46 @@ if ( $a['filters'] ) {
 	$gemr_cats = get_categories( array( 'hide_empty' => true ) );
 	if ( count( $gemr_cats ) > 1 ) {
 		$gemr_all = get_post_type_archive_link( 'post' );
-		echo '<nav class="gemr-chips" aria-label="' . esc_attr__( 'تصنيفات الأخبار', 'gemr-core' ) . '">';
+		// The chips stay links (new tab, no script); news.js swaps the list in place on a plain click.
+		$gemr_live = array(
+			'url'      => rest_url( 'gemr/v1/news' ),
+			'count'    => (int) $a['count'],
+			'featured' => $a['featured'] ? 1 : 0,
+			'images'   => $a['images'] ? 1 : 0,
+			'lang'     => function_exists( 'gemr_core_lang' ) ? (string) gemr_core_lang() : '',
+			'empty'    => __( 'لا أخبار في هذا التصنيف بعد.', 'gemr-core' ),
+			/* translators: %s: category name. */
+			'shown'    => __( 'تُعرض أخبار: %s', 'gemr-core' ),
+		);
+		echo '<nav class="gemr-chips" aria-label="' . esc_attr__( 'تصنيفات الأخبار', 'gemr-core' ) . '" data-gemr-news="' . esc_attr( (string) wp_json_encode( $gemr_live ) ) . '">';
 		if ( $gemr_all ) {
-			echo '<a class="gemr-chip is-current" href="' . esc_url( $gemr_all ) . '">' . esc_html__( 'الكل', 'gemr-core' ) . '</a>';
+			echo '<a class="gemr-chip is-current" aria-current="true" data-cat="" href="' . esc_url( $gemr_all ) . '">' . esc_html__( 'الكل', 'gemr-core' ) . '</a>';
 		}
 		foreach ( $gemr_cats as $gemr_cat ) {
-			echo '<a class="gemr-chip" href="' . esc_url( get_category_link( $gemr_cat ) ) . '">' . esc_html( $gemr_cat->name ) . '</a>';
+			echo '<a class="gemr-chip" data-cat="' . esc_attr( (string) $gemr_cat->term_id ) . '" href="' . esc_url( get_category_link( $gemr_cat ) ) . '">' . esc_html( $gemr_cat->name ) . '</a>';
 		}
 		echo '</nav>';
 	}
 }
 
-$gemr_featured = $a['featured'] && count( $gemr_posts ) > 1 ? array_shift( $gemr_posts ) : null;
-echo '<div class="gemr-news' . ( $gemr_featured ? ' has-featured' : '' ) . '">';
+// The newest news is shown large, also when it is the only one (a category with one news item).
+$gemr_featured = $a['featured'] ? array_shift( $gemr_posts ) : null;
+echo '<div class="gemr-news' . ( $gemr_featured ? ' has-featured' : '' ) . ( $gemr_featured && ! $gemr_posts ? ' is-single' : '' ) . '">';
 
 if ( $gemr_featured ) {
 	echo '<a class="gemr-news-featured" href="' . esc_url( get_permalink( $gemr_featured ) ) . '">';
 	if ( $a['images'] && has_post_thumbnail( $gemr_featured ) ) {
 		echo '<span class="gemr-frame">' . get_the_post_thumbnail( $gemr_featured, 'gemr-wide', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) . '</span>';
 	}
-	echo '<span class="gemr-meta">' . $gemr_badge( $gemr_featured->ID ) . '<time datetime="' . esc_attr( get_the_date( 'c', $gemr_featured ) ) . '">' . esc_html( gemr_core_post_date( $gemr_featured ) ) . '</time></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo '<h3 class="gemr-news-title is-lg">' . esc_html( get_the_title( $gemr_featured ) ) . '</h3>';
+	echo '<span class="gemr-news-featured-text"><span class="gemr-meta">' . $gemr_badge( $gemr_featured->ID ) . '<time datetime="' . esc_attr( get_the_date( 'c', $gemr_featured ) ) . '">' . esc_html( gemr_core_post_date( $gemr_featured ) ) . '</time></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<h3 class="gemr-news-title is-lg">' . esc_html( get_the_title( $gemr_featured ) ) . '</h3></span>';
 	echo '</a>';
 }
 
+if ( ! $gemr_posts ) {
+	echo '</div>';
+	return;
+}
 echo '<div class="gemr-news-list">';
 foreach ( $gemr_posts as $gemr_post ) {
 	echo '<a class="gemr-news-item" href="' . esc_url( get_permalink( $gemr_post ) ) . '">';

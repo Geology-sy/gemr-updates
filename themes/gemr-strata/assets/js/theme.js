@@ -80,4 +80,71 @@
 	if ( navigator.share ) { // Phones: show the share-sheet button.
 		Array.prototype.forEach.call( document.querySelectorAll( '[data-gemr-native]' ), function ( b ) { b.hidden = false; } );
 	}
+	// Mouse-wheel scrolling glides briefly instead of jumping a notch at a time (Site settings > Appearance).
+	// Touch screens, touchpads, the keyboard, boxes that scroll on their own and "reduce motion" keep the
+	// browser's own scrolling.
+	( function () {
+		if ( ! document.body.classList.contains( 'has-smooth-scroll' ) ) {
+			return;
+		}
+		if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches || ! window.matchMedia( '(pointer: fine)' ).matches ) {
+			return;
+		}
+		var root = document.scrollingElement || document.documentElement;
+		var target = 0, pos = 0, frame = 0, last = 0, pad = -1e9;
+
+		function step( t ) {
+			var dt = last ? Math.min( 64, t - last ) : 16;
+			last = t;
+			pos += ( target - pos ) * ( 1 - Math.pow( 0.85, dt / 16 ) ); // settles in about a third of a second
+			if ( Math.abs( target - pos ) < 0.5 ) {
+				pos = target;
+			}
+			window.scrollTo( { top: pos, behavior: 'instant' } );
+			frame = pos === target ? 0 : window.requestAnimationFrame( step );
+			if ( ! frame ) {
+				last = 0;
+			}
+		}
+		function stop() {
+			if ( frame ) {
+				window.cancelAnimationFrame( frame );
+				frame = 0;
+				last = 0;
+			}
+		}
+		function scrollsItself( el ) {
+			for ( ; el && el !== document.body && el !== root; el = el.parentElement ) {
+				var oy = window.getComputedStyle( el ).overflowY;
+				if ( ( oy === 'auto' || oy === 'scroll' ) && el.scrollHeight > el.clientHeight ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		window.addEventListener( 'wheel', function ( e ) {
+			if ( e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs( e.deltaX ) > Math.abs( e.deltaY ) ) {
+				return;
+			}
+			var dy = e.deltaMode === 1 ? e.deltaY * 40 : ( e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY );
+			if ( e.deltaMode === 0 && Math.abs( dy ) < 50 ) {
+				pad = e.timeStamp; // touchpad or fine wheel: already smooth
+				return;
+			}
+			if ( e.timeStamp - pad < 800 || scrollsItself( e.target ) ) {
+				return;
+			}
+			e.preventDefault();
+			if ( ! frame ) {
+				pos = target = root.scrollTop;
+			}
+			target = Math.max( 0, Math.min( root.scrollHeight - window.innerHeight, target + dy ) );
+			if ( ! frame ) {
+				frame = window.requestAnimationFrame( step );
+			}
+		}, { passive: false } );
+		[ 'keydown', 'mousedown', 'touchstart' ].forEach( function ( type ) {
+			window.addEventListener( type, stop, { passive: true } );
+		} );
+	}() );
 } )();

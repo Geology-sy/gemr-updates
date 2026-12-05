@@ -516,6 +516,13 @@ function gemr_strata_hub_appearance() {
 						<p class="description"><?php esc_html_e( 'مخفي افتراضياً: العنوان وحده أوضح. القسم الذي ليس له عنوان يظهر سطره الصغير عنواناً له.', 'gemr-strata' ); ?></p>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'التمرير بعجلة الفأرة', 'gemr-strata' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="gemr_smooth_scroll" value="1"<?php checked( (bool) get_theme_mod( 'gemr_smooth_scroll', true ) ); ?>> <?php esc_html_e( 'تمرير ناعم: الصفحة تنزلق قليلاً بدل أن تقفز مع كل حركة للعجلة', 'gemr-strata' ); ?></label>
+						<p class="description"><?php esc_html_e( 'لا يغيّر شيئاً على الموبايل ولوحة اللمس ولوحة المفاتيح، ولا عند من اختار تقليل الحركة في جهازه.', 'gemr-strata' ); ?></p>
+					</td>
+				</tr>
 				<?php if ( function_exists( 'gemr_core_ore_pattern_uri' ) ) : ?>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'رموز الخامات', 'gemr-strata' ); ?></th>
@@ -581,6 +588,7 @@ function gemr_strata_hub_appearance_save() {
 	$emblem = absint( $_POST['gemr_emblem'] ?? 0 );
 	set_theme_mod( 'gemr_emblem', $emblem && wp_attachment_is_image( $emblem ) ? $emblem : 0 );
 	set_theme_mod( 'gemr_section_kickers', ! empty( $_POST['gemr_section_kickers'] ) );
+	set_theme_mod( 'gemr_smooth_scroll', ! empty( $_POST['gemr_smooth_scroll'] ) );
 	if ( isset( $_POST['gemr_ore_symbols'] ) ) {
 		set_theme_mod( 'gemr_ore_symbols', 'pattern' === sanitize_key( wp_unslash( $_POST['gemr_ore_symbols'] ) ) ? 'pattern' : 'image' );
 	}

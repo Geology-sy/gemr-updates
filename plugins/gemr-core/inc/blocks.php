@@ -565,6 +565,9 @@ function gemr_core_block( $name, array $atts = array(), array $context = array()
 	if ( false !== strpos( (string) $html, 'data-gemr-geo' ) ) {
 		gemr_core_geo_enqueue(); // Cached markup: the map script still has to be loaded.
 	}
+	if ( false !== strpos( (string) $html, 'data-gemr-news' ) ) {
+		wp_enqueue_script( 'gemr-core-news', GEMR_CORE_URL . 'assets/js/news.js', array(), GEMR_CORE_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	}
 
 	if ( '' === $html && gemr_core_is_editor_preview() ) {
 		return '<div class="gemr-editor-note">' . sprintf(
@@ -666,3 +669,68 @@ function gemr_core_section_styles() {
 add_action( 'wp_enqueue_scripts', 'gemr_core_section_styles', 20 );
 add_action( 'enqueue_block_assets', 'gemr_core_section_styles' );
 
+/* -------------------------------------------------------------------------- */
+/* News category filter without reloading the page                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * GET /wp-json/gemr/v1/news?cat=&count=&featured=&images=&lang= : the news list of one category, as the
+ * "Latest news" section prints it (used by its category chips).
+ */
+function gemr_core_news_route() {
+	register_rest_route(
+		'gemr/v1',
+		'/news',
+		array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => 'gemr_core_news_rest',
+			'args'                => array(
+				'cat'      => array( 'sanitize_callback' => 'absint' ),
+				'count'    => array( 'sanitize_callback' => 'absint' ),
+				'featured' => array( 'sanitize_callback' => 'absint' ),
+				'images'   => array( 'sanitize_callback' => 'absint' ),
+				'lang'     => array( 'sanitize_callback' => 'sanitize_key' ),
+			),
+		)
+	);
+}
+add_action( 'rest_api_init', 'gemr_core_news_route' );
+
+/**
+ * Builds the list.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function gemr_core_news_rest( WP_REST_Request $request ) {
+	$lang = (string) $request['lang'];
+	if ( '' !== $lang && function_exists( 'pll_languages_list' ) && in_array( $lang, (array) pll_languages_list(), true ) ) {
+		$locale = function_exists( 'gemr_core_lang_locale' ) ? (string) gemr_core_lang_locale( $lang ) : '';
+		if ( '' !== $locale ) {
+			switch_to_locale( $locale ); // Dates and interface words in the visitor's language.
+		}
+	} else {
+		$lang = '';
+	}
+	$defs     = gemr_core_block_defs();
+	$a        = gemr_core_block_normalize(
+		$defs['news'],
+		array(
+			'count'    => min( 12, max( 1, (int) $request['count'] ) ),
+			'category' => $request['cat'] ? (string) $request['cat'] : '',
+			'featured' => (bool) $request['featured'],
+			'images'   => (bool) $request['images'],
+			'filters'  => false,
+		)
+	);
+	$context  = array( 'lang' => $lang );
+	$template = gemr_core_locate( 'blocks/news.php' );
+	ob_start();
+	if ( '' !== $template ) {
+		include $template;
+	}
+	$response = new WP_REST_Response( array( 'html' => trim( (string) ob_get_clean() ) ) );
+	$response->header( 'Cache-Control', 'public, max-age=300' );
+	return $response;
+}

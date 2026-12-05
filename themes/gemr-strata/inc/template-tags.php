@@ -624,3 +624,17 @@ function gemr_strata_menu_hide_empty( $items ) {
 	return $items;
 }
 add_filter( 'wp_nav_menu_objects', 'gemr_strata_menu_hide_empty' );
+
+/**
+ * Body class for the smooth mouse-wheel scrolling (Site settings > Appearance, on by default).
+ *
+ * @param string[] $classes Classes.
+ * @return string[]
+ */
+function gemr_strata_smooth_scroll_class( $classes ) {
+	if ( get_theme_mod( 'gemr_smooth_scroll', true ) ) {
+		$classes[] = 'has-smooth-scroll';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'gemr_strata_smooth_scroll_class' );

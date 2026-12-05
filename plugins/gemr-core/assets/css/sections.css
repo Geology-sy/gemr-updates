@@ -470,3 +470,14 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-fb-text{margin:0;line-height:1.85;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6}
 .gemr-fb-link{margin-top:auto;padding:8px 0 0;font-weight:600;color:var(--g-forest-700)}
 .is-bg-forest .gemr-fb-link{color:var(--g-wheat-400)}
+/* Latest news: category chips swap the list in place (assets/js/news.js) */
+.gemr-news.is-loading,.gemr-news-empty.is-loading{opacity:.45;transition:opacity .15s}
+.gemr-news.is-in{animation:gemr-news-in .25s ease-out}
+@keyframes gemr-news-in{from{opacity:.3}to{opacity:1}}
+.gemr-news-empty{margin:0;padding:32px 0;color:var(--g-ink-2)}
+/* One news item (a category with a single post): the large picture beside its title */
+.gemr-news-featured-text{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gemr-news.is-single .gemr-news-featured{flex-direction:row;align-items:center;gap:40px}
+.gemr-news.is-single .gemr-news-featured>.gemr-frame{flex:3 1 0;min-width:0}
+.gemr-news.is-single .gemr-news-featured-text{flex:2 1 0}
+@media(max-width:760px){.gemr-news.is-single .gemr-news-featured{flex-direction:column;align-items:stretch;gap:14px}}
