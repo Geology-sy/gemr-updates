@@ -147,9 +147,10 @@
     root.appendChild(el('div', { class: 'gemr-desk-bar' }, [
       el('h2', { text: 'الشكاوى والملاحظات (' + S.items.length + ')' }), filter,
       el('button', { class: 'gemr-btn gemr-btn-outline', type: 'button', text: 'مشاركة مع زملاء جدد', on: { click: shareAll } }),
+      el('button', { class: 'gemr-btn gemr-btn-outline', type: 'button', text: 'فريق الشكاوى', on: { click: function () { renderTeam(); } } }),
       el('button', { class: 'gemr-btn gemr-btn-outline', type: 'button', text: 'قفل', on: { click: lock } })
     ]));
-    if (plainCount) root.appendChild(msg(plainCount + ' شكوى مخزّنة دون تشفير (سابقة لإعداد المفاتيح). اطلب من مدير الموقع: الإعدادات ← الشكاوى ← «تشفير الشكاوى غير المشفّرة».', 'warn'));
+    if (plainCount) root.appendChild(msg(plainCount + ' شكوى مخزّنة دون تشفير (سابقة لإعداد المفاتيح). اطلب من مدير الموقع: إعدادات الموقع ← الشكاوى ← «تشفير الشكاوى غير المشفّرة».', 'warn'));
     root.appendChild(el('div', { class: 'gemr-desk-tablewrap' }, [el('table', {}, [
       el('thead', {}, [el('tr', {}, ['رقم المتابعة', 'التاريخ', 'النوع', 'الموضوع', 'الحالة'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]), tbody
     ])]));
@@ -182,6 +183,51 @@
           } } }), out
         ]));
       });
+  }
+
+  /* Team: who reads complaints. Only officers add or remove colleagues (the dashboard cannot). */
+  function renderTeam(note) {
+    bumpIdle(); clear(); root.appendChild(msg('جارٍ التحميل…'));
+    api('/team').then(function (t) {
+      clear();
+      var out = el('div', { role: 'status', 'aria-live': 'polite' });
+      function act(p) { p.then(function () { renderTeam({ text: 'تم. أُبلغ الفريق بالبريد.', kind: 'ok' }); }).catch(function (e) { out.replaceChildren(msg(e.message, 'err')); }); }
+      var rows = t.officers.map(function (o) {
+        return el('tr', {}, [
+          el('td', { text: o.name + (o.me ? ' (أنت)' : '') }),
+          el('td', { text: o.keys ? 'أعدّ مفاتيحه' : 'لم يُعِدّ مفاتيحه بعد' }),
+          el('td', { text: o.two ? 'مفعّل' : 'غير مفعّل' }),
+          el('td', {}, [o.me ? null : el('button', { class: 'gemr-link', type: 'button', text: 'إزالة', on: { click: function () {
+            if (window.confirm('إزالة ' + o.name + ' من فريق الشكاوى؟ لن تصله الشكاوى الجديدة.')) act(api('/team/' + o.id + '/remove', { method: 'POST', body: {} }));
+          } } })])
+        ]);
+      });
+      var who = el('input', { id: 'gd-team-user', type: 'text', dir: 'ltr', autocomplete: 'off' });
+      var pend = t.pending.map(function (p) {
+        return el('li', {}, [
+          (p.kind === 'guardian' ? 'جعل الحساب الأساسي للطوارئ: ' : 'إضافة مسؤول: ') + p.name + '، بطلب ' + p.by + '، ينفذ في ' + p.due + ' ',
+          el('button', { class: 'gemr-link', type: 'button', text: 'إلغاء الطلب', on: { click: function () { act(api('/team/cancel', { method: 'POST', body: { key: p.key } })); } } })
+        ]);
+      });
+      root.appendChild(el('div', { class: 'gemr-desk-card' }, [
+        el('button', { class: 'gemr-link', type: 'button', text: '→ العودة إلى القائمة', on: { click: renderList } }),
+        el('h2', { text: 'فريق الشكاوى' }),
+        note ? msg(note.text, note.kind) : null,
+        el('p', {}, ['أنتم فقط تضيفون الزملاء وتزيلونهم؛ لا يستطيع أي مدير للموقع إعطاء هذا الدور. الحساب الأساسي للطوارئ ', t.guardian ? el('bdi', { text: t.guardian }) : null, ' يستطيع طلب إضافة، وتنفذ بعد 24 ساعة ما لم يلغها أحدكم من هنا. كل تغيير يصلكم بالبريد.']),
+        pend.length ? el('div', { class: 'gemr-desk-note warn' }, [el('strong', { text: 'طلبات بانتظار مدتها' }), el('ul', {}, pend)]) : null,
+        el('div', { class: 'gemr-desk-tablewrap' }, [el('table', {}, [
+          el('thead', {}, [el('tr', {}, ['المسؤول', 'المفاتيح', 'التحقق بخطوتين', ''].map(function (h) { return el('th', { scope: 'col', text: h }); }))]),
+          el('tbody', {}, rows)
+        ])]),
+        el('h3', { text: 'إضافة زميل' }),
+        el('p', { text: 'يحتاج الزميل حساباً بدور «مشترك» يُنشئه له مدير الموقع. اكتب اسم دخوله أو بريده. بعد أن يُعِدّ مفاتيحه اضغط «مشاركة مع زملاء جدد» ليقرأ الشكاوى السابقة.' }),
+        el('label', { for: 'gd-team-user', text: 'اسم الدخول أو البريد' }), who,
+        el('button', { class: 'gemr-btn', type: 'button', text: 'إضافة إلى الفريق', on: { click: function () {
+          if (who.value.trim()) act(api('/team', { method: 'POST', body: { user: who.value.trim() } }));
+        } } }),
+        out
+      ]));
+    }).catch(function (e) { clear(); root.appendChild(msg('تعذّر التحميل: ' + e.message, 'err')); });
   }
 
   /* Re-wrap field keys for colleagues who set up keys after a complaint arrived. */

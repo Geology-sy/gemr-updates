@@ -221,3 +221,18 @@ function gemr_core_seed_structure() {
 }
 add_action( 'admin_init', 'gemr_core_seed_structure' );
 add_action( 'gemr_core_seed_after_response', 'gemr_core_seed_structure' );
+
+/**
+ * The emergency account for complaints officers (complaints-team.php): the site's main administrator
+ * account «admin», chosen once. Changed afterwards only by handing it over from Site settings > Complaints.
+ */
+function gemr_core_seed_complaints_guardian() {
+	if ( false !== get_option( 'gemr_complaints_guardian' ) ) {
+		return;
+	}
+	$user = get_user_by( 'login', 'admin' );
+	$id   = $user && in_array( 'administrator', (array) $user->roles, true ) ? (int) $user->ID : 0;
+	update_option( 'gemr_complaints_guardian', $id, false );
+	gemr_core_audit( 'guardian_set', 'user', $id, array( 'via' => 'first setup' ) );
+}
+add_action( 'init', 'gemr_core_seed_complaints_guardian', 20 );

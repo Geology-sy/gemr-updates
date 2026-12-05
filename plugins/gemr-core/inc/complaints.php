@@ -894,7 +894,7 @@ function gemr_core_complaints_notice() {
 		return; // Complaints not set up yet on this site.
 	}
 	if ( ! gemr_core_seal_recipients() ) {
-		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'الشكاوى:', 'gemr-core' ) . '</strong> ' . esc_html__( 'لم يُعِدّ أي مسؤول شكاوى مفاتيحه بعد، لذلك الشكاوى الجديدة تُحفظ غير مشفّرة. أنشئ حساباً بدور «مسؤول الشكاوى» وليفتح صفحة مكتب الشكاوى ويُعِدّ مفاتيحه، ثم من إعدادات الموقع ← الشكاوى اضغط «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'الشكاوى:', 'gemr-core' ) . '</strong> ' . esc_html__( 'لم يُعِدّ أي مسؤول شكاوى مفاتيحه بعد، لذلك الشكاوى الجديدة تُحفظ غير مشفّرة. يجب أن يفتح مسؤول شكاوى صفحة مكتب الشكاوى ويُعِدّ مفاتيحه (يضيف المسؤولين زملاؤهم من المكتب، أو الحساب الأساسي للطوارئ من إعدادات الموقع ← الشكاوى)، ثم اضغط هناك «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
 	} elseif ( get_option( 'gemr_desk_unencrypted_pending' ) && current_user_can( 'manage_options' ) ) {
 		echo '<div class="notice notice-warning"><p>' . esc_html__( 'توجد شكاوى محفوظة دون تشفير. من إعدادات الموقع ← الشكاوى اضغط «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
 	}
@@ -1160,6 +1160,8 @@ function gemr_core_complaints_page() {
 		echo '<li><strong>' . esc_html__( 'إضافة Two Factor غير مثبّتة: مكتب الشكاوى لا يفتح بدونها.', 'gemr-core' ) . '</strong></li>';
 	}
 	echo '</ul>';
+	gemr_core_officer_admin_message();
+	gemr_core_officer_admin_section();
 
 	echo '<form method="post">';
 	wp_nonce_field( 'gemr_core_complaints', 'gemr_core_complaints_nonce' );
