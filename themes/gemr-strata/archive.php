@@ -41,6 +41,12 @@ if ( 'gemr_ore' === $gemr_type ) {
 	return;
 }
 
+if ( 'gemr_opportunity' === $gemr_type && function_exists( 'gemr_core_fields' ) ) {
+	gemr_strata_opportunities_archive();
+	get_footer();
+	return;
+}
+
 if ( 'gemr_unit' === $gemr_type ) {
 	$gemr_groups = array(
 		'technical' => __( 'المديريات الفنية', 'gemr-strata' ),

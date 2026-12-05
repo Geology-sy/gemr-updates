@@ -290,3 +290,26 @@ button,input,select,textarea{font:inherit}
 .gemr-toc a{white-space:nowrap;min-height:48px}
 }
 .gemr-searchpage{grid-template-columns:minmax(0,1fr)}
+
+/* Investment opportunities: filters and cards, each with its ore's symbol down its side. */
+.gemr-opp-filters{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:14px 16px}
+.gemr-opp-filters .gemr-filter{display:flex;flex-direction:column;gap:6px;flex:1 1 180px;min-width:0;font-size:.9375rem;font-weight:600;color:var(--g-forest-900)}
+.gemr-opp-filters select{min-height:44px;padding:0 12px;border:1px solid var(--g-ink-2);border-radius:var(--g-radius);background:#fff;font:inherit;font-weight:400;color:var(--g-ink)}
+.gemr-opp-filters .gemr-btn{min-height:44px}
+.gemr-filter-reset{align-self:center;font-weight:600}
+.gemr-opp-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.gemr-opp-card{position:relative;display:flex;min-height:100%;padding:18px 20px;padding-inline-start:40px;border:1px solid var(--g-line);background:#fff;color:var(--g-ink);text-decoration:none}
+.gemr-opp-card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:22px;background-color:var(--rock,#b9a779);background-image:var(--hatch,none)}
+.gemr-opp-card.is-plain::before{background:var(--g-wheat-100)}
+.gemr-opp-card:hover{border-color:var(--g-forest-500)}
+.gemr-opp-card:hover .gemr-opp-title{color:var(--g-forest-700);text-decoration:underline}
+.gemr-opp-card:focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}
+.gemr-opp-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.gemr-opp-title{font-size:1.125rem;line-height:1.5;color:var(--g-forest-900)}
+.gemr-opp-line{color:var(--g-ink-2);font-size:.9375rem}
+.gemr-opp-meta{margin-top:auto;padding-top:6px;font-size:.875rem;color:var(--g-ink-2)}
+.gemr-gov-opps-all{margin:16px 0 0;font-weight:600}
+@media(max-width:760px){#opportunities .gemr-rows>.gemr-row:nth-child(n+4){display:none}}
+@media(min-width:761px){.gemr-gov-opps-all{display:none}}
+/* Complaints page: the form first. */
+.gemr-form-first{margin-bottom:40px}

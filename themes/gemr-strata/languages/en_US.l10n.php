@@ -138,5 +138,13 @@ return array(
 		'أقسام الإعدادات' => 'Settings sections',
 		'حالة الموقع' => 'Site status',
 		'كل الإعدادات' => 'All settings',
+		'عدد الفرص: %s' => 'Opportunities: %s',
+		'كل فرص المحافظة (%s)' => 'All opportunities in the governorate (%s)',
+		'كل الأنواع' => 'All types',
+		'كل الحالات' => 'All statuses',
+		'عرض الفرص' => 'Show opportunities',
+		'إلغاء التصفية' => 'Clear filters',
+		'تصفية الفرص' => 'Filter opportunities',
+		'لا توجد فرص بهذه التصفية. جرّب محافظة أو خاماً آخر.' => 'No opportunities match these filters. Try another governorate or ore.',
 	),
 );

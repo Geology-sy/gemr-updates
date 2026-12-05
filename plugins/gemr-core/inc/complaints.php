@@ -1088,6 +1088,7 @@ function gemr_core_complaints_save() {
 	foreach ( array( 'form_page', 'track_page' ) as $key ) {
 		$opts[ $key ] = isset( $_POST[ 'gemr_' . $key ] ) ? absint( $_POST[ 'gemr_' . $key ] ) : 0;
 	}
+	$opts['form_below'] = empty( $_POST['gemr_form_top'] ) ? 1 : 0;
 	$desk  = isset( $_POST['gemr_desk_page'] ) ? absint( $_POST['gemr_desk_page'] ) : 0;
 	$clash = $desk && in_array( $desk, array( (int) $opts['form_page'], (int) $opts['track_page'] ), true );
 	update_option( 'gemr_core_complaints', $opts );
@@ -1174,6 +1175,7 @@ function gemr_core_complaints_page() {
 	echo '</tbody></table>';
 	echo '<h2>' . esc_html__( 'الصفحات', 'gemr-core' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html__( 'نموذج الشكاوى', 'gemr-core' ), $select( 'gemr_form_page', (int) gemr_core_complaints_opt( 'form_page' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
+	printf( '<tr><th scope="row">%s</th><td><label><input type="checkbox" name="gemr_form_top" value="1"%s> %s</label><p class="description">%s</p></td></tr>', esc_html__( 'مكان النموذج', 'gemr-core' ), checked( ! gemr_core_complaints_opt( 'form_below' ), true, false ), esc_html__( 'النموذج في أعلى صفحة الشكاوى', 'gemr-core' ), esc_html__( 'يظهر قبل نص الصفحة مهما كان مكانه فيه، ليصل إليه الزائر فوراً. الشرح يبقى تحته.', 'gemr-core' ) );
 	printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html__( 'متابعة شكوى', 'gemr-core' ), $select( 'gemr_track_page', (int) gemr_core_complaints_opt( 'track_page' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	printf( '<tr><th scope="row">%s</th><td>%s<p class="description">%s</p></td></tr>', esc_html__( 'مكتب الشكاوى', 'gemr-core' ), $select( 'gemr_desk_page', (int) get_option( 'gemr_desk_page_id' ) ), esc_html__( 'لا يظهر في البحث ولا في خريطة الموقع، ولا يُفتح إلا لمسؤولي الشكاوى.', 'gemr-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	echo '</tbody></table>';
@@ -1182,3 +1184,22 @@ function gemr_core_complaints_page() {
 	echo '<p class="description">' . esc_html__( 'يضع النموذج مكان العبارة المؤقتة في صفحتَي «الشكاوى والملاحظات» و«متابعة شكوى» المنقولتين، وينشئ ما ينقص بالعناوين القديمة (feedback، feedback-track، complaints) فتبقى الروابط القديمة تعمل، ويضع رابطَي النموذج والمتابعة في بيانات المؤسسة إن كانا فارغين.', 'gemr-core' ) . '</p>';
 	echo '</form></div>';
 }
+
+/**
+ * The complaints form at the top of its page (Site settings > Complaints), before the explanations,
+ * wherever the editors put it in the text.
+ *
+ * @param string $content Page content, before shortcodes run.
+ */
+function gemr_core_complaints_form_first( $content ) {
+	$page = (int) gemr_core_complaints_opt( 'form_page' );
+	if ( ! $page || gemr_core_complaints_opt( 'form_below' ) || ! is_page( $page ) || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	if ( ! preg_match( '/\[gg_feedback_form[^\]]*\]/', (string) $content, $m, PREG_OFFSET_CAPTURE ) || $m[0][1] < 20 ) {
+		return $content;
+	}
+	$rest = substr_replace( (string) $content, '', $m[0][1], strlen( $m[0][0] ) );
+	return '<div class="gemr-form-first">' . $m[0][0] . '</div>' . "\n\n" . $rest;
+}
+add_filter( 'the_content', 'gemr_core_complaints_form_first', 8 );

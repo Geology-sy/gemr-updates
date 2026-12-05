@@ -425,3 +425,20 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-b-ores:not(.has-cols-4) .gemr-ore-tile{flex:0 0 42%;scroll-snap-align:start}
 }
 .gemr-section-head h3.gemr-section-title{font-size:1.375rem}
+/* Map pages: the map takes the width, the ores list sits beside it; on phones the list is one row to swipe. */
+.gemr-b-map .gemr-map-wrap{max-width:none}
+.gemr-b-map .gemr-geo{max-width:none}
+@media(min-width:1000px){
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov){display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);grid-template-rows:auto auto 1fr;gap:12px 32px;align-items:start}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-svg{grid-column:1;grid-row:1/span 3}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-filter,.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-info,.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-note{grid-column:2}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-filter .gemr-geo-chip{justify-content:flex-start;min-height:38px;font-size:.875rem}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-filter .gemr-geo-chip b{margin-inline-start:auto}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-filter .gemr-geo-all{grid-column:1/-1}
+.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-geo-info,.gemr-b-map .gemr-geo:not(.gemr-geo-hero):not(.is-gov)>.gemr-note{margin:0}
+}
+@media(max-width:760px){
+.gemr-geo:not(.gemr-geo-hero)>.gemr-geo-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.gemr-geo:not(.gemr-geo-hero)>.gemr-geo-filter .gemr-geo-chip{flex:none}
+}

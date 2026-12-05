@@ -57,8 +57,29 @@ function gemr_core_active_notice_meta_query() {
  * @param WP_Query $query Query.
  */
 function gemr_core_news_filters( $query ) {
-	if ( is_admin() || ! $query->is_main_query() || ! ( $query->is_home() || $query->is_category() ) ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
 		return;
+	}
+	$opps = $query->is_post_type_archive( 'gemr_opportunity' );
+	if ( ! ( $opps || $query->is_home() || $query->is_category() ) ) {
+		return;
+	}
+	if ( $opps ) { // Opportunities also by type and status, a full page of cards at a time.
+		$query->set( 'posts_per_page', 24 );
+		$meta = array();
+		foreach ( array( 'type' => 'gemr_opp_type', 'status' => 'gemr_status' ) as $param => $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public, read-only filter.
+			$value = isset( $_GET[ $param ] ) ? sanitize_key( wp_unslash( $_GET[ $param ] ) ) : '';
+			if ( '' !== $value ) {
+				$meta[] = array(
+					'key'   => $key,
+					'value' => $value,
+				);
+			}
+		}
+		if ( $meta ) {
+			$query->set( 'meta_query', $meta ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- a few hundred items.
+		}
 	}
 	$map       = array(
 		'gov'  => 'gemr_governorate',

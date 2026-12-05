@@ -107,6 +107,10 @@ if ( isset( $gemr_parts['opportunities'] ) ) {
 		}
 		wp_reset_postdata();
 		echo '</div>';
+		if ( $gemr_opps->post_count > 3 ) { // Phones show the first three; all of them, with filters, on the opportunities page.
+			/* translators: %s: number of opportunities. */
+			echo '<p class="gemr-gov-opps-all"><a href="' . esc_url( add_query_arg( 'gov', $gemr_term->slug, (string) get_post_type_archive_link( 'gemr_opportunity' ) ) ) . '">' . wp_kses( sprintf( __( 'كل فرص المحافظة (%s)', 'gemr-strata' ), '<bdi>' . esc_html( number_format_i18n( $gemr_opps->post_count ) ) . '</bdi>' ), array( 'bdi' => array() ) ) . '</a></p>';
+		}
 	} elseif ( ! empty( $gemr_profile['opps'] ) ) {
 		echo '<div class="gemr-section-head"><div><h2>' . esc_html( '' !== $gemr_custom ? $gemr_custom : __( 'أفكار استثمارية مقترحة', 'gemr-strata' ) ) . '</h2></div></div><ul class="gemr-gov-ideas">';
 		foreach ( $gemr_profile['opps'] as $gemr_idea ) {
