@@ -237,3 +237,62 @@ function gemr_core_asset_version( $src ) {
 }
 add_filter( 'style_loader_src', 'gemr_core_asset_version' );
 add_filter( 'script_loader_src', 'gemr_core_asset_version' );
+
+/* -------------------------------------------------------------------------- */
+/* Admin screens: in the theme's "Site settings" menu when it offers one       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The menu the site's settings screens go under: the theme's settings hub when it registers one
+ * (filter gemr_settings_parent), otherwise WordPress's Settings or Tools menu as before.
+ *
+ * @param string $fallback options-general.php or tools.php.
+ */
+function gemr_core_settings_parent( $fallback = 'options-general.php' ) {
+	$parent = (string) apply_filters( 'gemr_settings_parent', '' );
+	return '' !== $parent ? $parent : $fallback;
+}
+
+/**
+ * Registers a settings screen (in place of add_options_page / add_management_page).
+ *
+ * @param string   $title    Title.
+ * @param string   $cap      Capability.
+ * @param string   $slug     Page slug.
+ * @param callable $callback Renders the screen.
+ * @param string   $fallback Menu without the hub.
+ * @return string|false Page hook.
+ */
+function gemr_core_add_page( $title, $cap, $slug, $callback, $fallback = 'options-general.php' ) {
+	return add_submenu_page( gemr_core_settings_parent( $fallback ), $title, $title, $cap, $slug, $callback );
+}
+
+/**
+ * Base address of the settings screens (add ?page=… to it).
+ *
+ * @param string $fallback Menu file without the hub.
+ */
+function gemr_core_admin_base( $fallback = 'options-general.php' ) {
+	return admin_url( '' !== (string) apply_filters( 'gemr_settings_parent', '' ) ? 'admin.php' : $fallback );
+}
+
+/**
+ * Address of a settings screen.
+ *
+ * @param string $slug     Page slug.
+ * @param array  $args     More query arguments.
+ * @param string $fallback Menu file without the hub.
+ */
+function gemr_core_page_url( $slug, array $args = array(), $fallback = 'options-general.php' ) {
+	return add_query_arg( array_merge( array( 'page' => $slug ), $args ), gemr_core_admin_base( $fallback ) );
+}
+
+/**
+ * Whether an admin page hook is the given settings screen, whatever menu it sits in.
+ *
+ * @param string $hook Hook suffix from admin_enqueue_scripts.
+ * @param string $slug Page slug.
+ */
+function gemr_core_on_page( $hook, $slug ) {
+	return str_ends_with( (string) $hook, '_page_' . $slug );
+}

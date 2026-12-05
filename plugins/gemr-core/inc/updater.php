@@ -315,7 +315,7 @@ add_action( 'admin_init', 'gemr_core_gh_forget_token', 1 );
  * Menu entry.
  */
 function gemr_core_gh_menu() {
-	add_options_page( __( 'تحديثات الموقع', 'gemr-core' ), __( 'تحديثات الموقع', 'gemr-core' ), 'update_plugins', 'gemr-core-github', 'gemr_core_gh_page' );
+	gemr_core_add_page( __( 'تحديثات الموقع', 'gemr-core' ), 'update_plugins', 'gemr-core-github', 'gemr_core_gh_page' );
 }
 add_action( 'admin_menu', 'gemr_core_gh_menu' );
 
@@ -341,7 +341,7 @@ function gemr_core_gh_save() {
 		exit;
 	}
 	gemr_core_gh_release( true );
-	wp_safe_redirect( add_query_arg( 'gemr_msg', 'saved', admin_url( 'options-general.php?page=gemr-core-github' ) ) );
+	wp_safe_redirect( gemr_core_page_url( 'gemr-core-github', array( 'gemr_msg' => 'saved' ) ) );
 	exit;
 }
 add_action( 'admin_init', 'gemr_core_gh_save' );

@@ -106,7 +106,7 @@ function gemr_core_layout( $page, $column = '' ) {
  * Menu entry.
  */
 function gemr_core_layouts_menu() {
-	add_options_page( __( 'أجزاء الصفحات', 'gemr-core' ), __( 'أجزاء الصفحات', 'gemr-core' ), 'manage_options', 'gemr-core-layouts', 'gemr_core_layouts_page' );
+	gemr_core_add_page( __( 'أجزاء الصفحات', 'gemr-core' ), 'manage_options', 'gemr-core-layouts', 'gemr_core_layouts_page' );
 }
 add_action( 'admin_menu', 'gemr_core_layouts_menu' );
 
@@ -116,7 +116,7 @@ add_action( 'admin_menu', 'gemr_core_layouts_menu' );
  * @param string $hook Admin page hook.
  */
 function gemr_core_layouts_assets( $hook ) {
-	if ( 'settings_page_gemr-core-layouts' !== $hook ) {
+	if ( ! gemr_core_on_page( $hook, 'gemr-core-layouts' ) ) {
 		return;
 	}
 	wp_enqueue_style( 'gemr-core-admin', GEMR_CORE_URL . 'assets/css/admin.css', array(), GEMR_CORE_VERSION );
@@ -147,7 +147,7 @@ function gemr_core_layouts_save() {
 			'layout' => $page,
 			'lang'   => $lang,
 		),
-		admin_url( 'options-general.php' )
+		gemr_core_admin_base()
 	);
 	$parts = (array) $defs[ $page ]['parts'];
 	$rows  = array();
@@ -215,7 +215,7 @@ function gemr_core_layouts_reset() {
 				'layout'   => $page,
 				'gemr_msg' => 'reset',
 			),
-			admin_url( 'options-general.php' )
+			gemr_core_admin_base()
 		)
 	);
 	exit;
@@ -256,7 +256,7 @@ function gemr_core_layouts_page() {
 				'layout' => $p,
 				'lang'   => $l,
 			),
-			admin_url( 'options-general.php' )
+			gemr_core_admin_base()
 		);
 	};
 	if ( 'saved' === $msg ) {
@@ -333,7 +333,7 @@ function gemr_core_layouts_page() {
 				'page'              => 'gemr-core-layouts',
 				'gemr_layout_reset' => $page,
 			),
-			admin_url( 'options-general.php' )
+			gemr_core_admin_base()
 		),
 		'gemr_layout_reset_' . $page
 	);

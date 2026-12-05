@@ -165,13 +165,7 @@ function gemr_core_create_default_pages() {
  * Menu entry.
  */
 function gemr_core_tools_menu() {
-	add_management_page(
-		__( 'أدوات موقع المؤسسة', 'gemr-core' ),
-		__( 'أدوات موقع المؤسسة', 'gemr-core' ),
-		'manage_options',
-		'gemr-core-tools',
-		'gemr_core_tools_page'
-	);
+	gemr_core_add_page( __( 'أدوات موقع المؤسسة', 'gemr-core' ), 'manage_options', 'gemr-core-tools', 'gemr_core_tools_page', 'tools.php' );
 }
 add_action( 'admin_menu', 'gemr_core_tools_menu' );
 
@@ -249,7 +243,7 @@ function gemr_core_tools_page() {
 		$table( __( 'عمليات البحث داخل الموقع', 'gemr-core' ), 'gemr_core_log_search', true );
 		$table( __( 'روابط غير موجودة (404)', 'gemr-core' ), 'gemr_core_log_404', false );
 		if ( current_user_can( 'manage_options' ) ) {
-			printf( '<p><a href="%s">%s</a></p>', esc_url( admin_url( 'options-general.php?page=gemr-core-redirects#gemr-missing' ) ), esc_html__( 'حوّل أي رابط منها إلى صفحته الجديدة من الإعدادات ← التحويلات', 'gemr-core' ) );
+			printf( '<p><a href="%s">%s</a></p>', esc_url( gemr_core_page_url( 'gemr-core-redirects' ) . '#gemr-missing' ), esc_html__( 'حوّل أي رابط منها إلى صفحته الجديدة من إعدادات الموقع ← التحويلات', 'gemr-core' ) );
 		}
 		?>
 	</div>

@@ -229,7 +229,7 @@ add_action( 'template_redirect', 'gemr_core_redirect_fallback', 20 );
  * Menu entry.
  */
 function gemr_core_redirect_menu() {
-	add_options_page( __( 'التحويلات', 'gemr-core' ), __( 'التحويلات', 'gemr-core' ), 'manage_options', 'gemr-core-redirects', 'gemr_core_redirect_page' );
+	gemr_core_add_page( __( 'التحويلات', 'gemr-core' ), 'manage_options', 'gemr-core-redirects', 'gemr_core_redirect_page' );
 }
 add_action( 'admin_menu', 'gemr_core_redirect_menu' );
 
@@ -239,7 +239,7 @@ add_action( 'admin_menu', 'gemr_core_redirect_menu' );
  * @param string $hook Admin page hook.
  */
 function gemr_core_redirect_assets( $hook ) {
-	if ( 'settings_page_gemr-core-redirects' === $hook ) {
+	if ( gemr_core_on_page( $hook, 'gemr-core-redirects' ) ) {
 		wp_enqueue_style( 'gemr-core-admin', GEMR_CORE_URL . 'assets/css/admin.css', array(), GEMR_CORE_VERSION );
 		wp_enqueue_script( 'gemr-core-map-admin', GEMR_CORE_URL . 'assets/js/map-admin.js', array(), GEMR_CORE_VERSION, true );
 	}
@@ -256,7 +256,7 @@ function gemr_core_redirect_save() {
 	if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['gemr_core_redirects_nonce'] ) ), 'gemr_core_redirects' ) ) {
 		wp_die( esc_html__( 'غير مسموح.', 'gemr-core' ) );
 	}
-	$back = admin_url( 'options-general.php?page=gemr-core-redirects' );
+	$back = gemr_core_page_url( 'gemr-core-redirects' );
 	if ( isset( $_POST['gemr_clear_log'] ) ) {
 		delete_option( 'gemr_core_log_404' );
 		wp_safe_redirect( add_query_arg( 'gemr_msg', 'cleared', $back ) );

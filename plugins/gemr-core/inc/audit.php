@@ -155,7 +155,7 @@ gemr_core_audit_hooks();
  * Menu entry.
  */
 function gemr_core_audit_menu() {
-	add_management_page( __( 'سجل التدقيق', 'gemr-core' ), __( 'سجل التدقيق', 'gemr-core' ), 'gemr_view_audit', 'gemr-audit', 'gemr_core_audit_page' );
+	gemr_core_add_page( __( 'سجل التدقيق', 'gemr-core' ), 'gemr_view_audit', 'gemr-audit', 'gemr_core_audit_page', 'tools.php' );
 }
 add_action( 'admin_menu', 'gemr_core_audit_menu' );
 

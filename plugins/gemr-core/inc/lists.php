@@ -195,7 +195,7 @@ function gemr_core_list_usage( $id ) {
  * Menu entry.
  */
 function gemr_core_lists_menu() {
-	add_options_page( __( 'القوائم', 'gemr-core' ), __( 'القوائم', 'gemr-core' ), 'manage_options', 'gemr-core-lists', 'gemr_core_lists_page' );
+	gemr_core_add_page( __( 'القوائم', 'gemr-core' ), 'manage_options', 'gemr-core-lists', 'gemr_core_lists_page' );
 }
 add_action( 'admin_menu', 'gemr_core_lists_menu' );
 
@@ -205,7 +205,7 @@ add_action( 'admin_menu', 'gemr_core_lists_menu' );
  * @param string $hook Admin page hook.
  */
 function gemr_core_lists_assets( $hook ) {
-	if ( 'settings_page_gemr-core-lists' !== $hook ) {
+	if ( ! gemr_core_on_page( $hook, 'gemr-core-lists' ) ) {
 		return;
 	}
 	wp_enqueue_style( 'gemr-core-admin', GEMR_CORE_URL . 'assets/css/admin.css', array(), GEMR_CORE_VERSION );
@@ -255,7 +255,7 @@ function gemr_core_lists_save() {
 			'list' => rawurlencode( $id ),
 			'lang' => $lang,
 		),
-		admin_url( 'options-general.php' )
+		gemr_core_admin_base()
 	);
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON, every value is sanitised below.
 	$rows = isset( $_POST['gemr_list_json'] ) ? json_decode( wp_unslash( $_POST['gemr_list_json'] ), true ) : null;
@@ -373,7 +373,7 @@ function gemr_core_lists_page() {
 				'list' => rawurlencode( $list ),
 				'lang' => $l,
 			),
-			admin_url( 'options-general.php' )
+			gemr_core_admin_base()
 		);
 	};
 	$row      = static function ( $key, $original, $label, $hidden, $count, $builtin ) {

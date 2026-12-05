@@ -457,7 +457,7 @@ add_action( 'wp_login_failed', 'gemr_core_access_record_fail' );
  * Menu entry.
  */
 function gemr_core_access_menu() {
-	add_options_page( __( 'الصلاحيات', 'gemr-core' ), __( 'الصلاحيات', 'gemr-core' ), 'manage_options', 'gemr-core-access', 'gemr_core_access_page' );
+	gemr_core_add_page( __( 'الصلاحيات', 'gemr-core' ), 'manage_options', 'gemr-core-access', 'gemr_core_access_page' );
 }
 add_action( 'admin_menu', 'gemr_core_access_menu' );
 
@@ -477,7 +477,7 @@ function gemr_core_access_save() {
 	);
 	update_option( 'gemr_core_access', $new );
 	gemr_core_audit( 'access_settings', 'option', 0, $new );
-	wp_safe_redirect( admin_url( 'options-general.php?page=gemr-core-access&gemr_msg=saved' ) );
+	wp_safe_redirect( gemr_core_page_url( 'gemr-core-access', array( 'gemr_msg' => 'saved' ) ) );
 	exit;
 }
 add_action( 'admin_init', 'gemr_core_access_save' );
@@ -540,5 +540,5 @@ function gemr_core_access_page() {
 		);
 	}
 	echo '</tbody></table>';
-	echo '<p>' . esc_html__( 'دخول خاطئ خمس مرات متتالية يوقف المحاولة على ذلك الاسم 15 دقيقة. كل دخول وتغيير دور ونشر وحذف يُسجّل في أدوات ← سجل التدقيق.', 'gemr-core' ) . '</p></div>';
+	echo '<p>' . esc_html__( 'دخول خاطئ خمس مرات متتالية يوقف المحاولة على ذلك الاسم 15 دقيقة. كل دخول وتغيير دور ونشر وحذف يُسجّل في إعدادات الموقع ← سجل التدقيق.', 'gemr-core' ) . '</p></div>';
 }

@@ -15,4 +15,4 @@ require get_template_directory() . '/inc/template-tags.php';
 require get_template_directory() . '/inc/layouts.php';
 require get_template_directory() . '/inc/not-found.php';
 require get_template_directory() . '/inc/org.php';
-require get_template_directory() . '/inc/customizer.php';
+require get_template_directory() . '/inc/hub.php'; // Site settings: every setting of the site in one menu.

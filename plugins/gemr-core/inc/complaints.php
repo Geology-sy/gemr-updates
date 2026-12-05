@@ -894,9 +894,9 @@ function gemr_core_complaints_notice() {
 		return; // Complaints not set up yet on this site.
 	}
 	if ( ! gemr_core_seal_recipients() ) {
-		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'الشكاوى:', 'gemr-core' ) . '</strong> ' . esc_html__( 'لم يُعِدّ أي مسؤول شكاوى مفاتيحه بعد، لذلك الشكاوى الجديدة تُحفظ غير مشفّرة. أنشئ حساباً بدور «مسؤول الشكاوى» وليفتح صفحة مكتب الشكاوى ويُعِدّ مفاتيحه، ثم من الإعدادات ← الشكاوى اضغط «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'الشكاوى:', 'gemr-core' ) . '</strong> ' . esc_html__( 'لم يُعِدّ أي مسؤول شكاوى مفاتيحه بعد، لذلك الشكاوى الجديدة تُحفظ غير مشفّرة. أنشئ حساباً بدور «مسؤول الشكاوى» وليفتح صفحة مكتب الشكاوى ويُعِدّ مفاتيحه، ثم من إعدادات الموقع ← الشكاوى اضغط «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
 	} elseif ( get_option( 'gemr_desk_unencrypted_pending' ) && current_user_can( 'manage_options' ) ) {
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'توجد شكاوى محفوظة دون تشفير. من الإعدادات ← الشكاوى اضغط «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'توجد شكاوى محفوظة دون تشفير. من إعدادات الموقع ← الشكاوى اضغط «تشفير الشكاوى غير المشفّرة».', 'gemr-core' ) . '</p></div>';
 	}
 }
 add_action( 'admin_notices', 'gemr_core_complaints_notice' );
@@ -909,7 +909,7 @@ add_action( 'admin_notices', 'gemr_core_complaints_notice' );
  * Menu entry.
  */
 function gemr_core_complaints_menu() {
-	add_options_page( __( 'الشكاوى', 'gemr-core' ), __( 'الشكاوى', 'gemr-core' ), 'manage_options', 'gemr-core-complaints', 'gemr_core_complaints_page' );
+	gemr_core_add_page( __( 'الشكاوى', 'gemr-core' ), 'manage_options', 'gemr-core-complaints', 'gemr_core_complaints_page' );
 }
 add_action( 'admin_menu', 'gemr_core_complaints_menu' );
 
@@ -1071,7 +1071,7 @@ function gemr_core_complaints_save() {
 		wp_die( esc_html__( 'غير مسموح.', 'gemr-core' ) );
 	}
 	$do   = isset( $_POST['gemr_do'] ) ? sanitize_key( wp_unslash( $_POST['gemr_do'] ) ) : 'save';
-	$back = admin_url( 'options-general.php?page=gemr-core-complaints' );
+	$back = gemr_core_page_url( 'gemr-core-complaints' );
 	if ( 'pages' === $do ) {
 		wp_safe_redirect( add_query_arg( 'gemr_made', gemr_core_complaints_create_pages(), $back ) );
 		exit;

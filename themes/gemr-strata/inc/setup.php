@@ -61,17 +61,6 @@ function gemr_strata_content_width() {
 add_action( 'after_setup_theme', 'gemr_strata_content_width', 0 );
 
 /**
- * Tell administrators when the companion plugin is missing.
- */
-function gemr_strata_core_notice() {
-	if ( gemr_strata_has_core() || ! current_user_can( 'activate_plugins' ) ) {
-		return;
-	}
-	echo '<div class="notice notice-warning"><p>' . esc_html__( 'قالب GEMR Strata يحتاج إضافة GEMR Core لعرض الأقسام وأنواع المحتوى. فعّل الإضافة من صفحة الإضافات.', 'gemr-strata' ) . '</p></div>';
-}
-add_action( 'admin_notices', 'gemr_strata_core_notice' );
-
-/**
  * New JPEG uploads are stored as WebP: smaller files for slow connections.
  *
  * @param array $formats Output format map.

@@ -222,13 +222,7 @@ function gemr_core_ui_languages() {
  * Menu entry under Settings.
  */
 function gemr_core_ui_menu() {
-	add_options_page(
-		__( 'عبارات الواجهة', 'gemr-core' ),
-		__( 'عبارات الواجهة', 'gemr-core' ),
-		'manage_options',
-		'gemr-core-ui',
-		'gemr_core_ui_page'
-	);
+	gemr_core_add_page( __( 'عبارات الواجهة', 'gemr-core' ), 'manage_options', 'gemr-core-ui', 'gemr_core_ui_page' );
 }
 add_action( 'admin_menu', 'gemr_core_ui_menu' );
 
@@ -238,7 +232,7 @@ add_action( 'admin_menu', 'gemr_core_ui_menu' );
  * @param string $hook Admin page hook.
  */
 function gemr_core_site_admin_assets( $hook ) {
-	if ( ! in_array( $hook, array( 'settings_page_gemr-core-ui', 'settings_page_gemr-core-org' ), true ) ) {
+	if ( ! gemr_core_on_page( $hook, 'gemr-core-ui' ) && ! gemr_core_on_page( $hook, 'gemr-core-org' ) ) {
 		return;
 	}
 	wp_enqueue_style( 'gemr-core-admin', GEMR_CORE_URL . 'assets/css/admin.css', array(), GEMR_CORE_VERSION );
@@ -297,7 +291,7 @@ function gemr_core_ui_save() {
 				'gemr_msg' => 'saved',
 				'gemr_bad' => $bad,
 			),
-			admin_url( 'options-general.php' )
+			gemr_core_admin_base()
 		)
 	);
 	exit;
@@ -361,7 +355,7 @@ function gemr_core_ui_page() {
 			<p class="gemr-ui-langs">
 				<?php
 				foreach ( $langs as $code => $name ) {
-					printf( '<a class="button%s" href="%s">%s</a> ', $code === $lang ? ' button-primary' : '', esc_url( add_query_arg( array( 'page' => 'gemr-core-ui', 'lang' => $code ), admin_url( 'options-general.php' ) ) ), esc_html( $name ) );
+					printf( '<a class="button%s" href="%s">%s</a> ', $code === $lang ? ' button-primary' : '', esc_url( add_query_arg( array( 'page' => 'gemr-core-ui', 'lang' => $code ), gemr_core_admin_base() ) ), esc_html( $name ) );
 				}
 				?>
 			</p>

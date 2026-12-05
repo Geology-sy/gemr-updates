@@ -157,13 +157,7 @@ add_action( 'admin_init', 'gemr_core_org_register' );
  * Menu entry.
  */
 function gemr_core_org_menu() {
-	add_options_page(
-		__( 'بيانات المؤسسة', 'gemr-core' ),
-		__( 'بيانات المؤسسة', 'gemr-core' ),
-		'manage_options',
-		'gemr-core-org',
-		'gemr_core_org_page'
-	);
+	gemr_core_add_page( __( 'بيانات المؤسسة', 'gemr-core' ), 'manage_options', 'gemr-core-org', 'gemr_core_org_page' );
 }
 add_action( 'admin_menu', 'gemr_core_org_menu' );
 
