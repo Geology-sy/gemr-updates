@@ -713,6 +713,34 @@ function gemr_core_schema_org() {
 			$org[ $prop ] = gemr_core_org( $key );
 		}
 	}
+	// The name in the site's other public languages, so search and AI assistants join the Arabic and English names.
+	if ( gemr_core_multilingual() && function_exists( 'pll_translate_string' ) ) {
+		$raw  = (string) ( wp_load_alloptions()['blogname'] ?? '' ); // As typed, before any translation.
+		$alts = array();
+		foreach ( array_keys( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) ) as $code ) {
+			if ( (string) $code === gemr_core_lang() || ! gemr_core_lang_public( (string) $code ) ) {
+				continue;
+			}
+			$alt = (string) $code === gemr_core_default_lang() ? $raw : (string) pll_translate_string( $raw, (string) $code );
+			if ( '' !== $alt && $alt !== $org['name'] ) {
+				$alts[] = $alt;
+			}
+		}
+		if ( $alts ) {
+			$org['alternateName'] = array_values( array_unique( $alts ) );
+		}
+	}
+	$org['areaServed'] = array(
+		'@type' => 'Country',
+		'name'  => __( 'سوريا', 'gemr-core' ),
+	);
+	// What the establishment is an authority on: the ores of its guide.
+	if ( function_exists( 'gemr_core_ore_pages' ) ) {
+		$ores = array_values( array_filter( wp_list_pluck( gemr_core_ore_pages(), 'title' ) ) );
+		if ( $ores ) {
+			$org['knowsAbout'] = array_merge( array( __( 'الجيولوجيا', 'gemr-core' ), __( 'الثروة المعدنية', 'gemr-core' ) ), array_slice( $ores, 0, 40 ) );
+		}
+	}
 	return $org;
 }
 
@@ -1113,8 +1141,12 @@ function gemr_core_robots_txt( $output, $public ) {
 	if ( ! $public ) {
 		return $output;
 	}
-	$search   = array( 'OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'DuckAssistBot' );
-	$training = array( 'GPTBot', 'ClaudeBot', 'CCBot', 'meta-externalagent', 'Google-Extended' );
+	// Search crawlers and the fetchers that open a page when someone asks an assistant about it.
+	$search   = array( 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'DuckAssistBot' );
+	$training = array( 'GPTBot', 'ClaudeBot', 'CCBot', 'meta-externalagent', 'Google-Extended', 'Applebot-Extended' );
+	if ( function_exists( 'gemr_core_llms_url' ) ) {
+		$output .= "\n# Guide for AI assistants: " . home_url( '/llms.txt' ) . "\n";
+	}
 	$output  .= "\n# AI search crawlers\n";
 	foreach ( $search as $bot ) {
 		$output .= "User-agent: {$bot}\nAllow: /\nDisallow: /wp-admin/\n\n";

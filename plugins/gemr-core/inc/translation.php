@@ -163,6 +163,7 @@ function gemr_core_tr_export_data() {
 			'link'         => get_permalink( $post ),
 			'meta'         => $meta,
 			'terms'        => $terms,
+			'fp'           => gemr_core_tr_fingerprint( $post ),
 		);
 	}
 
@@ -376,6 +377,190 @@ function gemr_core_tr_section() {
 	endif;
 }
 add_action( 'gemr_core_languages_after', 'gemr_core_tr_section' );
+
+/* -------------------------------------------------------------------------- */
+/* What still needs translating                                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Fingerprint of what is translated in an item: title, summary, text and its own fields (not the internal ones).
+ * The English item keeps the fingerprint of its source as it was translated; a different one means the source changed.
+ *
+ * @param int|WP_Post $post Item.
+ */
+function gemr_core_tr_fingerprint( $post ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return '';
+	}
+	$meta = array();
+	foreach ( gemr_core_tr_meta( get_post_meta( $post->ID ) ) as $key => $value ) {
+		if ( '_' !== substr( (string) $key, 0, 1 ) ) {
+			$meta[ (string) $key ] = $value;
+		}
+	}
+	ksort( $meta );
+	return md5( (string) wp_json_encode( array( $post->post_title, $post->post_excerpt, $post->post_content, $meta ) ) );
+}
+
+/**
+ * Published items of the main language with no published translation, or changed since they were translated.
+ *
+ * @param string $lang Language code.
+ * @return array{lang:string,checked:int,missing:array,changed:array,unknown:int}
+ */
+function gemr_core_tr_status( $lang = 'en' ) {
+	$lang = sanitize_key( (string) $lang );
+	$out  = array(
+		'lang'    => $lang,
+		'checked' => 0,
+		'missing' => array(),
+		'changed' => array(),
+		'unknown' => 0,
+	);
+	if ( ! function_exists( 'pll_get_post' ) || ! gemr_core_multilingual() ) {
+		return $out;
+	}
+	$cached = get_transient( 'gemr_core_tr_status_' . $lang );
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	$default = gemr_core_default_lang();
+	// The complaints desk is for officers only and has no translation.
+	$skip = array_filter( array( (int) get_option( 'gemr_desk_page_id' ) ) );
+	$ids  = get_posts(
+		array(
+			'post_type'        => gemr_core_tr_scope()['types'],
+			'post_status'      => 'publish',
+			'posts_per_page'   => -1,
+			'fields'           => 'ids',
+			'lang'             => $default,
+			'no_found_rows'    => true,
+			'suppress_filters' => false,
+			'orderby'          => 'modified',
+			'order'            => 'DESC',
+		)
+	);
+	foreach ( $ids as $id ) {
+		$id = (int) $id;
+		if ( in_array( $id, $skip, true ) || (string) pll_get_post_language( $id ) !== $default ) {
+			continue;
+		}
+		++$out['checked'];
+		$tr   = (int) pll_get_post( $id, $lang );
+		$item = array(
+			'id'       => $id,
+			'type'     => get_post_type( $id ),
+			'title'    => wp_strip_all_tags( get_the_title( $id ) ),
+			'url'      => (string) get_permalink( $id ),
+			'modified' => (string) get_post_modified_time( 'Y-m-d', true, $id ),
+		);
+		if ( ! $tr || $tr === $id || 'publish' !== get_post_status( $tr ) ) {
+			$out['missing'][] = $item;
+			continue;
+		}
+		$fp = (string) get_post_meta( $tr, '_gemr_tr_source_fp', true );
+		if ( '' === $fp ) {
+			++$out['unknown']; // Translated by hand: nothing to compare with.
+		} elseif ( gemr_core_tr_fingerprint( $id ) !== $fp ) {
+			$item['translation'] = (string) get_permalink( $tr );
+			$out['changed'][]    = $item;
+		}
+	}
+	set_transient( 'gemr_core_tr_status_' . $lang, $out, 15 * MINUTE_IN_SECONDS );
+	return $out;
+}
+
+/**
+ * Any save can change the list.
+ */
+function gemr_core_tr_status_flush() {
+	foreach ( array_keys( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) ) as $code ) {
+		delete_transient( 'gemr_core_tr_status_' . sanitize_key( (string) $code ) );
+	}
+}
+add_action( 'save_post', 'gemr_core_tr_status_flush' );
+add_action( 'deleted_post', 'gemr_core_tr_status_flush' );
+
+/**
+ * Languages screen: the list of what needs translating.
+ */
+function gemr_core_tr_status_section() {
+	if ( ! current_user_can( 'edit_posts' ) || ! gemr_core_multilingual() ) {
+		return;
+	}
+	$default = gemr_core_default_lang();
+	foreach ( array_keys( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) ) as $code ) {
+		if ( (string) $code === $default ) {
+			continue;
+		}
+		$status = gemr_core_tr_status( (string) $code );
+		$rows   = array_merge(
+			array_map( static fn( $x ) => $x + array( 'why' => __( 'تغيّر بعد الترجمة', 'gemr-core' ) ), $status['changed'] ),
+			array_map( static fn( $x ) => $x + array( 'why' => __( 'بلا ترجمة', 'gemr-core' ) ), $status['missing'] )
+		);
+		?>
+		<h2 id="gemr-tr-status"><?php echo esc_html( sprintf( /* translators: %s: language code. */ __( 'محتوى يحتاج ترجمة (%s)', 'gemr-core' ), strtoupper( (string) $code ) ) ); ?></h2>
+		<p>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: 1: items checked, 2: changed, 3: missing. */
+					__( 'فُحص %1$s عنصراً منشوراً: %2$s تغيّر بعد ترجمته، و%3$s بلا ترجمة. القائمة تُرسل أيضاً في الفحص الأسبوعي.', 'gemr-core' ),
+					number_format_i18n( (int) $status['checked'] ),
+					number_format_i18n( count( $status['changed'] ) ),
+					number_format_i18n( count( $status['missing'] ) )
+				)
+			);
+			?>
+		</p>
+		<?php if ( $rows ) : ?>
+			<table class="widefat striped" style="max-width:900px">
+				<thead><tr><th><?php esc_html_e( 'العنصر', 'gemr-core' ); ?></th><th><?php esc_html_e( 'الحالة', 'gemr-core' ); ?></th><th><?php esc_html_e( 'آخر تعديل', 'gemr-core' ); ?></th></tr></thead>
+				<tbody>
+				<?php foreach ( array_slice( $rows, 0, 100 ) as $row ) : ?>
+					<tr>
+						<td><a href="<?php echo esc_url( $row['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $row['title'] ); ?></a> · <a href="<?php echo esc_url( (string) get_edit_post_link( (int) $row['id'] ) ); ?>"><?php esc_html_e( 'تحرير', 'gemr-core' ); ?></a></td>
+						<td><?php echo esc_html( $row['why'] ); ?></td>
+						<td><bdi><?php echo esc_html( $row['modified'] ); ?></bdi></td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+		<?php
+	}
+}
+add_action( 'gemr_core_languages_after', 'gemr_core_tr_status_section', 20 );
+
+/**
+ * The same list for the weekly check (published items only: what visitors can already see).
+ */
+function gemr_core_tr_status_route() {
+	register_rest_route(
+		'gemr/v1',
+		'/translation-status',
+		array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( WP_REST_Request $request ) {
+				$lang = sanitize_key( (string) ( $request->get_param( 'lang' ) ? $request->get_param( 'lang' ) : 'en' ) );
+				$keep = static fn( $x ) => array_intersect_key( $x, array_flip( array( 'title', 'url', 'translation', 'modified', 'type' ) ) );
+				$s    = gemr_core_tr_status( $lang );
+				return rest_ensure_response(
+					array(
+						'lang'    => $s['lang'],
+						'checked' => $s['checked'],
+						'unknown' => $s['unknown'],
+						'changed' => array_map( $keep, $s['changed'] ),
+						'missing' => array_map( $keep, $s['missing'] ),
+					)
+				);
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'gemr_core_tr_status_route' );
 
 /**
  * Import button.
@@ -665,7 +850,7 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 	usort( $posts, static fn( $a, $b ) => ( $rank[ $a['type'] ] ?? 5 ) <=> ( $rank[ $b['type'] ] ?? 5 ) );
 	$fields = gemr_core_fields();
 	$sync   = function_exists( 'gemr_core_sync_map' ) ? gemr_core_sync_map() : array();
-	$skip   = array( '_edit_lock', '_edit_last', '_wp_old_slug', '_wp_old_date', '_gemr_legacy_path', '_gemr_approved_at', '_gemr_approved_by', '_gemr_reviewed_at', '_gemr_reviewed_by', '_gemr_term_id', '_gemr_import_key', '_gemr_tr_hash', '_gemr_tr_source', '_gemr_lang', '_gemr_translation_of', '_encloseme', '_pingme' );
+	$skip   = array( '_edit_lock', '_edit_last', '_wp_old_slug', '_wp_old_date', '_gemr_legacy_path', '_gemr_approved_at', '_gemr_approved_by', '_gemr_reviewed_at', '_gemr_reviewed_by', '_gemr_term_id', '_gemr_import_key', '_gemr_tr_hash', '_gemr_tr_source', '_gemr_tr_source_fp', '_gemr_lang', '_gemr_translation_of', '_encloseme', '_pingme' );
 	$done  = array();
 	foreach ( $posts as $row ) {
 		$source = gemr_core_tr_source_post( (string) $row['type'], (string) $row['source'] );
@@ -681,6 +866,9 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 		if ( $id && ! $force && get_post_meta( $id, '_gemr_tr_hash', true ) === $hash ) {
 			++$report['same'];
 			$done[ $id ] = $source;
+			if ( '' === (string) get_post_meta( $id, '_gemr_tr_source_fp', true ) ) {
+				update_post_meta( $id, '_gemr_tr_source_fp', (string) ( $row['source_fp'] ?? gemr_core_tr_fingerprint( $source ) ) );
+			}
 			continue;
 		}
 		$is_new  = ! $id;
@@ -769,6 +957,8 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 		}
 		update_post_meta( $id, '_gemr_tr_hash', $hash );
 		update_post_meta( $id, '_gemr_tr_source', $source->ID );
+		// What the translation was made from: the export's fingerprint when the pack has it, else the source as it is now.
+		update_post_meta( $id, '_gemr_tr_source_fp', (string) ( $row['source_fp'] ?? gemr_core_tr_fingerprint( $source ) ) );
 		++$report[ $is_new ? 'created' : 'updated' ];
 		$done[ $id ] = $source;
 	}
@@ -850,6 +1040,7 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 	wp_defer_term_counting( false );
 	gemr_core_writing_lang( '' );
 	update_option( 'gemr_core_tr_imported', array( $lang => time() ) + (array) get_option( 'gemr_core_tr_imported', array() ), false );
+	gemr_core_tr_status_flush();
 	if ( function_exists( 'gemr_core_cache_flush' ) ) {
 		gemr_core_cache_flush();
 	}

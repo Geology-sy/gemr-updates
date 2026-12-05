@@ -749,7 +749,7 @@
    "slug": "basalt",
    "title": "Basalt",
    "excerpt": "",
-   "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Overview</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A volcanic igneous rock of the basic rock type that occurs as flows or sheets and covers one sixth of the country's area</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Studied reserves</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>564,000 tonnes of grade B at Tal al-Harf</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\"><!-- wp:list-item -->\n<li>086 million tonnes of grade B at Wadi al-Liwa</li>\n<!-- /wp:list-item --></ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Where it occurs</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Sweida Governorate</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The Shin plateau (west of Homs city)</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The Al-Ghab depression</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The Aleppo uplift</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The northeast Syria basin (Raqqa, Deir ez-Zor, Hasakah, Qamishli)</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p>It is easy to extract because it is exposed at the surface, and it is extracted from surface quarries</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Production is estimated at 46,289 tonnes</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Possible industrial uses</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Basalt wool production</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>Cast basalt production</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>Basalt fiber production</li>\n<!-- /wp:list-item --></ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p>Its current uses</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Building stone and road paving, ornamental stone, and cement manufacturing</p>\n<!-- /wp:paragraph -->\n\n<!-- gemr:gov-table -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Sites and reserves by governorate</h2>\n<!-- /wp:heading -->\n\n<!-- wp:table -->\n<figure class=\"wp-block-table\"><table><thead><tr><th>Governorate</th><th>Site</th><th>Reserve (million tonnes)</th></tr></thead><tbody><tr><td>Idlib</td><td>Jisr al-Shughur, Jabal al-Wastani</td><td>Lavas and volcanic cones</td></tr><tr><td>Hasakah</td><td>Hasakah, Qamishli</td><td>Basalt flows</td></tr><tr><td>Daraa</td><td>Several sites</td><td>Part of the tuff block project</td></tr><tr><td>Sweida</td><td>Tal al-Harf, Wadi al-Liwa (Shahba)</td><td>0.56 + 2.09 (grade B)</td></tr><tr><td>Quneitra</td><td>Widespread</td><td>Basalt flows and sheets</td></tr></tbody></table></figure>\n<!-- /wp:table -->\n\n<!-- wp:paragraph -->\n<p>The figures come from the Establishment's presentation on ores in the governorates; most are from studies from 2010 and earlier and need updating.</p>\n<!-- /wp:paragraph -->",
+   "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Overview</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A volcanic igneous rock of the basic rock type that occurs as flows or sheets and covers one sixth of the country's area</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Studied reserves</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>564,000 tonnes of grade B at Tal al-Harf</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\"><!-- wp:list-item -->\n<li>2.09 million tonnes of grade B at Wadi al-Liwa</li>\n<!-- /wp:list-item --></ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Where it occurs</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list -->\n<ul class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Sweida Governorate</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The Shin plateau (west of Homs city)</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The Al-Ghab depression</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The Aleppo uplift</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>The northeast Syria basin (Raqqa, Deir ez-Zor, Hasakah, Qamishli)</li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p>It is easy to extract because it is exposed at the surface, and it is extracted from surface quarries</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Production is estimated at 46,289 tonnes</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Possible industrial uses</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\"><!-- wp:list-item -->\n<li>Basalt wool production</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>Cast basalt production</li>\n<!-- /wp:list-item --><!-- wp:list-item -->\n<li>Basalt fiber production</li>\n<!-- /wp:list-item --></ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p>Its current uses</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Building stone and road paving, ornamental stone, and cement manufacturing</p>\n<!-- /wp:paragraph -->\n\n<!-- gemr:gov-table -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Sites and reserves by governorate</h2>\n<!-- /wp:heading -->\n\n<!-- wp:table -->\n<figure class=\"wp-block-table\"><table><thead><tr><th>Governorate</th><th>Site</th><th>Reserve (million tonnes)</th></tr></thead><tbody><tr><td>Idlib</td><td>Jisr al-Shughur, Jabal al-Wastani</td><td>Lavas and volcanic cones</td></tr><tr><td>Hasakah</td><td>Hasakah, Qamishli</td><td>Basalt flows</td></tr><tr><td>Daraa</td><td>Several sites</td><td>Part of the tuff block project</td></tr><tr><td>Sweida</td><td>Tal al-Harf, Wadi al-Liwa (Shahba)</td><td>0.56 + 2.09 (grade B)</td></tr><tr><td>Quneitra</td><td>Widespread</td><td>Basalt flows and sheets</td></tr></tbody></table></figure>\n<!-- /wp:table -->\n\n<!-- wp:paragraph -->\n<p>The figures come from the Establishment's presentation on ores in the governorates; most are from studies from 2010 and earlier and need updating.</p>\n<!-- /wp:paragraph -->",
    "meta": {
     "gemr_ore_class": "Construction minerals",
     "gemr_main_sites": "Sweida Governorate, the Shin plateau (west of Homs city), the Al-Ghab depression, the Aleppo uplift, the northeast Syria basin (Raqqa, Deir ez-Zor, Hasakah, Qamishli)"
@@ -2390,34 +2390,14 @@
   },
   "damascus": {
    "name": "Damascus",
-   "headline": "585",
-   "headline_text": "million tonnes of investable zeolite in Al-Sis, Mkeihlat and Umm Idhn",
-   "tagline": "Volcanic and sedimentary variety: zeolite, volcanic tuff, iron and sand",
+   "headline": "",
+   "headline_text": "",
+   "tagline": "Surrounded by Rif Dimashq Governorate, where the ores and sites near the capital are found",
    "priority": "",
-   "ores": [
-    "Zeolite",
-    "Tuff",
-    "Cement raw materials",
-    "Dolomitic limestone",
-    "Carbonates",
-    "Iron",
-    "Sand",
-    "Gypsum",
-    "Clay"
-   ],
+   "ores": [],
    "rows": [],
    "opps": [],
-   "ore_keys": [
-    "cement",
-    "clay",
-    "dolomite",
-    "gypsum",
-    "iron",
-    "limestone",
-    "quartz-sand",
-    "scoria",
-    "zeolite"
-   ]
+   "ore_keys": []
   },
   "homs": {
    "name": "Homs",
