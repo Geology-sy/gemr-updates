@@ -86,7 +86,7 @@ if ( function_exists( 'gemr_core_symbol_defs' ) ) {
 				<a class="gemr-btn" href="<?php echo esc_url( $gemr_complaints ); ?>"><?php echo gemr_strata_icon( 'message', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><?php esc_html_e( 'الشكاوى', 'gemr-strata' ); ?></a>
 			<?php endif; ?>
 			<button type="button" class="gemr-search-toggle" aria-controls="gemr-nav" aria-label="<?php esc_attr_e( 'بحث', 'gemr-strata' ); ?>"><?php echo gemr_strata_icon( 'search', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></button>
-			<button type="button" class="gemr-nav-toggle" aria-expanded="false" aria-controls="gemr-nav"><span class="gemr-burger" aria-hidden="true"></span><?php esc_html_e( 'القائمة', 'gemr-strata' ); ?></button>
+			<button type="button" class="gemr-nav-toggle" aria-expanded="false" aria-controls="gemr-nav" aria-label="<?php esc_attr_e( 'القائمة', 'gemr-strata' ); ?>"><span class="gemr-burger" aria-hidden="true"></span></button>
 		</div>
 	</div>
 	<nav id="gemr-nav" class="gemr-nav" aria-label="<?php esc_attr_e( 'القائمة الرئيسية', 'gemr-strata' ); ?>">
