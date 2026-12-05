@@ -256,5 +256,8 @@ return array(
 		'محافظة %s: الخامات والاستثمار' => '%s governorate: ores and investment',
 		'الفروع في المحافظات' => 'Branches in the governorates',
 		'رمز الطبقة: %s، أبرز خامات المحافظة' => 'Layer symbol: %s, the main ore of the governorate',
+		'الموقع يرسم الخامات الآن بنقوش الطبقات، فهذه الصور لا تظهر إلا للخام الذي ليس له نقش.' => 'The site now draws ores with lithology patterns, so these images only appear for an ore that has no pattern.',
+		'الموقع يرسم الخامات الآن بهذه الصور. يمكن رسمها بنقوش الطبقات بدلاً منها.' => 'The site now draws ores with these images. They can be drawn with lithology patterns instead.',
+		'التبديل من المظهر والتذييل' => 'Switch in Appearance and footer',
 	),
 );

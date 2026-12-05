@@ -173,18 +173,22 @@ function gemr_core_rock_svg( $post_id, $width = 60 ) {
 	);
 	$post_id = (int) $post_id;
 	$shape   = $shapes[ $post_id % 4 ];
-	$image   = function_exists( 'gemr_core_rock_image_url' ) ? gemr_core_rock_image_url( gemr_core_ore_key( $post_id ) ) : '';
+	$key     = gemr_core_ore_key( $post_id );
+	$w       = max( 24, (int) $width );
+	$k       = max( 1, $w / 80 ); // Big pictures get a larger pattern area, so the tiles keep a readable size.
+	$image   = function_exists( 'gemr_core_ore_symbol_url' ) ? gemr_core_ore_symbol_url( $key, (int) round( 64 * $k ), (int) round( 56 * $k ) ) : '';
 	if ( '' !== $image ) {
 		static $uid = 0;
 		++$uid;
-		$w = max( 24, (int) $width );
+		$pattern = 0 === strpos( $image, 'data:' );
 		return sprintf(
-			'<svg class="gemr-rock" width="%1$d" height="%2$d" viewBox="0 0 64 56" aria-hidden="true" focusable="false"><defs><pattern id="gemr-rk%3$d" patternUnits="userSpaceOnUse" width="64" height="56"><image href="%4$s" width="64" height="56" preserveAspectRatio="xMidYMid slice"/></pattern></defs><polygon points="%5$s" fill="url(#gemr-rk%3$d)"/><polygon points="%5$s" fill="none" stroke="#002623" stroke-opacity="0.6" stroke-width="1"/></svg>',
+			'<svg class="gemr-rock%6$s" width="%1$d" height="%2$d" viewBox="0 0 64 56" aria-hidden="true" focusable="false"><defs><pattern id="gemr-rk%3$d" patternUnits="userSpaceOnUse" width="64" height="56"><image href="%4$s" width="64" height="56" preserveAspectRatio="xMidYMid slice"/></pattern></defs><polygon points="%5$s" fill="url(#gemr-rk%3$d)"/><polygon points="%5$s" fill="none" stroke="#002623" stroke-opacity="0.6" stroke-width="1"/></svg>',
 			$w,
 			(int) round( $w * 56 / 64 ),
 			$uid,
-			esc_url( $image ),
-			esc_attr( $shape[0] )
+			gemr_core_symbol_src( $image ),
+			esc_attr( $shape[0] ),
+			$pattern ? ' is-pattern' : ''
 		);
 	}
 	$colors  = gemr_core_sample_colors();

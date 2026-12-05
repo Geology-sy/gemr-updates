@@ -231,17 +231,15 @@ function gemr_core_layer_ore_options() {
 }
 
 /**
- * The symbol of an ore in a geological column: a ground colour from the identity and the lithology
- * pattern geologists use for that rock (bricks for limestone, rhombs for dolomite, carets for gypsum,
- * cubes for salt, "v" for basalt…). Ores without a pattern of their own get the strata in turn.
+ * Lithology pattern of an ore, as on geological maps: [ ground, ink, tile width, tile height, path, filled ].
+ * Grounds and inks are identity colours only; no two ores share the same pattern and ground.
  *
  * @param string $ore Ore key.
- * @return array{0:string,1:string}|null Ground colour and CSS background-image, or null.
+ * @return array<int,mixed>|null
  */
-function gemr_core_ore_symbol( $ore ) {
-	$f = '#edebe0';
-	$d = '#002623';
-	// key => [ ground, stroke, tile width, tile height, path, filled ].
+function gemr_core_ore_symbol_spec( $ore ) {
+	$f   = '#edebe0';
+	$d   = '#002623';
 	$map = array(
 		'limestone'         => array( '#b9a779', $d, 24, 12, 'M0 .5H24M0 6.5H24M6 .5V6.5M18 6.5V12', false ),
 		'cement'            => array( '#b9a779', $d, 24, 12, 'M0 .5H24M0 6.5H24M6 .5V6.5M2 9.5H10M14 9.5H22', false ),
@@ -258,24 +256,120 @@ function gemr_core_ore_symbol( $ore ) {
 		'basalt'            => array( '#054239', $f, 16, 14, 'M3 3L5 7L7 3M11 9L13 13L15 9', false ),
 		'scoria'            => array( '#6b1f2a', $f, 16, 14, 'M2 6L4.5 2L7 6ZM9 12L11.5 8L14 12Z', false ),
 		'trachyte'          => array( '#428177', $d, 16, 14, 'M3 3L5 7L7 3M11 9V13M9 11H13', false ),
+		'volcanic-tuff'     => array( '#b9a779', $d, 16, 14, 'M3 3L5 7L7 3M11 9L13 13L15 9', false ),
 		'zeolite'           => array( '#428177', $d, 14, 14, 'M4 2V6M2 4H6M11 9V13M9 11H13', false ),
 		'magnesia'          => array( '#428177', $d, 14, 14, 'M2 2L6 6M6 2L2 6M9 9L13 13M13 9L9 13', false ),
 		'nepheline-syenite' => array( '#988561', $d, 14, 14, 'M4 2V6M2 4H6M9 9L13 13M13 9L9 13', false ),
 		'quartz-sand'       => array( '#b9a779', $d, 10, 10, 'M2 2H2.01M7 7H7.01', false ),
 		'sandstone'         => array( '#988561', $d, 10, 10, 'M2 2H2.01M7 7H7.01M7 2H7.01', false ),
-		'tripoli'           => array( '#edebe0', $d, 6, 6, 'M1.5 1.5H1.51M4.5 4.5H4.51', false ),
+		'tripoli'           => array( '#edebe0', $d, 6, 6, 'M1.5 1.5h.01M4.5 4.5h.01', false ),
 		'clay'              => array( '#988561', $d, 18, 8, 'M1 2H9M10 6H18', false ),
 		'bentonite'         => array( '#edebe0', $d, 18, 8, 'M1 2H9M10 6H18', false ),
 		'river-gravel'      => array( '#988561', $d, 14, 14, 'M5 3.5A2.5 2.5 0 1 1 4.99 3.5M12 10.5A2.5 2.5 0 1 1 11.99 10.5', false ),
 	);
-	if ( ! isset( $map[ $ore ] ) ) {
+	$map = (array) apply_filters( 'gemr_core_ore_symbols', $map );
+	return isset( $map[ $ore ] ) && is_array( $map[ $ore ] ) && 6 === count( $map[ $ore ] ) ? array_values( $map[ $ore ] ) : null;
+}
+
+/**
+ * The SVG path of a pattern tile, painted in the ore's ink.
+ *
+ * @param array<int,mixed> $spec   From gemr_core_ore_symbol_spec().
+ * @param bool             $strong Darker, slightly thicker lines for small pictures (cards, map keys).
+ */
+function gemr_core_ore_symbol_path( array $spec, $strong = false ) {
+	list( , $ink, , , $path, $filled ) = $spec;
+	$dots  = false !== strpos( $path, '.01' ); // Points drawn as round dots.
+	$light = '#edebe0' === strtolower( $ink );
+	$alpha = $strong ? ( $light ? '.75' : '.7' ) : ( $light ? '.6' : '.5' );
+	$width = $dots ? ( $strong ? ' stroke-width="2.6" stroke-linecap="round"' : ' stroke-width="2.2" stroke-linecap="round"' ) : ( $strong ? ' stroke-width="1.25"' : '' );
+	$paint = $filled ? 'fill="' . $ink . '" fill-opacity="' . ( $strong ? '.75' : '.6' ) . '"' : 'fill="none" stroke="' . $ink . '" stroke-opacity="' . $alpha . '"' . $width;
+	return '<path d="' . $path . '" ' . $paint . '/>';
+}
+
+/**
+ * An ore's lithology pattern for CSS: [ ground colour, url() of one tile ], or null.
+ *
+ * @param string $ore Ore key.
+ */
+function gemr_core_ore_symbol( $ore ) {
+	$spec = gemr_core_ore_symbol_spec( (string) $ore );
+	if ( ! $spec ) {
 		return null;
 	}
-	list( $ground, $ink, $w, $h, $path, $filled ) = $map[ $ore ];
-	$dots  = false !== strpos( $path, '.01' ); // Points drawn as round dots.
-	$paint = $filled ? 'fill="' . $ink . '" fill-opacity=".6"' : 'fill="none" stroke="' . $ink . '" stroke-opacity="' . ( $f === $ink ? '.6' : '.5' ) . '"' . ( $dots ? ' stroke-width="2.2" stroke-linecap="round"' : '' );
-	$svg   = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $w . '" height="' . $h . '"><path d="' . $path . '" ' . $paint . '/></svg>';
-	return array( $ground, 'url("data:image/svg+xml,' . rawurlencode( $svg ) . '")' );
+	$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $spec[2] . '" height="' . $spec[3] . '">' . gemr_core_ore_symbol_path( $spec ) . '</svg>';
+	return array( $spec[0], 'url("data:image/svg+xml,' . rawurlencode( $svg ) . '")' );
+}
+
+/**
+ * A ready picture of an ore's pattern (ground plus tiles) as a data URI, for <img> and SVG <image>.
+ * The size sets how dense the pattern looks: a 64×56 picture shown 60 pixels wide keeps the tiles at their own size.
+ *
+ * @param string $ore    Ore key.
+ * @param int    $width  Picture width in pattern units.
+ * @param int    $height Picture height in pattern units.
+ */
+function gemr_core_ore_pattern_uri( $ore, $width = 64, $height = 56 ) {
+	$spec = gemr_core_ore_symbol_spec( (string) $ore );
+	if ( ! $spec ) {
+		return '';
+	}
+	$w   = max( 8, (int) $width );
+	$h   = max( 8, (int) $height );
+	$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $w . '" height="' . $h . '" viewBox="0 0 ' . $w . ' ' . $h . '"><defs><pattern id="p" width="' . $spec[2] . '" height="' . $spec[3] . '" patternUnits="userSpaceOnUse">' . gemr_core_ore_symbol_path( $spec, true ) . '</pattern></defs><rect width="' . $w . '" height="' . $h . '" fill="' . $spec[0] . '"/><rect width="' . $w . '" height="' . $h . '" fill="url(#p)"/></svg>';
+	return 'data:image/svg+xml,' . rawurlencode( $svg );
+}
+
+/**
+ * How ores are drawn across the site: 'image' (rock pictures, the default) or 'pattern' (lithology patterns).
+ * Chosen in Site settings > Appearance and footer.
+ */
+function gemr_core_ore_symbol_mode() {
+	return 'pattern' === (string) apply_filters( 'gemr_core_ore_symbol_mode', 'image' ) ? 'pattern' : 'image';
+}
+
+/**
+ * The picture of an ore in the chosen mode: a pattern data URI, a rock image URL, or '' (the ore's colour is used).
+ * An ore without a pattern keeps its rock image.
+ *
+ * @param string $key    Ore key.
+ * @param int    $width  Pattern width (pattern mode only).
+ * @param int    $height Pattern height (pattern mode only).
+ */
+function gemr_core_ore_symbol_url( $key, $width = 64, $height = 56 ) {
+	if ( 'pattern' === gemr_core_ore_symbol_mode() ) {
+		$uri = gemr_core_ore_pattern_uri( (string) $key, $width, $height );
+		if ( '' !== $uri ) {
+			return $uri;
+		}
+	}
+	return function_exists( 'gemr_core_rock_image_url' ) ? gemr_core_rock_image_url( (string) $key ) : '';
+}
+
+/**
+ * Escapes a symbol picture for an attribute: esc_url() would drop data URIs.
+ *
+ * @param string $src URL or data URI.
+ */
+function gemr_core_symbol_src( $src ) {
+	$src = (string) $src;
+	return 0 === strpos( $src, 'data:image/svg+xml,' ) ? esc_attr( $src ) : esc_url( $src );
+}
+
+/**
+ * Inline style of a card's ore strip in the chosen mode (pattern tiles, or the rock picture).
+ *
+ * @param string $ore Ore key.
+ */
+function gemr_core_ore_mark_style( $ore ) {
+	$ore = (string) $ore;
+	if ( 'pattern' === gemr_core_ore_symbol_mode() && gemr_core_ore_symbol_spec( $ore ) ) {
+		return gemr_core_ore_symbol_style( $ore );
+	}
+	$img  = function_exists( 'gemr_core_rock_image_url' ) ? gemr_core_rock_image_url( $ore ) : '';
+	$meta = function_exists( 'gemr_core_ore_meta' ) ? gemr_core_ore_meta() : array();
+	$rock = (string) ( sanitize_hex_color( (string) ( $meta[ $ore ]['color'] ?? '' ) ) ?: '#b9a779' );
+	return '--rock:' . $rock . ';' . ( '' !== $img ? '--hatch:url("' . esc_url_raw( $img ) . '");--hatch-size:100% auto;' : '' );
 }
 
 /**

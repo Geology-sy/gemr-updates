@@ -256,6 +256,14 @@ function gemr_core_map_page() {
 
 			<h2><?php esc_html_e( 'الخامات ورموزها', 'gemr-core' ); ?></h2>
 			<p class="description"><?php esc_html_e( 'الاسم والنوع يظهران في بطاقة الرمز. الرمز صورة صغيرة (يفضّل 120×80)؛ الخام بلا رمز يظهر بلونه. المفتاح اسم برمجي بالإنكليزية يطابق رابط صفحة الخام، ولا يتغير بعد الحفظ.', 'gemr-core' ); ?></p>
+			<p class="description">
+				<?php
+				echo esc_html( 'pattern' === gemr_core_ore_symbol_mode() ? __( 'الموقع يرسم الخامات الآن بنقوش الطبقات، فهذه الصور لا تظهر إلا للخام الذي ليس له نقش.', 'gemr-core' ) : __( 'الموقع يرسم الخامات الآن بهذه الصور. يمكن رسمها بنقوش الطبقات بدلاً منها.', 'gemr-core' ) );
+				if ( current_user_can( 'edit_theme_options' ) && function_exists( 'gemr_strata_hub_parent' ) ) {
+					echo ' <a href="' . esc_url( gemr_core_page_url( 'gemr-strata-appearance' ) ) . '">' . esc_html__( 'التبديل من المظهر والتذييل', 'gemr-core' ) . '</a>';
+				}
+				?>
+			</p>
 			<div data-gemr-rows>
 				<input type="hidden" name="gemr_meta_json" data-gemr-json>
 				<table class="widefat striped gemr-rows-table">

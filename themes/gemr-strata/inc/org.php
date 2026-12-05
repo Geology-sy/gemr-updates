@@ -150,7 +150,7 @@ function gemr_strata_opportunity_card( $post ) {
 	$types = gemr_core_fields()['gemr_opportunity']['gemr_opp_type']['options'] ?? array();
 	$type  = (string) gemr_core_get( $id, 'gemr_opp_type' );
 	list( $ore, $ore_name ) = gemr_strata_post_ore( $id );
-	$mark  = '' !== $ore && function_exists( 'gemr_core_ore_symbol_style' ) ? gemr_core_ore_symbol_style( $ore ) : '';
+	$mark  = '' !== $ore && function_exists( 'gemr_core_ore_mark_style' ) ? gemr_core_ore_mark_style( $ore ) : '';
 	$govs  = get_the_terms( $id, 'gemr_governorate' );
 	$where = $govs && ! is_wp_error( $govs ) ? implode( '، ', wp_list_pluck( $govs, 'name' ) ) : '';
 	$meta  = array_filter( array( $ore_name, $where ) );

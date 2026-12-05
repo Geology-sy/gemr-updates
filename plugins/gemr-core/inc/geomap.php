@@ -272,10 +272,10 @@ function gemr_core_geo_map( array $args = array() ) {
 	$defs = '';
 	$fill = array();
 	foreach ( array_keys( $all ? $all : $counts ) as $key ) {
-		$img = gemr_core_rock_image_url( $key );
+		$img = gemr_core_ore_symbol_url( $key, 22, 22 );
 		if ( $img ) {
 			$id           = 'gemr-sym-' . $key;
-			$defs        .= '<pattern id="' . esc_attr( $id ) . '" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="' . esc_url( $img ) . '" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>';
+			$defs        .= '<pattern id="' . esc_attr( $id ) . '" patternContentUnits="objectBoundingBox" width="1" height="1"><image href="' . gemr_core_symbol_src( $img ) . '" width="1" height="1" preserveAspectRatio="xMidYMid slice"/></pattern>';
 			$fill[ $key ] = 'url(#' . $id . ')';
 		} else {
 			$fill[ $key ] = (string) ( $meta[ $key ]['color'] ?? '#988561' );
@@ -311,7 +311,7 @@ function gemr_core_geo_map( array $args = array() ) {
 		}
 		$name = $name_of( $c['ore'] );
 		$gov  = (string) ( $gov_name[ $c['gov'] ] ?? '' );
-		$out .= '<g class="gemr-geo-pt" tabindex="0" role="button" aria-label="' . esc_attr( $name . '، ' . $gov ) . '" data-ore="' . esc_attr( $c['ore'] ) . '" data-gov="' . esc_attr( $c['gov'] ) . '" data-n="' . (int) $c['n'] . '" data-name="' . esc_attr( $name ) . '" data-govname="' . esc_attr( $gov ) . '" data-class="' . esc_attr( $class_of( $c['ore'] ) ) . '" data-img="' . esc_url( gemr_core_rock_image_url( $c['ore'] ) ) . '" data-color="' . esc_attr( (string) ( $meta[ $c['ore'] ]['color'] ?? '' ) ) . '" data-url="' . esc_url( $pages[ $c['ore'] ]['url'] ?? '' ) . '" data-rows="' . esc_attr( (string) wp_json_encode( $rows ) ) . '">';
+		$out .= '<g class="gemr-geo-pt" tabindex="0" role="button" aria-label="' . esc_attr( $name . '، ' . $gov ) . '" data-ore="' . esc_attr( $c['ore'] ) . '" data-gov="' . esc_attr( $c['gov'] ) . '" data-n="' . (int) $c['n'] . '" data-name="' . esc_attr( $name ) . '" data-govname="' . esc_attr( $gov ) . '" data-class="' . esc_attr( $class_of( $c['ore'] ) ) . '" data-img="' . gemr_core_symbol_src( gemr_core_ore_symbol_url( $c['ore'], 36, 26 ) ) . '" data-color="' . esc_attr( (string) ( $meta[ $c['ore'] ]['color'] ?? '' ) ) . '" data-url="' . esc_url( $pages[ $c['ore'] ]['url'] ?? '' ) . '" data-rows="' . esc_attr( (string) wp_json_encode( $rows ) ) . '">';
 		if ( $moved ) {
 			$out .= '<line class="gemr-geo-lead" x1="' . round( $c['ax'], 1 ) . '" y1="' . round( $c['ay'], 1 ) . '" x2="' . round( $c['x'], 1 ) . '" y2="' . round( $c['y'], 1 ) . '"/><circle class="gemr-geo-anchor" cx="' . round( $c['ax'], 1 ) . '" cy="' . round( $c['ay'], 1 ) . '" r="2.2"/>';
 		}
@@ -333,8 +333,8 @@ function gemr_core_geo_map( array $args = array() ) {
 		$chips .= '<div class="gemr-geo-filter' . ( $hero ? ' is-tiles' : '' ) . '" role="group" aria-label="' . esc_attr__( 'دليل الخامات وتصفية الخريطة', 'gemr-core' ) . '">';
 		$chips .= '<button type="button" class="gemr-geo-chip gemr-geo-all is-on" data-ore="" aria-pressed="true">' . esc_html__( 'الكل', 'gemr-core' ) . ' <b>' . esc_html( number_format_i18n( count( $points ) ) ) . '</b></button>';
 		foreach ( $all as $key => $n ) {
-			$img   = gemr_core_rock_image_url( $key );
-			$dot   = $img ? '<img src="' . esc_url( $img ) . '" alt="" width="28" height="20" loading="lazy">' : '<i style="background:' . esc_attr( $fill[ $key ] ) . '"></i>';
+			$img   = gemr_core_ore_symbol_url( $key, 36, 26 );
+			$dot   = $img ? '<img src="' . gemr_core_symbol_src( $img ) . '" alt="" width="28" height="20" loading="lazy">' : '<i style="background:' . esc_attr( $fill[ $key ] ) . '"></i>';
 			$empty = 0 === $n;
 			if ( $empty ) {
 				$empty_names[] = $name_of( $key );

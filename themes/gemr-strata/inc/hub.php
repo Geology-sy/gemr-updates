@@ -515,6 +515,42 @@ function gemr_strata_hub_appearance() {
 						<p class="description"><?php esc_html_e( 'مخفي افتراضياً: العنوان وحده أوضح. القسم الذي ليس له عنوان يظهر سطره الصغير عنواناً له.', 'gemr-strata' ); ?></p>
 					</td>
 				</tr>
+				<?php if ( function_exists( 'gemr_core_ore_pattern_uri' ) ) : ?>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'رموز الخامات', 'gemr-strata' ); ?></th>
+						<td>
+							<fieldset class="gemr-hub-choice" aria-describedby="gemr-ore-symbols-help">
+								<legend class="screen-reader-text"><?php esc_html_e( 'رموز الخامات', 'gemr-strata' ); ?></legend>
+								<?php
+								$gemr_mode    = gemr_strata_ore_symbol_mode();
+								$gemr_samples = array( 'limestone', 'phosphate', 'basalt', 'gypsum', 'salt' );
+								$gemr_options = array(
+									'image'   => array( __( 'صور الصخور', 'gemr-strata' ), __( 'صورة الرمز المعتمدة لكل صخر، أو الصورة المرفوعة له في بيانات الخريطة.', 'gemr-strata' ) ),
+									'pattern' => array( __( 'نقوش الطبقات', 'gemr-strata' ), __( 'النقش الذي ترسم به الخرائط الجيولوجية كل صخر، بألوان الهوية. أوضح في الأحجام الصغيرة.', 'gemr-strata' ) ),
+								);
+								foreach ( $gemr_options as $gemr_value => $gemr_option ) :
+									?>
+									<label class="gemr-hub-choice-item">
+										<input type="radio" name="gemr_ore_symbols" value="<?php echo esc_attr( $gemr_value ); ?>"<?php checked( $gemr_mode, $gemr_value ); ?>>
+										<span class="gemr-hub-choice-swatches" aria-hidden="true">
+											<?php
+											foreach ( $gemr_samples as $gemr_ore ) {
+												$gemr_src = 'pattern' === $gemr_value ? gemr_core_ore_pattern_uri( $gemr_ore, 48, 34 ) : ( function_exists( 'gemr_core_rock_image_url' ) ? gemr_core_rock_image_url( $gemr_ore ) : '' );
+												if ( '' !== $gemr_src ) {
+													echo '<img src="' . gemr_core_symbol_src( $gemr_src ) . '" alt="" width="48" height="34">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by gemr_core_symbol_src().
+												}
+											}
+											?>
+										</span>
+										<strong><?php echo esc_html( $gemr_option[0] ); ?></strong>
+										<span class="gemr-hub-choice-note"><?php echo esc_html( $gemr_option[1] ); ?></span>
+									</label>
+								<?php endforeach; ?>
+							</fieldset>
+							<p class="description" id="gemr-ore-symbols-help"><?php esc_html_e( 'يسري على بطاقات الخامات، ورمز صفحة كل خام، والخرائط ومفتاحها، وبطاقات الفرص. الخام الذي ليس له نقش يبقى بصورته.', 'gemr-strata' ); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'إعدادات أخرى للمظهر', 'gemr-strata' ); ?></th>
 					<td class="gemr-hub-links">
@@ -544,8 +580,11 @@ function gemr_strata_hub_appearance_save() {
 	$emblem = absint( $_POST['gemr_emblem'] ?? 0 );
 	set_theme_mod( 'gemr_emblem', $emblem && wp_attachment_is_image( $emblem ) ? $emblem : 0 );
 	set_theme_mod( 'gemr_section_kickers', ! empty( $_POST['gemr_section_kickers'] ) );
+	if ( isset( $_POST['gemr_ore_symbols'] ) ) {
+		set_theme_mod( 'gemr_ore_symbols', 'pattern' === sanitize_key( wp_unslash( $_POST['gemr_ore_symbols'] ) ) ? 'pattern' : 'image' );
+	}
 	if ( function_exists( 'gemr_core_cache_flush' ) ) {
-		gemr_core_cache_flush(); // Sections are cached with their headings.
+		gemr_core_cache_flush(); // Sections are cached with their headings and ore symbols.
 	}
 	if ( function_exists( 'gemr_core_audit' ) ) {
 		gemr_core_audit( 'appearance_saved', 'theme', 0 );

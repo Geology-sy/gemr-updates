@@ -94,6 +94,17 @@
 .gemr-hub-media{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .gemr-hub-media-preview:empty{display:none}
 .gemr-hub-media-preview img{display:block;max-width:96px;height:auto;padding:6px;border:1px solid var(--h-line);background:#fff}
+/* Two-way choice shown as pictures (ore symbols) */
+.gemr-hub-choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;max-width:720px;margin:0;padding:0;border:0}
+.gemr-hub-screen .form-table td fieldset label.gemr-hub-choice-item{margin:0!important}
+.gemr-hub-choice-item,.gemr-hub-screen .form-table td fieldset label.gemr-hub-choice-item{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:14px 16px;border:1px solid var(--h-line);background:#fff;cursor:pointer}
+.gemr-hub-choice-item input{margin:3px 0 0;grid-row:1 / span 3}
+.gemr-hub-choice-swatches{display:flex;gap:6px;grid-column:2}
+.gemr-hub-choice-swatches img{display:block;width:40px;height:28px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(0,38,35,.25);outline:1px solid rgba(0,38,35,.2);outline-offset:-1px}
+.gemr-hub-choice-item strong{grid-column:2;font-size:14px}
+.gemr-hub-choice-note{grid-column:2;color:#50575e;font-size:13px;line-height:1.6}
+.gemr-hub-choice-item:has(input:checked){border-color:var(--h-700);box-shadow:inset 0 0 0 1px var(--h-700);background:#f7f6f0}
+.gemr-hub-choice-item:has(input:focus-visible){outline:2px solid var(--h-500);outline-offset:2px}
 .gemr-hub-links{display:flex;flex-wrap:wrap;gap:8px 24px}
 .gemr-hub-links a{font-weight:700}
 

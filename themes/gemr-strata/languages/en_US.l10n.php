@@ -146,5 +146,11 @@ return array(
 		'إلغاء التصفية' => 'Clear filters',
 		'تصفية الفرص' => 'Filter opportunities',
 		'لا توجد فرص بهذه التصفية. جرّب محافظة أو خاماً آخر.' => 'No opportunities match these filters. Try another governorate or ore.',
+		'رموز الخامات' => 'Ore symbols',
+		'صور الصخور' => 'Rock images',
+		'نقوش الطبقات' => 'Lithology patterns',
+		'صورة الرمز المعتمدة لكل صخر، أو الصورة المرفوعة له في بيانات الخريطة.' => 'The approved symbol image of each rock, or the image uploaded for it in Map data.',
+		'النقش الذي ترسم به الخرائط الجيولوجية كل صخر، بألوان الهوية. أوضح في الأحجام الصغيرة.' => 'The pattern geological maps use for each rock, in the identity colours. Clearer at small sizes.',
+		'يسري على بطاقات الخامات، ورمز صفحة كل خام، والخرائط ومفتاحها، وبطاقات الفرص. الخام الذي ليس له نقش يبقى بصورته.' => 'Applies to ore cards, the symbol on each ore page, the maps and their key, and opportunity cards. An ore without a pattern keeps its image.',
 	),
 );

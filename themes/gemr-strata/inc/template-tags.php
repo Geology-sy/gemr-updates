@@ -543,6 +543,14 @@ function gemr_strata_section_kickers() {
 add_filter( 'gemr_core_section_kickers', 'gemr_strata_section_kickers' );
 
 /**
+ * How ores are drawn (rock pictures or lithology patterns): chosen in Site settings > Appearance and footer.
+ */
+function gemr_strata_ore_symbol_mode() {
+	return 'pattern' === get_theme_mod( 'gemr_ore_symbols', 'image' ) ? 'pattern' : 'image';
+}
+add_filter( 'gemr_core_ore_symbol_mode', 'gemr_strata_ore_symbol_mode' );
+
+/**
  * Phone numbers typed in Arabic text (+963 …) keep their order: the "+" would otherwise move to the end.
  *
  * @param string $content Post content.

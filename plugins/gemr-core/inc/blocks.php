@@ -535,7 +535,7 @@ function gemr_core_block( $name, array $atts = array(), array $context = array()
 			: '';
 	}
 
-	$key  = 'block|' . $name . '|' . md5( (string) wp_json_encode( array( $a, $context, gemr_core_section_kickers() ) ) );
+	$key  = 'block|' . $name . '|' . md5( (string) wp_json_encode( array( $a, $context, gemr_core_section_kickers(), gemr_core_ore_symbol_mode() ) ) );
 	$html = gemr_core_cache(
 		$key,
 		static function () use ( $name, $def, $a, $context ) {
