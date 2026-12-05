@@ -60,7 +60,8 @@ function gemr_core_org_defaults() {
 		'seo_name'       => 'المؤسسة العامة للجيولوجيا',
 		'seo_home_title' => 'المؤسسة العامة للجيولوجيا والثروة المعدنية في سوريا',
 		'seo_home_desc'  => 'الخامات المعدنية في المحافظات السورية، وفرص الاستثمار التعديني، وإجراءات التراخيص المقلعية، والخدمات المخبرية والخرائط والمنشورات الجيولوجية.',
-		'google_verify'  => 'RMUX1Zqss3jCxzrgp8gtRyItL17TnaV5qI3Q_22G_iI', // Search Console, property https://geology.gov.sy/ (public).
+		// Search Console, property https://geology.gov.sy/: the establishment's account first, then the owner's (public codes).
+		'google_verify'  => 'vIUWgdBQW0qMW5_vqNuQ2wTGNj4LX_Lu8k_7r9SO53M RMUX1Zqss3jCxzrgp8gtRyItL17TnaV5qI3Q_22G_iI',
 		'bing_verify'    => '',
 		'share_image'    => '',
 		'share_bar'      => 1,
@@ -101,9 +102,10 @@ function gemr_core_org_sanitize( $input ) {
 				$out[ $key ] = sanitize_textarea_field( (string) $raw );
 				break;
 			case 'verify':
-				// The code alone, or the whole <meta …content="code"> tag as the console shows it.
-				$raw         = preg_match( '/content=["\']([^"\']+)/i', (string) $raw, $m ) ? $m[1] : (string) $raw;
-				$out[ $key ] = (string) preg_replace( '/[^A-Za-z0-9_\-]/', '', $raw );
+				// Codes alone or whole <meta …content="code"> tags as the console shows them; several accounts may verify.
+				$raw         = preg_match_all( '/content=["\']([^"\']+)/i', (string) $raw, $m ) ? implode( ' ', $m[1] ) : (string) $raw;
+				$codes       = preg_split( '/[\s,]+/', (string) preg_replace( '/[^A-Za-z0-9_\-\s,]/', '', $raw ), -1, PREG_SPLIT_NO_EMPTY );
+				$out[ $key ] = implode( ' ', array_unique( $codes ) );
 				break;
 			default:
 				$out[ $key ] = sanitize_text_field( (string) $raw );

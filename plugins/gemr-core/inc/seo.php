@@ -604,8 +604,8 @@ function gemr_core_head_tags() {
 			if ( '' === $code ) {
 				$code = (string) ( gemr_core_org_defaults()[ $key ] ?? '' ); // Must stay for the property to stay verified.
 			}
-			if ( '' !== $code ) {
-				echo '<meta name="' . esc_attr( $name ) . '" content="' . esc_attr( $code ) . '">' . "\n";
+			foreach ( preg_split( '/[\s,]+/', $code, -1, PREG_SPLIT_NO_EMPTY ) as $one ) {
+				echo '<meta name="' . esc_attr( $name ) . '" content="' . esc_attr( $one ) . '">' . "\n";
 			}
 		}
 	}
