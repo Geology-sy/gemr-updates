@@ -335,5 +335,9 @@ return array(
 		'لا تملك صلاحية تعديل هذه الترجمة.' => 'You are not allowed to edit this translation.',
 		'شعار %s' => 'Logo of the %s',
 		'شريط اللغة أعلى الصفحة على «%s»: ما تحفظه هنا يغيّر قيم هذه اللغة فقط. لتعديل القيم الأصلية اختر «كل اللغات» أولاً.' => 'The language bar at the top is set to “%s”: what you save here changes that language’s values only. To edit the original values, choose “Show all languages” first.',
+		'من صفحتنا على فيسبوك' => 'From our Facebook page',
+		'تابعونا على فيسبوك' => 'Follow us on Facebook',
+		'(يفتح فيسبوك في نافذة جديدة)' => '(opens Facebook in a new window)',
+		'المنشور كاملاً على فيسبوك' => 'Full post on Facebook',
 	),
 );

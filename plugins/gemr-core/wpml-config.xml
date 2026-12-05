@@ -92,6 +92,13 @@
       <key name="btn2Url" type="link" />
       <key name="mapUrl" type="link" />
     </gutenberg-block>
+    <gutenberg-block type="gemr/facebook" translate="1">
+      <key name="kicker" />
+      <key name="title" />
+      <key name="text" />
+      <key name="linkText" />
+      <key name="linkUrl" type="link" />
+    </gutenberg-block>
     <gutenberg-block type="gemr/news" translate="1">
       <key name="kicker" />
       <key name="title" />

@@ -442,3 +442,31 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-geo:not(.gemr-geo-hero)>.gemr-geo-filter{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
 .gemr-geo:not(.gemr-geo-hero)>.gemr-geo-filter .gemr-geo-chip{flex:none}
 }
+/* Hero over a light picture (the default since 1.28): dark text on a light veil on the text side, the map in the identity green */
+.gemr-section.gemr-hero.is-tone-light{background-color:var(--g-wheat-100);color:var(--g-forest-900)}
+.gemr-hero.is-tone-light.has-bg::before{background:linear-gradient(to left,rgba(246,243,234,calc(var(--v) + .37)),rgba(246,243,234,calc(var(--v) + .1)) 42%,rgba(246,243,234,0) 68%)}
+.gemr-hero.is-tone-light .gemr-hero-title{color:var(--g-forest-900)}
+.gemr-hero.is-tone-light .gemr-hero-lead{color:var(--g-ink-2)}
+.gemr-hero.is-tone-light .gemr-hero-kicker{color:var(--g-umber)}
+.gemr-hero.is-tone-light.has-bg .gemr-hero-title,.gemr-hero.is-tone-light.has-bg .gemr-hero-lead{text-shadow:0 1px 10px rgba(246,243,234,.9)}
+.gemr-hero.is-tone-light .gemr-hero-maplink{color:var(--g-forest-700)}
+.gemr-hero.is-tone-light.has-bg .gemr-geo-hero{background:none}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-svg{filter:drop-shadow(0 6px 18px rgba(0,30,27,.35))}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-chip{background:rgba(255,255,255,.94);border-color:var(--g-line);color:var(--g-forest-900)}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-chip b{color:var(--g-ink-2)}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-chip.is-on{background:var(--g-forest-900);border-color:var(--g-forest-900);color:var(--g-wheat-100)}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-chip.is-on b{color:var(--g-wheat-100)}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-info:not(:empty){color:var(--g-forest-900);background:rgba(246,243,234,.94);padding:4px 10px}
+.gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-info a{color:var(--g-forest-700)}
+@media(max-width:960px){.gemr-hero.is-tone-light.has-bg::before{background:linear-gradient(to bottom,rgba(246,243,234,calc(var(--v) + .43)),rgba(246,243,234,calc(var(--v) + .25)) 45%,rgba(246,243,234,calc(var(--v) - .3)) 75%)}}
+/* Facebook posts (copied to the site, see inc/facebook.php) */
+.gemr-fb-post{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--g-line);border-radius:var(--g-radius);color:var(--g-ink)}
+.is-bg-forest .gemr-fb-post{background:var(--g-forest-700);border-color:var(--g-forest-500);color:var(--g-wheat-100)}
+.gemr-fb-media{position:relative;margin:-1px -1px 0}
+.gemr-fb-media img{aspect-ratio:4/3}
+.gemr-fb-count{position:absolute;inset-block-end:12px;inset-inline-end:12px;padding:2px 10px;background:rgba(0,38,35,.85);color:#fff;font-weight:700;font-size:.875rem}
+.gemr-fb-body{flex:1;display:flex;flex-direction:column;gap:10px;padding:16px 20px 18px}
+.is-bg-forest .gemr-fb-post .gemr-meta{color:var(--g-wheat-100)}
+.gemr-fb-text{margin:0;line-height:1.85;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6}
+.gemr-fb-link{margin-top:auto;padding:8px 0 0;font-weight:600;color:var(--g-forest-700)}
+.is-bg-forest .gemr-fb-link{color:var(--g-wheat-400)}

@@ -119,10 +119,19 @@ function gemr_core_block_defs() {
 				'imageId'  => array( 'image', __( 'الصورة', 'gemr-core' ), 0 ),
 				'mapUrl'   => array( 'url', __( 'رابط صفحة الخريطة', 'gemr-core' ), '' ),
 				'bgId'     => array( 'image', __( 'صورة الخلفية (اتركها فارغة لاستخدام الصورة الافتراضية)', 'gemr-core' ), 0 ),
-				'bgFlip'   => array( 'toggle', __( 'قلب صورة الخلفية أفقياً', 'gemr-core' ), true ),
+				'bgFlip'   => array( 'toggle', __( 'قلب صورة الخلفية أفقياً', 'gemr-core' ), false ),
+				'bgTone'   => array(
+					'select',
+					__( 'لون النص فوق صورة الخلفية', 'gemr-core' ),
+					'light',
+					array(
+						'light' => __( 'نص داكن (لصورة فاتحة)', 'gemr-core' ),
+						'dark'  => __( 'نص أبيض (لصورة داكنة)', 'gemr-core' ),
+					),
+				),
 				'bgVeil'   => array(
 					'select',
-					__( 'تعتيم الخلفية (لوضوح النص والخريطة)', 'gemr-core' ),
+					__( 'الطبقة فوق الصورة جهة النص (لوضوحه)', 'gemr-core' ),
 					'medium',
 					array(
 						'light'  => __( 'خفيف', 'gemr-core' ),
@@ -144,6 +153,16 @@ function gemr_core_block_defs() {
 				'featured' => array( 'toggle', __( 'إبراز الخبر الأحدث', 'gemr-core' ), true ),
 				'filters'  => array( 'toggle', __( 'إظهار أزرار التصنيفات', 'gemr-core' ), true ),
 				'images'   => array( 'toggle', __( 'إظهار الصور', 'gemr-core' ), true ),
+			),
+		),
+		'facebook'      => array(
+			'title'       => __( 'منشورات فيسبوك', 'gemr-core' ),
+			'icon'        => 'facebook',
+			'description' => __( 'آخر منشورات صفحة المؤسسة على فيسبوك بصورها، تُنسخ إلى الموقع كل ساعة.', 'gemr-core' ),
+			'defaults'    => array( 'bg' => 'wheat', 'spacing' => 'md', 'cols' => '3', 'count' => 3 ),
+			'design'      => array( 'cols', 'spacing', 'bg' ),
+			'fields'      => $head + array(
+				'count' => array( 'number', __( 'عدد المنشورات', 'gemr-core' ), 0 ),
 			),
 		),
 		'ores'          => array(
