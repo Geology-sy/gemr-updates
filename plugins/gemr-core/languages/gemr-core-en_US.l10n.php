@@ -137,7 +137,7 @@ return array(
 		'الشركات التابعة' => 'Affiliated companies',
 		'%s في سوريا: المواقع والاستخدامات' => '%s in Syria: occurrences and uses',
 		'%s: الخطوات والوثائق والأجور' => '%s: steps, documents and fees',
-		'%s: المهام والخدمات والتواصل' => '%s: tasks, services and contact',
+		'%s: المهام والخدمات والتواصل' => '%s: tasks and contact',
 		'%1$s (يُغلق %2$s)' => '%1$s (closes %2$s)',
 		'%1$s رقم %2$s لعام %3$s: %4$s' => '%1$s No. %2$s of %3$s: %4$s',
 		'الرئيسية' => 'Home',

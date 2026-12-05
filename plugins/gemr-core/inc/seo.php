@@ -398,7 +398,11 @@ function gemr_core_seo_complete( $post, $text ) {
 	}
 	if ( '' === $text ) {
 		// Facts that already start with the title (units) need no "title:" before them.
-		return '' === $facts ? $title : ( 0 === mb_strpos( $facts, $title ) ? $facts : $title . __( ': ', 'gemr-core' ) . $facts ) . __( '.', 'gemr-core' );
+		if ( '' === $facts ) {
+			return $title;
+		}
+		$line = 0 === mb_strpos( $facts, $title ) ? $facts : $title . __( ': ', 'gemr-core' ) . $facts;
+		return rtrim( $line, '.' ) . __( '.', 'gemr-core' ); // The site description may already end with a full stop.
 	}
 	// A short excerpt often reads as a subtitle ("from the Kfarieh asphalt"): lead with the title.
 	if ( mb_strlen( $text ) < 70 && false === mb_strpos( $text, $title ) ) {
@@ -547,8 +551,8 @@ function gemr_core_schema_logo() {
 /**
  * Open Graph locale for the current language.
  */
-function gemr_core_og_locale() {
-	$locale = get_locale();
+function gemr_core_og_locale( $locale = '' ) {
+	$locale = '' !== $locale ? (string) $locale : get_locale();
 	$map    = array(
 		'ar'    => 'ar_AR',
 		'ary'   => 'ar_AR',
@@ -563,7 +567,7 @@ function gemr_core_og_locale() {
  */
 function gemr_core_canonical() {
 	if ( is_front_page() ) {
-		return home_url( '/' );
+		return gemr_core_lang_home();
 	}
 	if ( is_singular() ) {
 		return (string) wp_get_canonical_url();
@@ -577,7 +581,7 @@ function gemr_core_canonical() {
 	}
 	if ( is_home() ) {
 		$page = (int) get_option( 'page_for_posts' );
-		return $page ? (string) get_permalink( $page ) : home_url( '/' );
+		return $page ? (string) get_permalink( $page ) : gemr_core_lang_home();
 	}
 	return '';
 }
@@ -618,6 +622,12 @@ function gemr_core_head_tags() {
 	}
 	echo '<meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '">' . "\n";
 	echo '<meta property="og:locale" content="' . esc_attr( gemr_core_og_locale() ) . '">' . "\n";
+	foreach ( gemr_core_page_other_langs() as $other ) {
+		$locale = gemr_core_lang_locale( $other );
+		if ( '' !== $locale ) {
+			echo '<meta property="og:locale:alternate" content="' . esc_attr( gemr_core_og_locale( $locale ) ) . '">' . "\n";
+		}
+	}
 	echo '<meta property="og:type" content="' . ( $news ? 'article' : 'website' ) . '">' . "\n";
 	echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
 	if ( '' !== $desc ) {
@@ -712,7 +722,7 @@ function gemr_core_schema_org() {
  * @return array<int,array{0:string,1:string}>
  */
 function gemr_core_breadcrumbs() {
-	$trail = array( array( __( 'الرئيسية', 'gemr-core' ), home_url( '/' ) ) );
+	$trail = array( array( __( 'الرئيسية', 'gemr-core' ), gemr_core_lang_home() ) );
 	if ( is_front_page() ) {
 		return $trail;
 	}
@@ -760,14 +770,14 @@ function gemr_core_schema_graph() {
 	$graph   = array( gemr_core_schema_org() );
 	$graph[] = array(
 		'@type'           => 'WebSite',
-		'@id'             => home_url( '/#website' ),
-		'url'             => home_url( '/' ),
+		'@id'             => gemr_core_lang_home( '#website' ),
+		'url'             => gemr_core_lang_home(),
 		'name'            => get_bloginfo( 'name' ),
 		'inLanguage'      => get_bloginfo( 'language' ),
 		'publisher'       => array( '@id' => home_url( '/#organization' ) ),
 		'potentialAction' => array(
 			'@type'       => 'SearchAction',
-			'target'      => home_url( '/?s={search_term_string}' ),
+			'target'      => gemr_core_lang_home( '?s={search_term_string}' ),
 			'query-input' => 'required name=search_term_string',
 		),
 	);
@@ -906,7 +916,7 @@ function gemr_core_schema_graph() {
 			}
 			break;
 		default:
-			$node = array( '@type' => 'WebPage', 'isPartOf' => array( '@id' => home_url( '/#website' ) ) ) + $base;
+			$node = array( '@type' => 'WebPage', 'isPartOf' => array( '@id' => gemr_core_lang_home( '#website' ) ) ) + $base;
 	}
 	$graph[] = $node;
 

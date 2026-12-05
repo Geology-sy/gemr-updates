@@ -516,11 +516,13 @@ function gemr_strata_share() {
 		$title = wp_strip_all_tags( get_the_title() );
 	} else {
 		$term  = get_queried_object();
-		$url   = $term instanceof WP_Term ? (string) get_term_link( $term ) : home_url( '/' );
+		$home  = function_exists( 'gemr_core_lang_home' ) ? gemr_core_lang_home() : home_url( '/' );
+		$url   = $term instanceof WP_Term ? (string) get_term_link( $term ) : $home;
 		$title = wp_strip_all_tags( single_term_title( '', false ) );
 	}
+	// A space, not a line break: links are cleaned of encoded line breaks, which ran the title into the address.
 	$links = array(
-		'WhatsApp' => 'https://wa.me/?text=' . rawurlencode( $title . "\n" . $url ),
+		'WhatsApp' => 'https://wa.me/?text=' . rawurlencode( $title . ' ' . $url ),
 		'Telegram' => 'https://t.me/share/url?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title ),
 		'Facebook' => 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $url ),
 		'X'        => 'https://x.com/intent/post?url=' . rawurlencode( $url ) . '&text=' . rawurlencode( $title ),

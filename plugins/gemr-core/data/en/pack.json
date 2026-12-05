@@ -21,7 +21,9 @@
    "title": "Digital Geological Data Bank",
    "excerpt": "",
    "content": "<!-- wp:paragraph -->\n<p>To go to the Digital Geological Data Bank:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><a href=\"http://www.geobank.sy\">www.geobank.sy</a></p>\n<!-- /wp:paragraph -->",
-   "meta": {}
+   "meta": {
+    "gemr_seo_desc": "Link to the Digital Geological Data Bank of the General Establishment of Geology and Mineral Resources, Syria: www.geobank.sy"
+   }
   },
   {
    "type": "page",
@@ -41,7 +43,9 @@
    "title": "Track a complaint",
    "excerpt": "",
    "content": "<!-- wp:shortcode -->[gg_feedback_track]<!-- /wp:shortcode -->",
-   "meta": {}
+   "meta": {
+    "gemr_seo_desc": "Track a complaint or comment sent to the General Establishment of Geology and Mineral Resources: enter the tracking number you were given to see its status."
+   }
   },
   {
    "type": "gemr_unit",
@@ -479,7 +483,9 @@
    "title": "Price and entitlements guide for the Establishment's plant and quarry products 2020",
    "excerpt": "",
    "content": "",
-   "meta": {}
+   "meta": {
+    "gemr_seo_title": "Price and entitlements guide 2020: plant and quarry products"
+   }
   },
   {
    "type": "gemr_publication",
@@ -523,7 +529,8 @@
    "excerpt": "",
    "content": "<!-- wp:paragraph -->\n<p>As part of its plans to develop mineral exploration and evaluation, the General Establishment of Geology and Mineral Resources, through the Directorate of Mining Projects and in coordination with the Directorate of Survey and Exploration, is carrying out a series of field visits in several Syrian governorates. The aim is to study rare mineral ores, evaluate their geological and mineralogical characteristics, track indicators of their distribution, and identify their potential for development and economic investment. The work is part of the Establishment's plan to broaden its studies of mineral ores, which began in September this year.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The visits covered a number of sites with promising mineral indicators, including the Khneifis phosphate in Homs Governorate, iron ore in the Raju area of Aleppo Governorate, the ophiolite complex and asphalt sites in Kafriya in Latakia Governorate, and basalt in the Al-Hijana area of Rif Dimashq, in addition to the study of samples previously collected from the Khanasser area in Aleppo and Jabal al-Bishri in Deir ez-Zor.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The work included reviewing the available geological and geochemical studies, carrying out technical inspections of the target sites, and collecting samples according to approved technical standards and procedures, in preparation for laboratory tests and analyses at the Establishment using X-ray fluorescence (XRF). Parts of the samples are also being sent to specialized international bodies for further analyses and studies, to determine their compositional and mineralogical characteristics and estimate their economic content.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The results of this phase will form the basis for moving to more advanced stages of exploration and evaluation, including detailed geophysical studies and exploratory drilling, according to the indicators and results of the preliminary analyses and studies. This will help define the extent of the ores and their likely deposits with greater accuracy.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>This work is part of the Establishment's drive to broaden its base of geological and mineral studies and data, and to uncover promising investment opportunities in the country's resources, especially rare mineral ores, which are gaining economic and strategic importance for their role in modern industries and advanced technological applications.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>These efforts confirm the Establishment's commitment to providing the scientific and technical basis needed to evaluate national mineral resources and identify opportunities to develop and invest them according to sound technical and economic standards, helping to maximize the added value of natural resources and support economic development.</p>\n<!-- /wp:paragraph -->",
    "meta": {
-    "gemr_source": "Media Department"
+    "gemr_source": "Media Department",
+    "gemr_seo_title": "From geological survey to investment in Syria's minerals"
    }
   },
   {
@@ -535,7 +542,8 @@
    "excerpt": "",
    "content": "<!-- wp:paragraph -->\n<p>As a follow-up to the outcomes of the tripartite memorandum of understanding signed in the fields of earth sciences, geology and mining, a meeting was held today at the headquarters of the General Establishment of Geology and Mineral Resources between the Syrian Ministry of Energy, represented by the General Establishment of Geology and Mineral Resources, and the Turkish Ministry of Energy and Natural Resources, represented by the Turkish General Directorate of Mineral Research and Exploration International (MTAIC). The meeting discussed the steps toward signing a cooperation and investment agreement that defines the areas, framework and implementation mechanisms of joint work.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Attending for the Establishment were the Director General, geologist Siraj Al-Hariri; Deputy Director General Khalil Al-Asaad; the Director of the General Company for Phosphate, Osama Al-Mahmoud; and the Director of Planning and International Cooperation, Abdullah Al-Shahoud. The Turkish side was represented by Dr. Nail Yildirim, Director General of MTAIC; Mr. Yunus Badem, Director of Foreign Relations; and Mr. Bahadir Kalbakci, Director of Strategic Planning and Business Development.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The meeting discussed the proposed areas of cooperation in geology and mining and the prospects for developing the partnership between the two sides, including drawing on technical and technological expertise and capabilities, and studying opportunities for cooperation and investment in Syria's mineral resources.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The talks also focused on the technical and contractual frameworks needed to prepare the cooperation and investment agreement, paving the way for practical steps that develop joint work and make better use of the capabilities available to both sides.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The meeting continues Syrian–Turkish cooperation in geology and mining and is a practical step toward turning the signed understandings into partnerships and implementation projects that transfer expertise and technology, develop national capabilities, and maximize the economic value of Syria's mineral resources.</p>\n<!-- /wp:paragraph -->",
    "meta": {
-    "gemr_source": "Media Department"
+    "gemr_source": "Media Department",
+    "gemr_seo_title": "Talks with the Turkish side on mining cooperation"
    }
   },
   {
@@ -547,7 +555,8 @@
    "excerpt": "",
    "content": "<!-- wp:paragraph -->\n<p>As part of the General Establishment of Geology and Mineral Resources' efforts to follow up and regulate quarry investment and strengthen field oversight of investment sites, the Establishment's Hama Branch continues its inspection and supervision visits to the grinding quarries of the Al-Balaas cluster in the Salamiyah area.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>In this context, the Director of the Hama Branch, Mr. Issam Al-Khatib, accompanied by the Head of the Quarries Department and the topographic survey team, made a field visit to a number of work sites in the cluster to review the investment operations, assess the progress of work, and verify compliance with the technical and regulatory requirements in force.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>During the visit, the Branch Director stressed that investors must keep within the areas set in their licenses and comply with the approved technical limits and investment conditions, to ensure the proper investment of mineral resources and safe operations in accordance with the rules and regulations in force.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The visit is part of the field follow-up and oversight program that the General Establishment of Geology and Mineral Resources carries out through its branches in the governorates, to regulate quarry investment, ensure compliance with licenses and regulations in force, and make the best use of the country's mineral resources.</p>\n<!-- /wp:paragraph -->",
    "meta": {
-    "gemr_source": "Media Department"
+    "gemr_source": "Media Department",
+    "gemr_seo_title": "Hama Branch visits the Al-Balaas quarries in Salamiyah"
    }
   },
   {
@@ -559,7 +568,8 @@
    "excerpt": "",
    "content": "<!-- wp:paragraph -->\n<p>To strengthen occupational health and safety measures and improve working conditions at quarry and crusher sites, the General Establishment of Geology and Mineral Resources, in coordination with the Ministry of Social Affairs and Labor, carried out a joint field visit to a number of crusher sites in Rif Dimashq Governorate to review working conditions and verify compliance with occupational health and safety requirements.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The visit was led by geologist Ali Ramadan, Director of the Establishment's Rif Dimashq Branch, with engineer Mohammad Hashem, Director of Occupational Health and Safety at the Ministry of Social Affairs and Labor. It included direct meetings with investors and workers, during which working conditions were assessed, the main safety and prevention requirements were reviewed, and the measures needed to reduce occupational risks and protect workers were discussed.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The visit focused on following up the application of technical and preventive controls in quarrying and stone extraction, in particular compliance with the approved bench system to keep working faces stable and avoid handling cracked rock masses or masses at risk of falling. It also stressed the need to use personal protective equipment and to follow safety procedures when operating crushers, machinery and heavy equipment.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>It also stressed the importance of raising workers' awareness of potential occupational risks, strengthening investors' responsibility to provide protective and preventive equipment, and taking the measures needed to ensure a safe working environment, with regular and continuous follow-up of compliance with these measures.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The two sides stressed the importance of stronger cooperation and coordination between the bodies concerned and more joint field inspection visits, to reduce accidents and occupational injuries, protect workers and property, and ensure compliance with the legislation and requirements governing the work.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The visit is part of the General Establishment of Geology and Mineral Resources' efforts to strengthen field oversight of quarry and crusher activities and to establish occupational health and safety principles, balancing continued production with compliance with technical and professional standards and ensuring a safe working environment that protects workers' safety and rights.</p>\n<!-- /wp:paragraph -->",
    "meta": {
-    "gemr_source": "Media Department"
+    "gemr_source": "Media Department",
+    "gemr_seo_title": "Joint visit on occupational safety at Rif Dimashq crushers"
    }
   },
   {
@@ -570,7 +580,9 @@
    "title": "Ministry of Energy invites staff dismissed from the General Establishment of Geology and Mineral Resources to complete their return-to-work procedures",
    "excerpt": "",
    "content": "<!-- wp:paragraph -->\n<p>The Ministry of Energy has invited employees dismissed from the former Ministry of Petroleum and Mineral Resources / General Establishment of Geology and Mineral Resources because of their participation in the Syrian revolution, whose names appear in the attached list, to report to the place indicated next to each name to complete their return-to-work procedures.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The list contains the names of 10 people, who are to report to the building of the General Establishment of Geology, Damascus–Homs Highway, Hafir junction.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Reporting starts on Sunday, November 22, 2026, from 9:00 a.m. to 2:30 p.m.</p>\n<!-- /wp:paragraph -->",
-   "meta": {}
+   "meta": {
+    "gemr_seo_title": "Dismissed staff invited to complete return-to-work steps"
+   }
   },
   {
    "type": "page",

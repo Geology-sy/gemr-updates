@@ -82,6 +82,67 @@ function gemr_core_default_lang_url() {
 }
 
 /**
+ * Home page of the language being viewed ("/" in Arabic, "/en/" in English).
+ *
+ * @param string $path Optional path or query added after the home address.
+ */
+function gemr_core_lang_home( $path = '' ) {
+	if ( function_exists( 'pll_home_url' ) ) {
+		$home = (string) pll_home_url();
+	} else {
+		$home = (string) apply_filters( 'wpml_home_url', home_url( '/' ) );
+	}
+	$home = '' !== $home ? trailingslashit( $home ) : home_url( '/' );
+	return $home . ltrim( (string) $path, '/' );
+}
+
+/**
+ * WordPress locale of a language ("en_US"), or ''.
+ *
+ * @param string $lang Language code.
+ */
+function gemr_core_lang_locale( $lang ) {
+	if ( function_exists( 'PLL' ) && PLL()->model ) {
+		$language = PLL()->model->get_language( (string) $lang );
+		return $language ? (string) $language->locale : '';
+	}
+	$details = (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+	return (string) ( $details[ $lang ]['default_locale'] ?? '' );
+}
+
+/**
+ * Other public languages of the page being viewed, as language codes (for og:locale:alternate).
+ *
+ * @return string[]
+ */
+function gemr_core_page_other_langs() {
+	if ( ! gemr_core_multilingual() ) {
+		return array();
+	}
+	$current = gemr_core_lang();
+	$others  = array();
+	foreach ( array_keys( (array) apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) ) ) as $code ) {
+		$code = (string) $code;
+		if ( $code === $current || ! gemr_core_lang_public( $code ) ) {
+			continue;
+		}
+		if ( is_singular() ) {
+			$id = (int) apply_filters( 'wpml_object_id', get_queried_object_id(), get_post_type(), false, $code );
+			if ( ! $id || 'publish' !== get_post_status( $id ) ) {
+				continue;
+			}
+		} elseif ( is_tax() || is_category() || is_tag() ) {
+			$term = get_queried_object();
+			if ( ! $term instanceof WP_Term || ! apply_filters( 'wpml_object_id', $term->term_id, $term->taxonomy, false, $code ) ) {
+				continue;
+			}
+		}
+		$others[] = $code;
+	}
+	return $others;
+}
+
+/**
  * Visitors who open a hidden language are sent to the main language; editors see it with "noindex".
  */
 function gemr_core_hidden_lang_redirect() {
@@ -136,7 +197,8 @@ function gemr_core_lang_tags( $lang ) {
 }
 
 /**
- * Hidden languages are left out of the hreflang links (Polylang); a page left alone gets none.
+ * Hidden languages are left out of the hreflang links (Polylang); a page left alone gets none, and a page with
+ * two or more languages also gets "x-default" pointing to the main language.
  *
  * @param array<string,string> $hreflangs Language tag => URL.
  */
@@ -147,16 +209,27 @@ function gemr_core_hidden_lang_hreflang( $hreflangs ) {
 			$hidden = array_merge( $hidden, gemr_core_lang_tags( (string) $code ) );
 		}
 	}
-	if ( ! $hidden ) {
-		return $hreflangs;
-	}
 	foreach ( array_keys( $hreflangs ) as $tag ) {
 		if ( in_array( strtolower( (string) $tag ), $hidden, true ) ) {
 			unset( $hreflangs[ $tag ] );
 		}
 	}
 	$real = array_diff( array_keys( $hreflangs ), array( 'x-default' ) );
-	return count( $real ) > 1 ? $hreflangs : array();
+	if ( count( $real ) < 2 ) {
+		return array();
+	}
+	// Readers whose language is not on the site are pointed to the main language.
+	if ( ! isset( $hreflangs['x-default'] ) ) {
+		foreach ( gemr_core_lang_tags( gemr_core_default_lang() ) as $tag ) {
+			foreach ( $hreflangs as $key => $href ) {
+				if ( strtolower( (string) $key ) === $tag ) {
+					$hreflangs['x-default'] = $href;
+					break 2;
+				}
+			}
+		}
+	}
+	return $hreflangs;
 }
 add_filter( 'pll_rel_hreflang_attributes', 'gemr_core_hidden_lang_hreflang' );
 
