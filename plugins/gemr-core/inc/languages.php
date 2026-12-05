@@ -209,7 +209,7 @@ function gemr_core_link_imported_translations() {
 	}
 	$langs   = function_exists( 'pll_languages_list' ) ? (array) pll_languages_list() : array();
 	$default = gemr_core_default_lang();
-	$stamp   = implode( ',', $langs );
+	$stamp   = 'v2:' . implode( ',', $langs ); // v2: the Arabic pages may still have had no language on the first run.
 	if ( count( $langs ) < 2 || '' === $default || get_option( 'gemr_imported_translations' ) === $stamp ) {
 		return;
 	}
@@ -238,12 +238,16 @@ function gemr_core_link_imported_translations() {
 					'name'             => $origin,
 					'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
 					'posts_per_page'   => 1,
-					'lang'             => $default,
+					'post__not_in'     => array( $post->ID ),
+					'lang'             => '', // Any: right after Polylang's setup the Arabic pages may not have their language yet.
 					'suppress_filters' => false,
 				)
 			);
 			if ( $source ) {
-				$group           = function_exists( 'pll_get_post_translations' ) ? (array) pll_get_post_translations( $source[0]->ID ) : array();
+				if ( ! pll_get_post_language( $source[0]->ID ) ) {
+					pll_set_post_language( $source[0]->ID, $default );
+				}
+				$group             = function_exists( 'pll_get_post_translations' ) ? (array) pll_get_post_translations( $source[0]->ID ) : array();
 				$group[ $default ] = $source[0]->ID;
 				$group[ $lang ]    = $post->ID;
 				pll_save_post_translations( $group );
