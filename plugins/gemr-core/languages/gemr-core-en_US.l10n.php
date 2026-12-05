@@ -333,5 +333,6 @@ return array(
 		'تحرير' => 'Edit',
 		'الترجمة لا تحتاج تغييراً' => 'Translation needs no change',
 		'لا تملك صلاحية تعديل هذه الترجمة.' => 'You are not allowed to edit this translation.',
+		'شعار %s' => 'Logo of the %s',
 	),
 );

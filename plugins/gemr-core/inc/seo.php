@@ -514,23 +514,10 @@ function gemr_core_share_image() {
 		$found = gemr_core_share_attachment( attachment_url_to_postid( $set ) );
 		return $image = $found ? $found : array( $set, 0, 0, get_bloginfo( 'name' ) );
 	}
-	$section = 'default';
-	if ( is_singular() ) {
-		$section = (string) get_post_type( $id );
-	} elseif ( is_post_type_archive() ) {
-		$section = (string) get_query_var( 'post_type' );
-	} elseif ( is_tax( 'gemr_governorate' ) ) {
-		$section = 'gemr_governorate';
-	} elseif ( is_home() || is_category() ) {
-		$section = 'post';
-	}
-	$lang = 'ar' === substr( get_locale(), 0, 2 ) ? 'ar' : 'en';
-	$file = 'assets/share/' . $lang . '-' . sanitize_key( $section ) . '.jpg';
-	if ( ! is_readable( GEMR_CORE_DIR . $file ) ) {
-		$file = 'assets/share/' . $lang . '-default.jpg';
-	}
-	$about = 'default' === $section ? '' : gemr_core_archive_seo( $section )[0];
-	return $image = array( GEMR_CORE_URL . $file, 1200, 630, get_bloginfo( 'name' ) . ( '' !== $about ? ' – ' . $about : '' ) );
+	// The emblem alone (tools/art/build-share-images.py): it reads at every preview size and crop, and the page's
+	// title travels with the link.
+	/* translators: %s: name of the establishment. */
+	return $image = array( GEMR_CORE_URL . 'assets/share/emblem.jpg', 1200, 630, sprintf( __( 'شعار %s', 'gemr-core' ), get_bloginfo( 'name' ) ) );
 }
 
 /**
