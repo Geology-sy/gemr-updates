@@ -80,43 +80,45 @@
 	if ( navigator.share ) { // Phones: show the share-sheet button.
 		Array.prototype.forEach.call( document.querySelectorAll( '[data-gemr-native]' ), function ( b ) { b.hidden = false; } );
 	}
-	// Mouse-wheel scrolling glides briefly instead of jumping a notch at a time (Site settings > Appearance).
-	// Touch screens, touchpads, the keyboard, boxes that scroll on their own and "reduce motion" keep the
-	// browser's own scrolling.
+	// Wheel scrolling glides instead of jumping a notch at a time (Site settings > Appearance). Every wheel and
+	// touchpad step moves the same distance as before, spread over a moment. The keyboard, boxes that scroll
+	// on their own and "reduce motion" keep the browser's own scrolling; touch screens send no wheel events.
 	( function () {
-		if ( ! document.body.classList.contains( 'has-smooth-scroll' ) ) {
-			return;
-		}
-		if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches || ! window.matchMedia( '(pointer: fine)' ).matches ) {
+		if ( ! document.body.classList.contains( 'has-smooth-scroll' ) || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
 			return;
 		}
 		var root = document.scrollingElement || document.documentElement;
-		var target = 0, pos = 0, frame = 0, last = 0, pad = -1e9;
+		var target = 0, pos = 0, frame = 0, last = 0;
 
+		function end() {
+			frame = 0;
+			last = 0;
+			root.style.scrollBehavior = ''; // Back to the stylesheet's smooth jumps for links inside the page.
+		}
 		function step( t ) {
-			var dt = last ? Math.min( 64, t - last ) : 16;
+			var dt = last ? Math.min( 50, t - last ) : 16;
 			last = t;
-			pos += ( target - pos ) * ( 1 - Math.pow( 0.85, dt / 16 ) ); // settles in about a third of a second
+			pos += ( target - pos ) * ( 1 - Math.pow( 0.88, dt / 16.7 ) ); // most of the way in a quarter second, settled in half a second
 			if ( Math.abs( target - pos ) < 0.5 ) {
 				pos = target;
 			}
-			window.scrollTo( { top: pos, behavior: 'instant' } );
-			frame = pos === target ? 0 : window.requestAnimationFrame( step );
-			if ( ! frame ) {
-				last = 0;
+			root.scrollTop = pos;
+			if ( pos === target ) {
+				end();
+			} else {
+				frame = window.requestAnimationFrame( step );
 			}
 		}
 		function stop() {
 			if ( frame ) {
 				window.cancelAnimationFrame( frame );
-				frame = 0;
-				last = 0;
+				end();
 			}
 		}
 		function scrollsItself( el ) {
 			for ( ; el && el !== document.body && el !== root; el = el.parentElement ) {
 				var oy = window.getComputedStyle( el ).overflowY;
-				if ( ( oy === 'auto' || oy === 'scroll' ) && el.scrollHeight > el.clientHeight ) {
+				if ( ( oy === 'auto' || oy === 'scroll' ) && el.scrollHeight > el.clientHeight + 1 ) {
 					return true;
 				}
 			}
@@ -127,21 +129,16 @@
 				return;
 			}
 			var dy = e.deltaMode === 1 ? e.deltaY * 40 : ( e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY );
-			if ( e.deltaMode === 0 && Math.abs( dy ) < 50 ) {
-				pad = e.timeStamp; // touchpad or fine wheel: already smooth
-				return;
-			}
-			if ( e.timeStamp - pad < 800 || scrollsItself( e.target ) ) {
+			if ( scrollsItself( e.target ) ) {
 				return;
 			}
 			e.preventDefault();
 			if ( ! frame ) {
 				pos = target = root.scrollTop;
-			}
-			target = Math.max( 0, Math.min( root.scrollHeight - window.innerHeight, target + dy ) );
-			if ( ! frame ) {
+				root.style.scrollBehavior = 'auto'; // each frame is set directly, not animated again by the browser
 				frame = window.requestAnimationFrame( step );
 			}
+			target = Math.max( 0, Math.min( root.scrollHeight - root.clientHeight, target + dy ) );
 		}, { passive: false } );
 		[ 'keydown', 'mousedown', 'touchstart' ].forEach( function ( type ) {
 			window.addEventListener( type, stop, { passive: true } );
