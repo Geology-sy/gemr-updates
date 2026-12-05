@@ -302,7 +302,8 @@ function gemr_core_languages_page() {
 		return;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
-	$saved = isset( $_GET['gemr_msg'] ) && 'saved' === sanitize_key( wp_unslash( $_GET['gemr_msg'] ) );
+	$msg   = isset( $_GET['gemr_msg'] ) ? sanitize_key( wp_unslash( $_GET['gemr_msg'] ) ) : '';
+	$saved = 'saved' === $msg;
 	$langs = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
 	$pll   = function_exists( 'pll_languages_list' );
 	?>
@@ -310,6 +311,12 @@ function gemr_core_languages_page() {
 		<h1><?php esc_html_e( 'اللغات', 'gemr-core' ); ?></h1>
 		<?php if ( $saved ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'حُفظت التغييرات.', 'gemr-core' ); ?></p></div>
+		<?php elseif ( 'exported' === $msg ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'صُدّر المحتوى العربي. احذف الملف بعد قراءته.', 'gemr-core' ); ?></p></div>
+		<?php elseif ( 'deleted' === $msg ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'حُذف ملف التصدير.', 'gemr-core' ); ?></p></div>
+		<?php elseif ( 'export_failed' === $msg ) : ?>
+			<div class="notice notice-error"><p><?php esc_html_e( 'تعذّر التصدير: تحقق من صلاحية الكتابة في مجلد الرفع.', 'gemr-core' ); ?></p></div>
 		<?php endif; ?>
 		<?php if ( ! is_array( $langs ) || ! $langs ) : ?>
 			<p><?php esc_html_e( 'الموقع بلغة واحدة. لإضافة نسخة بلغة ثانية ثبّت إضافة Polylang المجانية وأضف اللغة العربية أولاً ثم اللغة الثانية، وتعود هنا لتقرّر متى تظهر للزوار.', 'gemr-core' ); ?></p>
@@ -363,6 +370,7 @@ function gemr_core_languages_page() {
 				</p>
 			<?php endif; ?>
 		<?php endif; ?>
+		<?php do_action( 'gemr_core_languages_after' ); ?>
 	</div>
 	<?php
 }
