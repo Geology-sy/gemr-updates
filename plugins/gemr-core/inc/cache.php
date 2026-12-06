@@ -82,3 +82,17 @@ function gemr_core_cache_schedule() {
 }
 add_action( 'init', 'gemr_core_cache_schedule' );
 add_action( 'gemr_core_daily', 'gemr_core_cache_flush' );
+
+/**
+ * A new version of the plugin or the theme (a deploy) empties the caches once, page cache included, so
+ * visitors never get a stored page whose markup no longer matches the new styles and scripts. It runs on
+ * the first request that reaches WordPress after the deploy (any address with ?…, the dashboard, a filter).
+ */
+function gemr_core_cache_on_new_version() {
+	$now = GEMR_CORE_VERSION . '|' . (string) wp_get_theme()->get( 'Version' );
+	if ( get_option( 'gemr_core_version_seen' ) !== $now ) {
+		update_option( 'gemr_core_version_seen', $now, true );
+		gemr_core_cache_flush();
+	}
+}
+add_action( 'init', 'gemr_core_cache_on_new_version', 1 );
