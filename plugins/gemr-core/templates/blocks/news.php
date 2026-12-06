@@ -35,6 +35,10 @@ if ( ! $gemr_posts ) {
 	return;
 }
 
+// The look of the section (block setting "Look"): rock layers by default, title on the picture,
+// sample labels, or the earlier list.
+$gemr_style = in_array( $a['style'] ?? '', array( 'strata', 'overlay', 'samples', 'classic' ), true ) ? $a['style'] : 'strata';
+
 $gemr_badge = static function ( $post_id ) {
 	$cats = get_the_category( $post_id );
 	return $cats ? '<span class="gemr-badge">' . esc_html( $cats[0]->name ) . '</span>' : '';
@@ -50,6 +54,7 @@ if ( $a['filters'] ) {
 			'count'    => (int) $a['count'],
 			'featured' => $a['featured'] ? 1 : 0,
 			'images'   => $a['images'] ? 1 : 0,
+			'style'    => $gemr_style,
 			'lang'     => function_exists( 'gemr_core_lang' ) ? (string) gemr_core_lang() : '',
 			'empty'    => __( 'لا أخبار في هذا التصنيف بعد.', 'gemr-core' ),
 			/* translators: %s: category name. */
@@ -68,7 +73,7 @@ if ( $a['filters'] ) {
 
 // The newest news is shown large, also when it is the only one (a category with one news item).
 $gemr_featured = $a['featured'] ? array_shift( $gemr_posts ) : null;
-echo '<div class="gemr-news' . ( $gemr_featured ? ' has-featured' : '' ) . ( $gemr_featured && ! $gemr_posts ? ' is-single' : '' ) . '">';
+echo '<div class="gemr-news is-style-' . esc_attr( $gemr_style ) . ( $gemr_featured ? ' has-featured' : '' ) . ( $gemr_featured && ! $gemr_posts ? ' is-single' : '' ) . '">';
 
 if ( $gemr_featured ) {
 	echo '<a class="gemr-news-featured" href="' . esc_url( get_permalink( $gemr_featured ) ) . '">';
@@ -87,8 +92,12 @@ if ( ! $gemr_posts ) {
 echo '<div class="gemr-news-list">';
 foreach ( $gemr_posts as $gemr_post ) {
 	echo '<a class="gemr-news-item" href="' . esc_url( get_permalink( $gemr_post ) ) . '">';
-	if ( $a['images'] && has_post_thumbnail( $gemr_post ) ) {
-		echo '<span class="gemr-frame is-sm">' . get_the_post_thumbnail( $gemr_post, 'gemr-thumb', array( 'loading' => 'lazy', 'decoding' => 'async' ) ) . '</span>';
+	if ( $a['images'] && 'strata' !== $gemr_style && has_post_thumbnail( $gemr_post ) ) {
+		// Sample labels show every picture at card size; the other looks a small thumbnail. Layers show none.
+		$gemr_thumb = 'samples' === $gemr_style
+			? get_the_post_thumbnail( $gemr_post, 'gemr-wide', array( 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 80vw, 300px' ) )
+			: get_the_post_thumbnail( $gemr_post, 'gemr-thumb', array( 'loading' => 'lazy', 'decoding' => 'async' ) );
+		echo '<span class="gemr-frame is-sm">' . $gemr_thumb . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	echo '<span class="gemr-news-body"><span class="gemr-meta">' . $gemr_badge( $gemr_post->ID ) . '<time datetime="' . esc_attr( get_the_date( 'c', $gemr_post ) ) . '">' . esc_html( gemr_core_post_date( $gemr_post ) ) . '</time></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo '<span class="gemr-news-title">' . esc_html( get_the_title( $gemr_post ) ) . '</span></span>';

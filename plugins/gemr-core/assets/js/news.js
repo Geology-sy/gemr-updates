@@ -33,6 +33,7 @@
 					count: opts.count,
 					featured: opts.featured,
 					images: opts.images,
+					style: opts.style || '',
 					lang: opts.lang,
 				} );
 				lists[ cat ] = fetch( opts.url + ( opts.url.indexOf( '?' ) < 0 ? '?' : '&' ) + q.toString(), { credentials: 'omit' } )

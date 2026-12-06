@@ -153,6 +153,17 @@ function gemr_core_block_defs() {
 				'featured' => array( 'toggle', __( 'إبراز الخبر الأحدث', 'gemr-core' ), true ),
 				'filters'  => array( 'toggle', __( 'إظهار أزرار التصنيفات', 'gemr-core' ), true ),
 				'images'   => array( 'toggle', __( 'إظهار الصور', 'gemr-core' ), true ),
+				'style'    => array(
+					'select',
+					__( 'شكل القسم', 'gemr-core' ),
+					'strata',
+					array(
+						'strata'  => __( 'طبقات صخرية: الأخبار طبقات بألوان الهوية بجانب الخبر الرئيسي', 'gemr-core' ),
+						'overlay' => __( 'العنوان على الصورة: عنوان الخبر الرئيسي فوق صورته', 'gemr-core' ),
+						'samples' => __( 'بطاقات عيّنات: أخبار متساوية كبطاقات العيّنات الصخرية', 'gemr-core' ),
+						'classic' => __( 'القائمة السابقة', 'gemr-core' ),
+					),
+				),
 			),
 		),
 		'facebook'      => array(
@@ -690,6 +701,7 @@ function gemr_core_news_route() {
 				'count'    => array( 'sanitize_callback' => 'absint' ),
 				'featured' => array( 'sanitize_callback' => 'absint' ),
 				'images'   => array( 'sanitize_callback' => 'absint' ),
+				'style'    => array( 'sanitize_callback' => 'sanitize_key' ),
 				'lang'     => array( 'sanitize_callback' => 'sanitize_key' ),
 			),
 		)
@@ -721,6 +733,7 @@ function gemr_core_news_rest( WP_REST_Request $request ) {
 			'category' => $request['cat'] ? (string) $request['cat'] : '',
 			'featured' => (bool) $request['featured'],
 			'images'   => (bool) $request['images'],
+			'style'    => (string) $request['style'],
 			'filters'  => false,
 		)
 	);

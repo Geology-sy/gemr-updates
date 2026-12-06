@@ -489,3 +489,57 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-geo-bar .gemr-geo-tool[data-tip]::after{right:auto;inset-inline-end:0}
 .gemr-geo.is-full .gemr-geo-bar{display:none}
 .gemr-geo-hero .gemr-geo-panel{right:auto;inset-inline-end:10px;bottom:10px}
+/* Latest news: the section's look (block setting "Look"). Without a class it is the earlier list. */
+/* Rock layers (default): the other stories stack beside the lead story as layers in the identity strata order */
+.gemr-news.is-style-strata.has-featured{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;align-items:stretch;border:1px solid var(--g-line)}
+.gemr-news.is-style-strata .gemr-news-featured{padding:22px;background:#fff}
+.gemr-news.is-style-strata .gemr-news-list{display:flex;flex-direction:column}
+.gemr-news.is-style-strata:not(.has-featured) .gemr-news-list{border:1px solid var(--g-line)}
+.gemr-news.is-style-strata .gemr-news-item,.gemr-news.is-style-strata .gemr-news-item:first-child,.gemr-news.is-style-strata .gemr-news-item:last-child{flex:1;position:relative;align-items:center;margin:0;padding:22px 26px;padding-inline-start:46px;border:0;background:var(--g-forest-700);color:#fff}
+.gemr-news.is-style-strata .gemr-news-item::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:22px;background:var(--g-forest-500)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+2){background:var(--g-forest-500)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+2)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14'%3E%3Cpath d='M0 7h22M0 0v7M11 7v7' stroke='%23edebe0' stroke-width='1.4' fill='none' opacity='.75'/%3E%3C/svg%3E") var(--g-forest-700)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+3){background:#1d2420}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+3)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='1.6' fill='%23b9a779'/%3E%3C/svg%3E") #2a332e}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+4){background:var(--g-wheat-400);color:var(--g-forest-900)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+4)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='1.6' fill='%23002623' opacity='.55'/%3E%3C/svg%3E") var(--g-wheat-600)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+5){background:var(--g-wheat-600);color:var(--g-forest-900)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+5)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Cpath d='M3 5h7M14 5h7' stroke='%23002623' stroke-width='1.6' opacity='.5'/%3E%3C/svg%3E") var(--g-wheat-400)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n){background:var(--g-umber)}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n)::before{background:var(--g-wheat-600)}
+.gemr-news.is-style-strata .gemr-news-item .gemr-meta,.gemr-news.is-style-strata .gemr-news-item time,.gemr-news.is-style-strata .gemr-news-item .gemr-news-title{color:inherit}
+.gemr-news.is-style-strata .gemr-news-item .gemr-badge{background:transparent;border-color:currentColor;color:inherit}
+.gemr-news.is-style-strata .gemr-news-item:focus-visible{outline:3px solid var(--g-wheat-400);outline-offset:-3px}
+.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+4):focus-visible,.gemr-news.is-style-strata .gemr-news-item:nth-child(6n+5):focus-visible{outline-color:var(--g-forest-900)}
+.gemr-news.is-style-strata.is-single{display:flex;border:0}
+.gemr-news.is-style-strata.is-single .gemr-news-featured{padding:0}
+/* Title on the picture: the lead story's title sits on its picture, the others are quiet cards with a strata edge */
+.gemr-news.is-style-overlay.has-featured{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.gemr-news.is-style-overlay .gemr-news-featured{position:relative;gap:0;min-height:460px;background:var(--g-forest-900);color:#fff}
+.gemr-news.is-style-overlay .gemr-news-featured>.gemr-frame{position:absolute;inset:0}
+.gemr-news.is-style-overlay .gemr-news-featured>.gemr-frame img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
+.gemr-news.is-style-overlay .gemr-news-featured-text{position:relative;margin-top:auto;padding:120px 28px 26px;background:linear-gradient(to top,rgba(0,38,35,.95) 30%,rgba(0,38,35,0));clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%)}
+.gemr-news.is-style-overlay .gemr-news-featured .gemr-news-title{color:#fff}
+.gemr-news.is-style-overlay .gemr-news-featured .gemr-badge{background:var(--g-wheat-400);border-color:var(--g-wheat-400);color:var(--g-forest-900)}
+.gemr-news.is-style-overlay .gemr-news-featured time,.gemr-news.is-style-overlay .gemr-news-featured .gemr-meta{color:var(--g-wheat-100)}
+.gemr-news.is-style-overlay .gemr-news-list{gap:12px}
+.gemr-news.is-style-overlay .gemr-news-item,.gemr-news.is-style-overlay .gemr-news-item:first-child,.gemr-news.is-style-overlay .gemr-news-item:last-child{flex:1;padding:16px 18px;border:0;background:var(--g-wheat-100);border-inline-start:6px solid var(--g-forest-500)}
+.gemr-news.is-style-overlay .gemr-news-item:nth-child(3n+2){border-inline-start-color:var(--g-wheat-400)}
+.gemr-news.is-style-overlay .gemr-news-item:nth-child(3n){border-inline-start-color:var(--g-umber)}
+.gemr-news.is-style-overlay.is-single{grid-template-columns:1fr}
+/* Sample labels: equal stories, each like the label on a rock sample; a swipe strip on phones */
+.gemr-news.is-style-samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:stretch}
+.gemr-news.is-style-samples .gemr-news-list{display:contents}
+.gemr-news.is-style-samples .gemr-news-featured,.gemr-news.is-style-samples .gemr-news-item,.gemr-news.is-style-samples .gemr-news-item:first-child,.gemr-news.is-style-samples .gemr-news-item:last-child{display:flex;flex-direction:column;gap:0;margin:0;padding:0;border:1px solid var(--g-line);background:#fff}
+.gemr-news.is-style-samples .gemr-frame,.gemr-news.is-style-samples .gemr-frame.is-sm{display:block;width:100%;max-width:none;flex:none;clip-path:none}
+.gemr-news.is-style-samples .gemr-frame img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.gemr-news.is-style-samples .gemr-news-featured-text,.gemr-news.is-style-samples .gemr-news-body{flex:1;display:flex;flex-direction:column;gap:10px;margin:12px;padding:12px 14px;border:1.5px dashed var(--g-wheat-600);background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(152,133,97,.18) 23px 24px),#fbf9f2}
+.gemr-news.is-style-samples .gemr-news-title,.gemr-news.is-style-samples .gemr-news-title.is-lg{font-size:1rem;line-height:1.6;font-weight:700}
+.gemr-news.is-style-samples .gemr-meta{justify-content:space-between}
+.gemr-news.is-style-samples.is-single{grid-template-columns:minmax(0,420px)}
+@media(max-width:760px){
+.gemr-news.is-style-strata.has-featured,.gemr-news.is-style-overlay.has-featured{grid-template-columns:1fr}
+.gemr-news.is-style-overlay .gemr-news-featured{min-height:380px}
+.gemr-news.is-style-samples{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:6px}
+.gemr-news.is-style-samples .gemr-news-featured,.gemr-news.is-style-samples .gemr-news-item{flex:0 0 78%;scroll-snap-align:start}
+}
