@@ -341,5 +341,6 @@ return array(
 		'المنشور كاملاً على فيسبوك' => 'Full post on Facebook',
 		'لا أخبار في هذا التصنيف بعد.' => 'No news in this category yet.',
 		'تُعرض أخبار: %s' => 'Showing news: %s',
+		'المواقع المسجّلة: %1$s، الخامات: %2$s' => 'Recorded sites: %1$s, ores: %2$s',
 	),
 );

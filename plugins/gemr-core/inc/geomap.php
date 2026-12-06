@@ -380,11 +380,16 @@ function gemr_core_geo_map( array $args = array() ) {
 		$more   = (string) $args['more_url'];
 		$tools .= ( '' !== $more ? '<a href="' . esc_url( $more ) . '"' : '<button type="button"' ) . ' class="gemr-geo-tool" data-gemr-full aria-label="' . esc_attr( $tip ) . '" data-tip="' . esc_attr( $tip ) . '">' . gemr_core_icon( 'expand', 20 ) . ( '' !== $more ? '</a>' : '</button>' );
 		$out   .= gemr_core_geo_full_data( $geo, $empty_names );
-		if ( '' !== $tools ) {
-			$out .= '<div class="gemr-geo-tools">' . $tools . '</div>';
-		}
-		// The line under the map appears only while one ore is selected.
-		return $out . '</div>' . $info . '</div>';
+		// Under the map, off the points: what the points are, and the three tools.
+		$sum = sprintf(
+			/* translators: 1: number of sites on the map, 2: number of ores. */
+			__( 'المواقع المسجّلة: %1$s، الخامات: %2$s', 'gemr-core' ),
+			'<bdi>' . esc_html( number_format_i18n( count( $points ) ) ) . '</bdi>',
+			'<bdi>' . esc_html( number_format_i18n( count( array_filter( $all ) ) ) ) . '</bdi>'
+		);
+		$bar = '<div class="gemr-geo-bar"><p class="gemr-geo-sum">' . $sum . '</p>' . ( '' !== $tools ? '<div class="gemr-geo-tools">' . $tools . '</div>' : '' ) . '</div>';
+		// The line under the bar appears only while one ore is selected.
+		return $out . '</div>' . $bar . $info . '</div>';
 	}
 	$out .= $chips . $info;
 	$out .= '<p class="gemr-note">' . esc_html__( 'تمثّل النقاط مواقع الخامات المسجّلة لدى المؤسسة. مرّر المؤشر على الرمز أو اضغطه لعرض بياناته. الحدود لأغراض العرض.', 'gemr-core' ) . '</p></div>';

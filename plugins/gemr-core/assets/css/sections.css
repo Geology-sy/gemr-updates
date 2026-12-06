@@ -280,8 +280,8 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 .gemr-geo-pop-list dd{margin:0;font-weight:600;text-align:end;flex:1 1 55%}
 .gemr-geo-pop-more{display:inline-block;margin-top:6px;font-weight:600}
 /* Corner tools of the compact (hero) map: nothing is drawn under the map */
-.gemr-geo-tools{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:6px}
-.gemr-geo-tool{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--g-forest-500);border-radius:8px;background:rgba(0,38,35,.88);color:var(--g-wheat-100);cursor:pointer;text-decoration:none}
+.gemr-geo-tools{display:flex;gap:6px;flex:none}
+.gemr-geo-tool{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--g-forest-500);border-radius:8px;background:rgba(0,38,35,.88);color:var(--g-wheat-100);cursor:pointer;text-decoration:none}
 .gemr-geo-tool:hover,.gemr-geo-tool:focus-visible{border-color:var(--g-wheat-400);color:var(--g-wheat-400);outline:none}
 .gemr-geo-tool.is-on{background:var(--g-wheat-400);border-color:var(--g-wheat-400);color:var(--g-forest-900)}
 .gemr-geo-tool[data-tip]::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);width:max-content;max-width:240px;padding:8px 10px;border-radius:8px;background:#fff;color:var(--g-ink);font-size:.875rem;font-weight:400;line-height:1.6;text-align:start;white-space:normal;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s}
@@ -481,3 +481,11 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-news.is-single .gemr-news-featured>.gemr-frame{flex:3 1 0;min-width:0}
 .gemr-news.is-single .gemr-news-featured-text{flex:2 1 0}
 @media(max-width:760px){.gemr-news.is-single .gemr-news-featured{flex-direction:column;align-items:stretch;gap:14px}}
+/* Home map: a bar under the map with what the points are and the tools (they used to sit on the points) */
+.gemr-geo-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.gemr-geo-sum{margin:0;padding:6px 12px;border-radius:8px;background:rgba(0,38,35,.72);color:var(--g-wheat-100);font-size:.875rem;line-height:1.6}
+.gemr-geo-sum bdi{font-weight:700}
+.gemr-hero.is-tone-light .gemr-geo-sum{background:rgba(246,243,234,.92);color:var(--g-forest-900)}
+.gemr-geo-bar .gemr-geo-tool[data-tip]::after{right:auto;inset-inline-end:0}
+.gemr-geo.is-full .gemr-geo-bar{display:none}
+.gemr-geo-hero .gemr-geo-panel{right:auto;inset-inline-end:10px;bottom:10px}
