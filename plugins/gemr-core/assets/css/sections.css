@@ -458,7 +458,7 @@ html:not([dir="rtl"]) .gemr-hero.has-bg:not(.is-flip) .gemr-hero-bg{transform:sc
 .gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-chip.is-on b{color:var(--g-wheat-100)}
 .gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-info:not(:empty){color:var(--g-forest-900);background:rgba(246,243,234,.94);padding:4px 10px}
 .gemr-hero.is-tone-light .gemr-geo-hero .gemr-geo-info a{color:var(--g-forest-700)}
-@media(max-width:960px){.gemr-hero.is-tone-light.has-bg::before{background:linear-gradient(to bottom,rgba(246,243,234,calc(var(--v) + .43)),rgba(246,243,234,calc(var(--v) + .25)) 45%,rgba(246,243,234,calc(var(--v) - .3)) 75%)}}
+@media(max-width:960px){.gemr-hero.is-tone-light.has-bg::before{background:linear-gradient(to bottom,rgba(246,243,234,calc(var(--v) + .45)),rgba(246,243,234,calc(var(--v) + .42)) 52%,rgba(246,243,234,calc(var(--v) + .1)) 62%,rgba(246,243,234,calc(var(--v) - .3)) 82%)}}
 /* Facebook posts (copied to the site, see inc/facebook.php) */
 .gemr-fb-post{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--g-line);border-radius:var(--g-radius);color:var(--g-ink)}
 .is-bg-forest .gemr-fb-post{background:var(--g-forest-700);border-color:var(--g-forest-500);color:var(--g-wheat-100)}

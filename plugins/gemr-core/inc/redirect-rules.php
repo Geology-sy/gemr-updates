@@ -426,3 +426,40 @@ function gemr_core_redirect_page() {
 	echo '<button class="button" name="gemr_clear_log" value="1" data-gemr-confirm="' . esc_attr__( 'مسح سجل العناوين غير الموجودة؟', 'gemr-core' ) . '">' . esc_html__( 'مسح السجل', 'gemr-core' ) . '</button></form>';
 	echo '</div>';
 }
+
+/**
+ * One-time addition (weekly check of 6 December 2026): the old site's two photo galleries still answered
+ * "not found". They go to the news, where the photos of the establishment's activities are now.
+ * Rules already in the table for these addresses are left as they are.
+ */
+function gemr_core_redirect_add_galleries() {
+	if ( '1' === get_option( 'gemr_core_redirects_2612' ) ) {
+		return;
+	}
+	$settings = gemr_core_redirect_settings();
+	$have     = array_map(
+		static function ( $rule ) {
+			return untrailingslashit( rtrim( (string) ( $rule['from'] ?? '' ), '*' ) );
+		},
+		$settings['rules']
+	);
+	$added = array();
+	foreach ( array( '/images-gallery/*', '/gallery/*' ) as $from ) {
+		if ( ! in_array( untrailingslashit( rtrim( $from, '*' ) ), $have, true ) ) {
+			$settings['rules'][] = array(
+				'from' => $from,
+				'to'   => '/news/',
+				'code' => 301,
+			);
+			$added[] = $from;
+		}
+	}
+	if ( $added ) {
+		update_option( 'gemr_core_redirects', $settings );
+		if ( function_exists( 'gemr_core_audit' ) ) {
+			gemr_core_audit( 'redirects_added', '', 0, array( 'from' => implode( ', ', $added ), 'to' => '/news/' ) );
+		}
+	}
+	update_option( 'gemr_core_redirects_2612', '1', true );
+}
+add_action( 'init', 'gemr_core_redirect_add_galleries', 20 );

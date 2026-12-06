@@ -315,3 +315,4 @@ button,input,select,textarea{font:inherit}
 @media(min-width:761px){.gemr-gov-opps-all{display:none}}
 /* Complaints page: the form first. */
 .gemr-form-first{margin-bottom:40px}
+.gemr-keep{white-space:nowrap}

@@ -638,3 +638,22 @@ function gemr_strata_smooth_scroll_class( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'gemr_strata_smooth_scroll_class' );
+
+/**
+ * Escaped text with each bracket that holds Latin letters (a formula, a grade such as "(P₂O₅ 23–26%)")
+ * isolated and kept on one line, so it does not break apart or swap order inside Arabic text.
+ *
+ * @param string $text Plain text.
+ * @return string HTML.
+ */
+function gemr_strata_isolate( $text ) {
+	return (string) preg_replace_callback(
+		'/\([^()]*[A-Za-z][^()]*\)/u',
+		static function ( $m ) {
+			// Latin only: left to right as one unit. With Arabic words inside ("SiO₂ حتى 99%"): right to left.
+			$dir = preg_match( '/\p{Arabic}/u', $m[0] ) ? 'rtl' : 'ltr';
+			return '<bdi dir="' . $dir . '" class="gemr-keep">' . $m[0] . '</bdi>';
+		},
+		esc_html( (string) $text )
+	);
+}

@@ -57,9 +57,24 @@ function gemr_core_security_headers() {
 	if ( is_admin() || headers_sent() ) {
 		return;
 	}
-	header( 'X-Content-Type-Options: nosniff' );
-	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
-	header( 'Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()' );
+	/**
+	 * Headers the web server (Plesk) already adds to every page. Sending them here too doubled them
+	 * ("nosniff, nosniff"). The weekly check reports them if the server stops sending them: then remove
+	 * them from this list (filter) so the site sends them again.
+	 *
+	 * @param string[] $names Lower-case header names.
+	 */
+	$from_server = (array) apply_filters( 'gemr_core_headers_from_server', array( 'x-content-type-options', 'referrer-policy', 'permissions-policy' ) );
+	$headers     = array(
+		'x-content-type-options' => 'X-Content-Type-Options: nosniff',
+		'referrer-policy'        => 'Referrer-Policy: strict-origin-when-cross-origin',
+		'permissions-policy'     => 'Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()',
+	);
+	foreach ( $headers as $name => $line ) {
+		if ( ! in_array( $name, $from_server, true ) ) {
+			header( $line );
+		}
+	}
 	if ( is_ssl() ) {
 		header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
 	}

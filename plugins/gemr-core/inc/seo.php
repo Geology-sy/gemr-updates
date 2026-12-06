@@ -1289,3 +1289,61 @@ function gemr_core_seo_save( $post_id ) {
 	}
 }
 add_action( 'save_post', 'gemr_core_seo_save' );
+
+/**
+ * One-time addition (weekly check of 6 December 2026): short search titles for four news items whose own
+ * titles run past what search results show. Editors change them in the SEO box of each news item; a title
+ * already written there is kept. The English translations already have their own, so their translation
+ * status is kept as "up to date".
+ */
+function gemr_core_seo_short_titles_2612() {
+	if ( '1' === get_option( 'gemr_core_seo_titles_2612' ) ) {
+		return;
+	}
+	$titles = array(
+		'geological-survey-to-investment'         => 'من المسح الجيولوجي إلى الاستثمار: دراسة الثروات المعدنية في سورية',
+		'turkish-cooperation-investment-agreement' => 'مباحثات مع الجانب التركي حول اتفاقية تعاون واستثمار في التعدين',
+		'hama-branch-balaas-quarries-tour'        => 'فرع حماة يتابع أعمال الاستثمار في مقالع البلعاس بمنطقة سلمية',
+		'crushers-occupational-safety-joint-tour' => 'جولة مشتركة لتعزيز السلامة المهنية في كسارات ريف دمشق',
+	);
+	$main = function_exists( 'pll_default_language' ) ? (string) pll_default_language() : '';
+	$done = array();
+	foreach ( $titles as $slug => $title ) {
+		$args = array(
+			'name'           => $slug,
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		);
+		if ( '' !== $main ) {
+			$args['lang'] = $main;
+		}
+		$ids = get_posts( $args );
+		$id  = $ids ? (int) $ids[0] : 0;
+		if ( ! $id || '' !== trim( (string) get_post_meta( $id, 'gemr_seo_title', true ) ) ) {
+			continue;
+		}
+		update_post_meta( $id, 'gemr_seo_title', $title );
+		$done[] = $id;
+		if ( function_exists( 'pll_get_post_translations' ) && function_exists( 'gemr_core_tr_fingerprint' ) ) {
+			foreach ( (array) pll_get_post_translations( $id ) as $tr ) {
+				if ( (int) $tr !== $id && '' !== (string) get_post_meta( (int) $tr, '_gemr_tr_source_fp', true ) ) {
+					update_post_meta( (int) $tr, '_gemr_tr_source_fp', gemr_core_tr_fingerprint( get_post( $id ) ) );
+				}
+			}
+		}
+	}
+	if ( $done ) {
+		if ( function_exists( 'gemr_core_tr_status_flush' ) ) {
+			gemr_core_tr_status_flush();
+		}
+		gemr_core_cache_flush();
+		if ( function_exists( 'gemr_core_audit' ) ) {
+			gemr_core_audit( 'seo_titles_added', 'post', 0, array( 'posts' => implode( ',', $done ) ) );
+		}
+	}
+	update_option( 'gemr_core_seo_titles_2612', '1', true );
+}
+add_action( 'init', 'gemr_core_seo_short_titles_2612', 20 );

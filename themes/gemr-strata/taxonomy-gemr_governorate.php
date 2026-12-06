@@ -70,7 +70,7 @@ if ( isset( $gemr_parts['reserves'] ) ) {
 			<thead><tr><th><?php esc_html_e( 'الخام', 'gemr-strata' ); ?></th><th><?php esc_html_e( 'الموقع', 'gemr-strata' ); ?></th><th><?php esc_html_e( 'الاحتياطي (مليون طن)', 'gemr-strata' ); ?></th></tr></thead>
 			<tbody>
 			<?php foreach ( $gemr_profile['rows'] as $gemr_row ) : ?>
-				<tr><td><?php echo esc_html( (string) $gemr_row['ore'] ); ?></td><td><?php echo esc_html( (string) $gemr_row['site'] ); ?></td><td><?php echo esc_html( (string) $gemr_row['reserve'] ); ?></td></tr>
+				<tr><td><?php echo gemr_strata_isolate( $gemr_row['ore'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></td><td><?php echo gemr_strata_isolate( $gemr_row['site'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td><td><?php echo gemr_strata_isolate( $gemr_row['reserve'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td></tr>
 			<?php endforeach; ?>
 			</tbody>
 		</table>

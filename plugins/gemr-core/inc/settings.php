@@ -132,9 +132,100 @@ function gemr_core_org_sanitize( $input ) {
 	if ( null !== $social ) {
 		$out['social'] = $social;
 	}
+	// A field that was still showing its default (never saved) keeps following the default, which is
+	// translated into each language. Saving the screen with the language bar on English had frozen the
+	// English default as the main value of "Search engines: home page title" (December 2026).
+	$stored = gemr_core_org_raw();
+	foreach ( gemr_core_org_defaults() as $key => $default ) {
+		if ( isset( $out[ $key ] ) && ! array_key_exists( $key, $stored ) && (string) $out[ $key ] === (string) $default ) {
+			unset( $out[ $key ] );
+		}
+	}
 	gemr_core_cache_flush();
 	return $out;
 }
+
+/**
+ * Organisation data exactly as saved, without the language filter Polylang applies to the option.
+ *
+ * @return array<string,mixed>
+ */
+function gemr_core_org_raw() {
+	global $wpdb;
+	$value = maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'gemr_core_org' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	return is_array( $value ) ? $value : array();
+}
+
+/**
+ * The default texts in one language.
+ *
+ * @param string $locale Locale such as en_US.
+ * @return array<string,string>
+ */
+function gemr_core_org_defaults_in( $locale ) {
+	$switched = switch_to_locale( $locale );
+	$defaults = gemr_core_org_defaults();
+	if ( $switched ) {
+		restore_previous_locale();
+	}
+	return $defaults;
+}
+
+/**
+ * One-time repair: main values that are only the English version of a default go back to following the
+ * default, so the Arabic pages show the Arabic text again (the home page title showed in English).
+ */
+function gemr_core_org_repair_defaults() {
+	if ( '1' === get_option( 'gemr_core_org_repaired_2612' ) ) {
+		return;
+	}
+	$stored  = gemr_core_org_raw();
+	$main    = gemr_core_org_defaults_in( get_locale() );
+	$english = gemr_core_org_defaults_in( 'en_US' );
+	$fixed   = array();
+	$saved   = false;
+	foreach ( $english as $key => $text ) {
+		if ( isset( $stored[ $key ] ) && is_string( $stored[ $key ] ) && '' !== $text && $stored[ $key ] === $text && $text !== ( $main[ $key ] ?? '' ) ) {
+			unset( $stored[ $key ] );
+			$fixed[] = $key;
+			$saved   = true;
+		}
+	}
+	// The same English text may sit in the main language's column of Polylang's string translations.
+	if ( class_exists( 'PLL_MO' ) && function_exists( 'pll_default_language' ) && function_exists( 'PLL' ) ) {
+		$language = PLL()->model->get_language( pll_default_language() );
+		if ( $language ) {
+			$mo = new PLL_MO();
+			$mo->import_from_db( $language );
+			$changed = false;
+			foreach ( $english as $key => $text ) {
+				$original = isset( $stored[ $key ] ) && is_string( $stored[ $key ] ) ? $stored[ $key ] : (string) ( $main[ $key ] ?? '' );
+				if ( '' !== $original && '' !== $text && $original !== $text && $mo->translate( $original ) === $text ) {
+					$mo->add_entry( $mo->make_entry( $original, $original ) );
+					$fixed[] = $key . ' (pll)';
+					$changed = true;
+				}
+			}
+			if ( $changed ) {
+				$mo->export_to_db( $language );
+			}
+		}
+	}
+	if ( $saved ) {
+		global $wpdb;
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( $stored ) ), array( 'option_name' => 'gemr_core_org' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- past Polylang's option filter on purpose.
+		wp_cache_delete( 'gemr_core_org', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+	}
+	if ( $fixed ) {
+		gemr_core_cache_flush();
+		if ( function_exists( 'gemr_core_audit' ) ) {
+			gemr_core_audit( 'settings_repaired', '', 0, array( 'fields' => implode( ',', $fixed ) ) );
+		}
+	}
+	update_option( 'gemr_core_org_repaired_2612', '1', true );
+}
+add_action( 'init', 'gemr_core_org_repair_defaults', 20 );
 
 /**
  * Register the option and its screen.
