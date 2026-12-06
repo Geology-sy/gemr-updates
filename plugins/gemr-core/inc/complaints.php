@@ -799,6 +799,35 @@ function gemr_core_complaints_desk_headers() {
 add_action( 'template_redirect', 'gemr_core_complaints_desk_headers' );
 
 /**
+ * Pages with the complaint form, the tracking form or the desk are never kept by a page cache (a cache
+ * plugin or the server's): their forms carry a security code that expires within a day, and the desk
+ * is private. DONOTCACHEPAGE is the signal cache plugins read; the headers are for the server's cache.
+ */
+function gemr_core_complaints_no_cache() {
+	if ( ! is_singular() ) {
+		return;
+	}
+	$id   = get_queried_object_id();
+	$hit  = in_array( $id, array_filter( array( (int) get_option( 'gemr_desk_page_id' ), (int) gemr_core_complaints_opt( 'form_page' ), (int) gemr_core_complaints_opt( 'track_page' ) ) ), true );
+	$post = get_post( $id );
+	if ( ! $hit && $post ) {
+		foreach ( array( 'gg_feedback_form', 'gemr_complaint_form', 'gg_feedback_track', 'gemr_complaint_track', 'gemr_complaints_desk' ) as $tag ) {
+			if ( has_shortcode( (string) $post->post_content, $tag ) ) {
+				$hit = true;
+				break;
+			}
+		}
+	}
+	if ( $hit ) {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'gemr_core_complaints_no_cache', 5 );
+
+/**
  * WordPress guesses a page for an unknown address (redirect_canonical); it must never send anyone
  * to the officers' desk that way (the old «Complain» page /complain/ went there). Such guesses go
  * to the complaints form instead. The desk's own address is not affected.

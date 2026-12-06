@@ -20,6 +20,14 @@ function gemr_core_cache_version() {
  */
 function gemr_core_cache_flush() {
 	update_option( 'gemr_core_cache_v', gemr_core_cache_version() + 1, true );
+	// A page cache plugin keeps whole pages: settings, menus and synced posts change every page, so it is
+	// emptied too (WP Super Cache clears by itself only when a post changes).
+	static $clearing = false;
+	if ( function_exists( 'wp_cache_clear_cache' ) && ! $clearing ) {
+		$clearing = true;
+		wp_cache_clear_cache();
+		$clearing = false;
+	}
 }
 
 /**

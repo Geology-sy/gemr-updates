@@ -463,3 +463,120 @@ function gemr_core_redirect_add_galleries() {
 	update_option( 'gemr_core_redirects_2612', '1', true );
 }
 add_action( 'init', 'gemr_core_redirect_add_galleries', 20 );
+
+/**
+ * When an item that remembers an old address (_gemr_legacy_path) is published, the table's rule for that
+ * exact address is pointed at it. So a page prepared as a draft for an old link takes the link over the
+ * moment it goes public, and the table shows where the old address now leads.
+ *
+ * @param string  $new_status New status.
+ * @param string  $old_status Old status.
+ * @param WP_Post $post       Item.
+ */
+function gemr_core_redirect_link_published( $new_status, $old_status, $post ) {
+	$publishing   = 'publish' === $new_status && 'publish' !== $old_status;
+	$unpublishing = 'publish' === $old_status && 'publish' !== $new_status;
+	if ( ( ! $publishing && ! $unpublishing ) || ! $post instanceof WP_Post ) {
+		return;
+	}
+	$legacy = (string) get_post_meta( $post->ID, '_gemr_legacy_path', true );
+	if ( '' === $legacy ) {
+		return;
+	}
+	$legacy   = gemr_core_normalize_path( $legacy );
+	$mine     = wp_make_link_relative( (string) get_permalink( $post ) );
+	$before   = (string) get_post_meta( $post->ID, '_gemr_legacy_prev_to', true );
+	$settings = gemr_core_redirect_settings();
+	$changed  = false;
+	foreach ( $settings['rules'] as $i => $rule ) {
+		$from = (string) ( $rule['from'] ?? '' );
+		$to   = (string) ( $rule['to'] ?? '' );
+		if ( '*' === substr( $from, -1 ) || gemr_core_normalize_path( $from ) !== $legacy ) {
+			continue;
+		}
+		if ( $publishing && $to !== $mine ) {
+			update_post_meta( $post->ID, '_gemr_legacy_prev_to', $to ); // Where it led before, for an unpublish.
+			$settings['rules'][ $i ]['to'] = $mine;
+			$changed                       = true;
+		} elseif ( $unpublishing && '' !== $before ) {
+			$settings['rules'][ $i ]['to'] = $before; // Back to where it led, not to a page visitors cannot open.
+			$changed                       = true;
+		}
+	}
+	$target = $publishing ? $mine : $before;
+	if ( $changed && '' !== $target ) {
+		update_option( 'gemr_core_redirects', $settings );
+		if ( function_exists( 'gemr_core_audit' ) ) {
+			gemr_core_audit( 'redirect_linked', get_post_type( $post ), $post->ID, array( 'from' => $legacy, 'to' => $target ) );
+		}
+	}
+}
+add_action( 'transition_post_status', 'gemr_core_redirect_link_published', 10, 3 );
+
+/**
+ * One-time preparation (weekly check of 6 December 2026): the old site had three procedure pages; only
+ * one came over. The other three are created as drafts with their headings, each remembering its old
+ * address. Editors write the content and publish; the old link then opens the procedure (see above).
+ */
+function gemr_core_procedure_drafts_2612() {
+	if ( '1' === get_option( 'gemr_core_procedure_drafts_2612' ) || ! post_type_exists( 'gemr_procedure' ) ) {
+		return;
+	}
+	$items    = array(
+		'quarry-licensing'    => array( 'إجراءات الحصول على التراخيص المقلعية', '/إجراءات-الحصول-على-التراخيص-المقلعية/' ),
+		'cement-projects'     => array( 'الإجراءات الخاصة بمشاريع الإسمنت', '/الإجراءات-الخاصة-بمشاريع-الاسمنت/' ),
+		'investment-projects' => array( 'الإجراءات الخاصة بالمشاريع الاستثمارية', '/الإجراءات-الخاصة-بالمشاريع-الاستثما/' ),
+	);
+	$heading  = static function ( $text ) {
+		return "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . $text . "</h2>\n<!-- /wp:heading -->\n\n";
+	};
+	$skeleton = $heading( 'الوثائق المطلوبة' )
+		. "<!-- wp:list {\"className\":\"is-style-gemr-checklist\"} -->\n<ul class=\"wp-block-list is-style-gemr-checklist\"><!-- wp:list-item -->\n<li></li>\n<!-- /wp:list-item --></ul>\n<!-- /wp:list -->\n\n"
+		. $heading( 'الخطوات' )
+		. "<!-- wp:list {\"ordered\":true,\"className\":\"is-style-gemr-steps\"} -->\n<ol class=\"wp-block-list is-style-gemr-steps\"><!-- wp:list-item -->\n<li></li>\n<!-- /wp:list-item --></ol>\n<!-- /wp:list -->\n\n"
+		. $heading( 'الأجور والرسوم' )
+		. "<!-- wp:paragraph -->\n<p></p>\n<!-- /wp:paragraph -->";
+	$made     = array();
+	kses_remove_filters(); // Block markup written by the site itself, not by a visitor.
+	foreach ( $items as $slug => $item ) {
+		$legacy = gemr_core_normalize_path( $item[1] );
+		$exists = get_posts(
+			array(
+				'post_type'        => 'gemr_procedure',
+				'post_status'      => 'any',
+				'posts_per_page'   => 1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
+				'meta_key'         => '_gemr_legacy_path',
+				'meta_value'       => $legacy,
+			)
+		);
+		if ( $exists || get_page_by_path( $slug, OBJECT, 'gemr_procedure' ) ) {
+			continue;
+		}
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'gemr_procedure',
+				'post_status'  => 'draft',
+				'post_title'   => $item[0],
+				'post_name'    => $slug,
+				'post_content' => $skeleton,
+			),
+			true
+		);
+		if ( is_wp_error( $id ) || ! $id ) {
+			continue;
+		}
+		update_post_meta( $id, '_gemr_legacy_path', $legacy );
+		if ( function_exists( 'pll_set_post_language' ) && function_exists( 'pll_default_language' ) ) {
+			pll_set_post_language( $id, pll_default_language() );
+		}
+		$made[] = $id;
+	}
+	kses_init();
+	if ( $made && function_exists( 'gemr_core_audit' ) ) {
+		gemr_core_audit( 'procedure_drafts_created', 'gemr_procedure', 0, array( 'posts' => implode( ',', $made ) ) );
+	}
+	update_option( 'gemr_core_procedure_drafts_2612', '1', true );
+}
+add_action( 'init', 'gemr_core_procedure_drafts_2612', 20 );
