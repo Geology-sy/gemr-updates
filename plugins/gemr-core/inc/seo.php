@@ -72,7 +72,11 @@ function gemr_core_title_parts( $parts ) {
 			$close = gemr_core_format_date( (string) gemr_core_get( $id, 'gemr_close_date' ) );
 			if ( '' !== $close ) {
 				/* translators: 1: tender title, 2: closing date. */
-				$parts['title'] = sprintf( __( '%1$s (يُغلق %2$s)', 'gemr-core' ), $title, $close );
+				$with = sprintf( __( '%1$s (يُغلق %2$s)', 'gemr-core' ), $title, $close );
+				// The closing date only when results still show it whole (70 characters); otherwise it is in the description.
+				if ( mb_strlen( wp_strip_all_tags( $with ) ) <= 70 ) {
+					$parts['title'] = $with;
+				}
 			}
 			break;
 		case 'gemr_law':
