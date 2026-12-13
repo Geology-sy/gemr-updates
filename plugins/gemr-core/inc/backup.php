@@ -74,23 +74,24 @@ function gemr_core_backup_dir() {
 }
 
 /**
- * Backups made by 1.34.1 in a folder with a random name move into the folder above, once.
+ * Backups made by 1.34.1 in folders with a random name (wp-content/gemr-backups-…) move into the backup folder,
+ * and the empty folders go. Found by their name pattern, so nothing depends on a stored option.
  *
  * @param string $dir Backup folder.
  */
 function gemr_core_backup_move_old( $dir ) {
-	$name = (string) get_option( 'gemr_core_backup_inner', '' );
-	if ( '' === $name ) {
-		return;
-	}
-	$old = WP_CONTENT_DIR . '/' . $name;
-	if ( preg_match( '/^gemr-backups-[a-z0-9]{24}$/', $name ) && is_dir( $old ) ) {
+	foreach ( (array) glob( WP_CONTENT_DIR . '/gemr-backups-*', GLOB_ONLYDIR ) as $old ) {
+		if ( ! preg_match( '/^gemr-backups-[a-z0-9]{24}$/', basename( (string) $old ) ) ) {
+			continue;
+		}
 		foreach ( (array) glob( $old . '/db-*' ) as $file ) {
-			rename( (string) $file, $dir . '/' . basename( (string) $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- same disk.
+			if ( ! rename( (string) $file, $dir . '/' . basename( (string) $file ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- same disk.
+				continue 2; // Leave the folder (and its guard files) as it is; tried again next time.
+			}
 		}
 		wp_delete_file( $old . '/.htaccess' );
 		wp_delete_file( $old . '/index.php' );
-		@rmdir( $old ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- empty folder; harmless if it stays.
+		@rmdir( (string) $old ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- empty folder; harmless if it stays.
 	}
 	delete_option( 'gemr_core_backup_inner' );
 }
