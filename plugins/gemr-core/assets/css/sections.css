@@ -202,7 +202,8 @@ a:hover>.gemr-news-title,a:hover .gemr-news-body .gemr-news-title{text-decoratio
 .gemr-geo-hero .gemr-geo-gov a:hover .gemr-geo-g,.gemr-geo-hero .gemr-geo-gov a:focus .gemr-geo-g{fill:var(--g-wheat-600)}
 .gemr-geo-hero .gemr-geo-valley{fill:var(--g-forest-500);fill-opacity:.5}
 .gemr-geo-hero .gemr-geo-rivers path{stroke:#7fb6c9;stroke-opacity:.8}
-.gemr-geo-hero .gemr-geo-labels text{fill:var(--g-wheat-100);fill-opacity:.8;stroke:var(--g-forest-900)}
+.gemr-geo-hero .gemr-geo-labels text{font-size:24px;font-weight:600;fill:var(--g-wheat-100);fill-opacity:1;stroke:var(--g-forest-900);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){.gemr-geo-hero .gemr-geo-labels text{font-size:30px;stroke-width:6px}}
 .gemr-geo-hero .gemr-geo-dot{stroke:#fff;stroke-width:1.4}
 .gemr-geo-chip.is-empty{opacity:.45;cursor:default;border-style:dashed}
 .gemr-geo-info a{margin-inline-start:8px;font-weight:600}

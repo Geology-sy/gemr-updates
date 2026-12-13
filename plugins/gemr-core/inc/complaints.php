@@ -1123,6 +1123,8 @@ function gemr_core_complaints_save() {
 		$opts[ $key ] = isset( $_POST[ 'gemr_' . $key ] ) ? absint( $_POST[ 'gemr_' . $key ] ) : 0;
 	}
 	$opts['form_below'] = empty( $_POST['gemr_form_top'] ) ? 1 : 0;
+	$opts['side_off']   = empty( $_POST['gemr_side_on'] ) ? 1 : 0;
+	$opts['side_phone'] = isset( $_POST['gemr_side_phone'] ) ? preg_replace( '/[^0-9+ ()-]/', '', sanitize_text_field( wp_unslash( $_POST['gemr_side_phone'] ) ) ) : '';
 	$desk  = isset( $_POST['gemr_desk_page'] ) ? absint( $_POST['gemr_desk_page'] ) : 0;
 	$clash = $desk && in_array( $desk, array( (int) $opts['form_page'], (int) $opts['track_page'] ), true );
 	update_option( 'gemr_core_complaints', $opts );
@@ -1210,6 +1212,8 @@ function gemr_core_complaints_page() {
 	echo '<h2>' . esc_html__( 'الصفحات', 'gemr-core' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html__( 'نموذج الشكاوى', 'gemr-core' ), $select( 'gemr_form_page', (int) gemr_core_complaints_opt( 'form_page' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	printf( '<tr><th scope="row">%s</th><td><label><input type="checkbox" name="gemr_form_top" value="1"%s> %s</label><p class="description">%s</p></td></tr>', esc_html__( 'مكان النموذج', 'gemr-core' ), checked( ! gemr_core_complaints_opt( 'form_below' ), true, false ), esc_html__( 'النموذج في أعلى صفحة الشكاوى', 'gemr-core' ), esc_html__( 'يظهر قبل نص الصفحة مهما كان مكانه فيه، ليصل إليه الزائر فوراً. الشرح يبقى تحته.', 'gemr-core' ) );
+	printf( '<tr><th scope="row">%s</th><td><label><input type="checkbox" name="gemr_side_on" value="1"%s> %s</label><p class="description">%s</p></td></tr>', esc_html__( 'العمود الجانبي', 'gemr-core' ), checked( ! gemr_core_complaints_opt( 'side_off' ), true, false ), esc_html__( 'عمود بجانب النموذج: ماذا يحدث بعد الإرسال، ومتابعة شكوى، وطرق التواصل الأخرى', 'gemr-core' ), esc_html__( 'يظهر مع النموذج في أعلى الصفحة، وينزل تحته على الموبايل. عباراته تُعدَّل من «عبارات الواجهة»، والعنوان من «بيانات المؤسسة».', 'gemr-core' ) );
+	printf( '<tr><th scope="row"><label for="gemr_side_phone">%s</label></th><td><input type="tel" id="gemr_side_phone" name="gemr_side_phone" class="regular-text" dir="ltr" value="%s"><p class="description">%s</p></td></tr>', esc_html__( 'هاتف الشكاوى', 'gemr-core' ), esc_attr( (string) gemr_core_complaints_opt( 'side_phone' ) ), esc_html__( 'يظهر في العمود الجانبي. فارغ = لا يظهر هاتف.', 'gemr-core' ) );
 	printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html__( 'متابعة شكوى', 'gemr-core' ), $select( 'gemr_track_page', (int) gemr_core_complaints_opt( 'track_page' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	printf( '<tr><th scope="row">%s</th><td>%s<p class="description">%s</p></td></tr>', esc_html__( 'مكتب الشكاوى', 'gemr-core' ), $select( 'gemr_desk_page', (int) get_option( 'gemr_desk_page_id' ) ), esc_html__( 'لا يظهر في البحث ولا في خريطة الموقع، ولا يُفتح إلا لمسؤولي الشكاوى.', 'gemr-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	echo '</tbody></table>';
@@ -1233,7 +1237,75 @@ function gemr_core_complaints_form_first( $content ) {
 	if ( ! preg_match( '/\[gg_feedback_form[^\]]*\]/', (string) $content, $m, PREG_OFFSET_CAPTURE ) || $m[0][1] < 20 ) {
 		return $content;
 	}
-	$rest = substr_replace( (string) $content, '', $m[0][1], strlen( $m[0][0] ) );
-	return '<div class="gemr-form-first">' . $m[0][0] . '</div>' . "\n\n" . $rest;
+	$before = substr( (string) $content, 0, $m[0][1] );
+	$after  = substr( (string) $content, $m[0][1] + strlen( $m[0][0] ) );
+	// The heading written just above the form («قدّم شكوى أو ملاحظة») goes up with it, so it is not left alone at the end.
+	$heading = '';
+	if ( preg_match( '#(?:<!-- wp:heading[^>]*-->\s*)?(<h([2-4])[^>]*>(?:(?!<h[1-6]).)*?</h\2>)\s*(?:<!-- /wp:heading -->)?\s*(?:<!-- wp:shortcode -->\s*)?$#s', $before, $h, PREG_OFFSET_CAPTURE ) ) {
+		$heading = $h[1][0];
+		$before  = substr( $before, 0, $h[0][1] ) . ( false !== strpos( $h[0][0], '<!-- wp:shortcode -->' ) ? '<!-- wp:shortcode -->' : '' );
+	}
+	$side = gemr_core_complaints_side();
+	return '<div class="gemr-form-first' . ( '' !== $side ? ' has-side' : '' ) . '"><div class="gemr-form-first-main">' . $heading . $m[0][0] . '</div>' . $side . '</div>' . "\n\n" . $before . $after;
+}
+
+/**
+ * Column beside the form (Site settings > Complaints): what happens after sending, the tracking box and the
+ * other ways to reach the complaints office. Its phrases are edited in Site settings > Interface phrases;
+ * the phone is a setting of its own. Below the form on narrow screens.
+ */
+function gemr_core_complaints_side() {
+	if ( gemr_core_complaints_opt( 'side_off' ) ) {
+		return '';
+	}
+	$steps = array(
+		array( __( 'رقم متابعة', 'gemr-core' ), __( 'يظهر لك فوراً بعد الإرسال، احتفظ به.', 'gemr-core' ) ),
+		array( __( 'تأكيد الاستلام', 'gemr-core' ), __( 'خلال 3 أيام عمل على الأكثر.', 'gemr-core' ) ),
+		array( __( 'المعالجة', 'gemr-core' ), __( 'من 3 إلى 15 يوم عمل بحسب الموضوع.', 'gemr-core' ) ),
+		array( __( 'النتيجة', 'gemr-core' ), __( 'نبلغك بها إن تركت وسيلة تواصل.', 'gemr-core' ) ),
+	);
+	$out = '<aside class="gemr-cside" aria-label="' . esc_attr__( 'عن معالجة الشكاوى', 'gemr-core' ) . '">';
+	$out .= '<div class="gemr-cside-box"><h2>' . esc_html__( 'ماذا يحدث بعد الإرسال؟', 'gemr-core' ) . '</h2><ol class="gemr-csteps">';
+	foreach ( $steps as $step ) {
+		$out .= '<li><strong>' . esc_html( $step[0] ) . '</strong><span>' . esc_html( $step[1] ) . '</span></li>';
+	}
+	$out .= '</ol></div>';
+	$track = (int) gemr_core_complaints_opt( 'track_page' );
+	if ( $track && 'publish' === get_post_status( $track ) ) {
+		$out .= '<form class="gemr-cside-box gemr-ctrack" method="get" action="' . esc_url( (string) get_permalink( $track ) ) . '">'
+			. '<h2><label for="gemr-cside-ref">' . esc_html__( 'عندك رقم متابعة؟', 'gemr-core' ) . '</label></h2>'
+			. '<div class="gemr-inline-form"><input id="gemr-cside-ref" type="text" name="ref" dir="ltr" maxlength="20" required autocomplete="off" placeholder="GEO-00-XXXXXXXX">'
+			. '<button type="submit" class="gemr-btn gemr-btn-outline">' . esc_html__( 'عرض الحالة', 'gemr-core' ) . '</button></div></form>';
+	}
+	$phone   = (string) gemr_core_complaints_opt( 'side_phone' );
+	$address = (string) gemr_core_org( 'address' );
+	$out    .= '<div class="gemr-cside-box is-soft"><h2>' . esc_html__( 'طرق أخرى للتواصل', 'gemr-core' ) . '</h2>';
+	if ( '' !== $phone ) {
+		$out .= '<p>' . esc_html__( 'الهاتف:', 'gemr-core' ) . ' <a href="tel:' . esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ) . '"><bdi dir="ltr">' . esc_html( $phone ) . '</bdi></a></p>';
+	}
+	if ( '' !== $address ) {
+		/* translators: %s: address of the head office. */
+		$out .= '<p>' . esc_html( sprintf( __( 'الحضور إلى مكاتب المؤسسة: %s.', 'gemr-core' ), $address ) ) . '</p>';
+	}
+	$out .= '<p class="gemr-cside-note">' . esc_html__( 'بلاغ عن فساد أو احتيال؟ علّم «بلاغ حساس» في النموذج ليصل مباشرة إلى الجهة المختصة.', 'gemr-core' ) . '</p>';
+	$out .= '</div></aside>';
+	return $out;
 }
 add_filter( 'the_content', 'gemr_core_complaints_form_first', 8 );
+
+/**
+ * One-time (weekly check of 13 December 2026): the complaints phone already written in the complaints page
+ * becomes the phone of the side column, if none is set. Waits for the database backup.
+ */
+function gemr_core_complaints_side_phone_2613() {
+	if ( '1' === get_option( 'gemr_core_side_phone_2613' ) || ! gemr_core_backup_ready() ) {
+		return;
+	}
+	$opts = (array) get_option( 'gemr_core_complaints', array() );
+	if ( empty( $opts['side_phone'] ) ) {
+		$opts['side_phone'] = '+963 989 080 752';
+		update_option( 'gemr_core_complaints', $opts );
+	}
+	update_option( 'gemr_core_side_phone_2613', '1', true );
+}
+add_action( 'init', 'gemr_core_complaints_side_phone_2613', 25 );

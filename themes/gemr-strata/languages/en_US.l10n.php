@@ -156,5 +156,6 @@ return array(
 		'النسخة الإنكليزية: متى تظهر للزوار، وروابط الترجمة.' => 'The English version: when visitors see it, and translation links.',
 		'نص التذييل وشعار الجمهورية، ورموز الخامات، وروابط القوائم وأيقونة الموقع.' => 'Footer text and the state emblem, ore symbols, menu links and the site icon.',
 		'، ' => ', ',
+		'تابع المناقصات الجديدة (RSS)' => 'Follow new tenders (RSS)',
 	),
 );

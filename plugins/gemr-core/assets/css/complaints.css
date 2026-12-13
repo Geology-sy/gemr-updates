@@ -41,3 +41,26 @@
 .gemr-badge-sens{background:#fbe9e7;color:#a12a1f}
 .gemr-badge-plain{background:#fbf2dc;color:#8a5a00}
 .gemr-desk-msg{max-width:40rem;margin:48px auto;text-align:center}
+
+/* Complaints page: column beside the form (below it on narrow screens). */
+.gemr-prose:has(> .gemr-form-first.has-side){max-width:none}
+.gemr-prose:has(> .gemr-form-first.has-side) > :not(.gemr-form-first){max-width:46em}
+.gemr-form-first.has-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:48px;align-items:start}
+.gemr-form-first.has-side .gemr-cform{max-width:none;margin-top:0}
+.gemr-form-first-main > h2:first-child,.gemr-form-first-main > h3:first-child{margin-top:0}
+.gemr-cside{display:flex;flex-direction:column;gap:16px;font-size:1rem}
+.gemr-cside-box{border:1px solid var(--g-line,#d9d6c8);border-radius:var(--g-radius,2px);padding:20px;background:#fff;margin:0}
+.gemr-cside-box.is-soft{background:var(--g-wheat-100,#edebe0);border-color:transparent}
+.gemr-cside-box h2{font-size:1.125rem;line-height:1.5;margin:0 0 12px;font-weight:700}
+.gemr-cside-box p{margin:0 0 8px}
+.gemr-cside-box p:last-child{margin-bottom:0}
+.gemr-csteps{list-style:none;margin:0;padding:0;counter-reset:gemr-step;display:flex;flex-direction:column;gap:12px}
+.gemr-csteps li{counter-increment:gemr-step;display:grid;grid-template-columns:32px 1fr;column-gap:12px;margin:0}
+.gemr-csteps li::before{content:counter(gemr-step);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--g-forest-700,#054239);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9375rem}
+.gemr-csteps strong{font-size:1rem}
+.gemr-csteps span{font-size:.9375rem;color:var(--g-ink-2,#3d3a3b)}
+.gemr-ctrack .gemr-inline-form{display:flex;gap:8px}
+.gemr-ctrack input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--g-line,#cfcac0);border-radius:var(--g-radius,2px);font:inherit;background:#fff}
+.gemr-ctrack input:focus-visible{outline:3px solid var(--g-focus,#0b63c5);outline-offset:2px}
+.gemr-cside-note{border-inline-start:3px solid var(--g-umber,#6b1f2a);padding-inline-start:10px}
+@media(max-width:900px){.gemr-form-first.has-side{grid-template-columns:1fr;gap:24px}}

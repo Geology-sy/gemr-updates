@@ -22,6 +22,8 @@ gemr_strata_page_head(
 	array(
 		'title' => (string) $gemr_title,
 		'lead'  => $gemr_lead,
+		// Suppliers can follow new tenders in a feed reader or an e-mail feed service.
+		'links' => 'gemr_tender' === $gemr_type ? array( __( 'تابع المناقصات الجديدة (RSS)', 'gemr-strata' ) => get_post_type_archive_feed_link( 'gemr_tender' ) ) : array(),
 	)
 );
 

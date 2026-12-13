@@ -1301,7 +1301,7 @@ add_action( 'save_post', 'gemr_core_seo_save' );
  * status is kept as "up to date".
  */
 function gemr_core_seo_short_titles_2612() {
-	if ( '1' === get_option( 'gemr_core_seo_titles_2612' ) ) {
+	if ( '1' === get_option( 'gemr_core_seo_titles_2612' ) || ! gemr_core_backup_ready() ) {
 		return;
 	}
 	$titles = array(

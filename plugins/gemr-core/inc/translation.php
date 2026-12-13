@@ -598,6 +598,7 @@ function gemr_core_tr_import_action() {
 		wp_die( esc_html__( 'غير مسموح.', 'gemr-core' ) );
 	}
 	check_admin_referer( 'gemr_core_tr_import' );
+	gemr_core_backup_run( 'import' ); // A backup first; the import goes ahead even if it fails (the screen shows why).
 	set_transient( 'gemr_core_tr_report_' . get_current_user_id(), gemr_core_tr_import( 'en' ), 10 * MINUTE_IN_SECONDS );
 	wp_safe_redirect( gemr_core_page_url( 'gemr-core-languages' ) . '#gemr-tr' );
 	exit;
@@ -1299,7 +1300,7 @@ add_filter( 'gemr_core_ore_meta', 'gemr_core_ore_meta_localized' );
  * Not run for a signed-in user who cannot publish, so the publishing workflow does not hold the translation.
  */
 function gemr_core_tenders_fix_2613() {
-	if ( '1' === get_option( 'gemr_core_tenders_fix_2613' ) || ! function_exists( 'pll_get_post' ) ) {
+	if ( '1' === get_option( 'gemr_core_tenders_fix_2613' ) || ! function_exists( 'pll_get_post' ) || ! gemr_core_backup_ready() ) {
 		return;
 	}
 	if ( is_user_logged_in() && ! current_user_can( 'gemr_approve' ) ) {

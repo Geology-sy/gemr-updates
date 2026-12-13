@@ -64,6 +64,16 @@ function gemr_strata_trim_front_end() {
 add_action( 'init', 'gemr_strata_trim_front_end' );
 
 /**
+ * Feed of the tenders, announced on their list so feed readers find it.
+ */
+function gemr_strata_tender_feed_link() {
+	if ( is_post_type_archive( 'gemr_tender' ) ) {
+		printf( '<link rel="alternate" type="application/rss+xml" title="%s" href="%s">' . "\n", esc_attr( post_type_archive_title( '', false ) ), esc_url( (string) get_post_type_archive_feed_link( 'gemr_tender' ) ) );
+	}
+}
+add_action( 'wp_head', 'gemr_strata_tender_feed_link', 4 );
+
+/**
  * Load core block styles only for blocks that are actually on the page.
  */
 add_filter( 'should_load_separate_core_block_assets', '__return_true' );
