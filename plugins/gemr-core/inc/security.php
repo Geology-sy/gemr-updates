@@ -75,7 +75,8 @@ function gemr_core_security_headers() {
 			header( $line );
 		}
 	}
-	if ( is_ssl() ) {
+	// Not when the .htaccess block below already adds it for every page (two identical headers otherwise).
+	if ( is_ssl() && '1' !== get_option( 'gemr_core_htaccess_hsts' ) ) {
 		header( 'Strict-Transport-Security: max-age=31536000; includeSubDomains' );
 	}
 	header_remove( 'X-Powered-By' );
@@ -114,7 +115,7 @@ function gemr_core_htaccess_headers() {
 			'</IfModule>',
 		)
 	);
-	$sum = md5( implode( "\n", $lines ) );
+	$sum = md5( '2|' . implode( "\n", $lines ) ); // 2: also records whether the block holds HSTS.
 	if ( get_option( 'gemr_core_htaccess_sum' ) === $sum ) {
 		return;
 	}
@@ -124,6 +125,7 @@ function gemr_core_htaccess_headers() {
 	// Only an existing, writable file (WordPress and WP Super Cache keep their rules there): never create one.
 	if ( ! is_file( $file ) || ! wp_is_writable( $file ) ) {
 		update_option( 'gemr_core_htaccess_sum', $sum, false );
+		update_option( 'gemr_core_htaccess_hsts', '', true );
 		if ( function_exists( 'gemr_core_audit' ) ) {
 			gemr_core_audit( 'htaccess_not_writable', 'security', 0, array() );
 		}
@@ -131,6 +133,7 @@ function gemr_core_htaccess_headers() {
 	}
 	$ok = insert_with_markers( $file, 'GEMR Core headers', $lines );
 	update_option( 'gemr_core_htaccess_sum', $sum, false );
+	update_option( 'gemr_core_htaccess_hsts', $ok && false !== stripos( implode( "\n", $lines ), 'Strict-Transport-Security' ) ? '1' : '', true );
 	if ( function_exists( 'gemr_core_audit' ) ) {
 		gemr_core_audit( $ok ? 'htaccess_headers_written' : 'htaccess_not_writable', 'security', 0, array() );
 	}
