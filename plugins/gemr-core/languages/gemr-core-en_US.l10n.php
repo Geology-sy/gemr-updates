@@ -10,7 +10,7 @@ return array(
 	'messages'     => array(
 		'المدة:' => 'Duration:',
 		'الأجور:' => 'Fees:',
-		'المناقصات وطلبات العروض' => 'Tenders and requests for quotations',
+		'المناقصات وطلبات العروض' => 'Tenders and requests for offers',
 		'الكل' => 'All',
 		'نُشر:' => 'Published:',
 		'يُغلق:' => 'Closes:',

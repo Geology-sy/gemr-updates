@@ -68,7 +68,7 @@ return array(
 		'المديرية أو الفرع' => 'Directorate or branch',
 		'كل الجهات' => 'All units',
 		'الأخبار' => 'News',
-		'المناقصات وطلبات العروض' => 'Tenders and requests for quotations',
+		'المناقصات وطلبات العروض' => 'Tenders and requests for offers',
 		'الإعلانات الرسمية' => 'Official notices',
 		'تصنيفات الأخبار' => 'News categories',
 		'الكل' => 'All',

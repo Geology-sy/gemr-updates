@@ -818,6 +818,165 @@ function gemr_core_tr_localize_links( $text, $lang ) {
 }
 
 /**
+ * Creates or updates the translation of one item of the pack.
+ *
+ * @param array<string,mixed> $row    Pack item.
+ * @param string              $lang   Language.
+ * @param bool                $force  Rewrite even when the pack row has not changed.
+ * @param array<string,mixed> $report Report, counts added here.
+ * @return int Translation id, or 0.
+ */
+function gemr_core_tr_import_post( array $row, $lang, $force, array &$report ) {
+	$default = gemr_core_default_lang();
+	$fields  = gemr_core_fields();
+	$sync    = function_exists( 'gemr_core_sync_map' ) ? gemr_core_sync_map() : array();
+	$skip    = array( '_edit_lock', '_edit_last', '_wp_old_slug', '_wp_old_date', '_gemr_legacy_path', '_gemr_approved_at', '_gemr_approved_by', '_gemr_reviewed_at', '_gemr_reviewed_by', '_gemr_term_id', '_gemr_import_key', '_gemr_tr_hash', '_gemr_tr_source', '_gemr_tr_source_fp', '_gemr_lang', '_gemr_translation_of', '_encloseme', '_pingme' );
+
+	$source = gemr_core_tr_source_post( (string) $row['type'], (string) $row['source'] );
+	if ( ! $source ) {
+		$report['missing'][] = $row['type'] . ':' . $row['source'];
+		return 0;
+	}
+	$hash = md5( (string) wp_json_encode( $row ) );
+	$id   = (int) pll_get_post( $source->ID, $lang );
+	if ( $id === (int) $source->ID ) {
+		$id = 0;
+	}
+	if ( $id && ! $force && get_post_meta( $id, '_gemr_tr_hash', true ) === $hash ) {
+		++$report['same'];
+		if ( '' === (string) get_post_meta( $id, '_gemr_tr_source_fp', true ) ) {
+			update_post_meta( $id, '_gemr_tr_source_fp', (string) ( $row['source_fp'] ?? gemr_core_tr_fingerprint( $source ) ) );
+		}
+		return $id;
+	}
+	$is_new  = ! $id;
+	$postarr = array(
+		'post_type'      => $source->post_type,
+		'post_title'     => (string) $row['title'],
+		'post_name'      => (string) $row['slug'],
+		'post_content'   => (string) $row['content'],
+		'post_excerpt'   => (string) $row['excerpt'],
+		'post_status'    => $is_new ? 'draft' : $source->post_status,
+		'post_author'    => (int) $source->post_author,
+		'post_date'      => $source->post_date,
+		'post_date_gmt'  => $source->post_date_gmt,
+		'menu_order'     => (int) $source->menu_order,
+		'post_parent'    => $source->post_parent ? (int) pll_get_post( $source->post_parent, $lang ) : 0,
+		'comment_status' => $source->comment_status,
+		'ping_status'    => $source->ping_status,
+	);
+	if ( $id ) {
+		$postarr['ID'] = $id;
+	}
+	$id = wp_insert_post( wp_slash( $postarr ), true );
+	if ( is_wp_error( $id ) ) {
+		$report['missing'][] = $row['type'] . ':' . $row['source'] . ' (' . $id->get_error_message() . ')';
+		return 0;
+	}
+	pll_set_post_language( $id, $lang );
+	$group             = (array) pll_get_post_translations( $source->ID );
+	$group[ $default ] = $source->ID;
+	$group[ $lang ]    = $id;
+	pll_save_post_translations( $group );
+
+	// Fields: translated values from the pack, the others copied; links to other items follow their translation.
+	$type_fields = (array) ( $fields[ $source->post_type ] ?? array() );
+	foreach ( gemr_core_tr_meta( get_post_meta( $source->ID ) ) as $key => $value ) {
+		if ( in_array( $key, $skip, true ) || 0 === strpos( $key, '_gemr_tr_' ) ) {
+			continue;
+		}
+		if ( array_key_exists( $key, (array) $row['meta'] ) ) {
+			$value = $row['meta'][ $key ];
+		} elseif ( 'post' === ( $type_fields[ $key ]['type'] ?? '' ) && is_numeric( $value ) ) {
+			$value = (int) pll_get_post( (int) $value, $lang ) ?: $value;
+		} elseif ( 'posts' === ( $type_fields[ $key ]['type'] ?? '' ) && is_array( $value ) ) {
+			$value = array_map( static fn( $v ) => (int) pll_get_post( (int) $v, $lang ) ?: (int) $v, $value );
+		}
+		update_post_meta( $id, $key, is_string( $value ) ? wp_slash( $value ) : $value );
+	}
+	foreach ( (array) $row['meta'] as $key => $value ) {
+		if ( ! metadata_exists( 'post', $source->ID, $key ) ) {
+			update_post_meta( $id, $key, is_string( $value ) ? wp_slash( $value ) : $value );
+		}
+	}
+
+	// Ores and directorates have a term of their own; it is made here, so the automatic one is not.
+	if ( isset( $sync[ $source->post_type ] ) ) {
+		$tax       = $sync[ $source->post_type ];
+		$src_term  = (int) get_post_meta( $source->ID, '_gemr_term_id', true );
+		$src_term  = $src_term ? get_term( $src_term, $tax ) : null;
+		$term_id   = $src_term instanceof WP_Term ? gemr_core_tr_term( $src_term, $lang, (string) $row['title'], $src_term->slug . '-' . $lang ) : 0;
+		if ( $term_id ) {
+			update_post_meta( $id, '_gemr_term_id', $term_id );
+			update_term_meta( $term_id, '_gemr_post_id', $id );
+		}
+	}
+
+	// Terms: the translation of each term of the source.
+	foreach ( get_object_taxonomies( $source->post_type ) as $tax ) {
+		if ( in_array( $tax, array( 'language', 'post_translations' ), true ) ) {
+			continue;
+		}
+		$ids = wp_get_object_terms( $source->ID, $tax, array( 'fields' => 'ids' ) );
+		if ( is_wp_error( $ids ) ) {
+			continue;
+		}
+		$mapped = array_values( array_filter( array_map( static fn( $t ) => (int) pll_get_term( (int) $t, $lang ), $ids ) ) );
+		wp_set_object_terms( $id, $mapped, $tax );
+	}
+
+	if ( $is_new && 'draft' !== $source->post_status ) {
+		wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_status' => $source->post_status,
+			)
+		);
+	}
+	update_post_meta( $id, '_gemr_tr_hash', $hash );
+	update_post_meta( $id, '_gemr_tr_source', $source->ID );
+	// What the translation was made from: the export's fingerprint when the pack has it, else the source as it is now.
+	update_post_meta( $id, '_gemr_tr_source_fp', (string) ( $row['source_fp'] ?? gemr_core_tr_fingerprint( $source ) ) );
+	++$report[ $is_new ? 'created' : 'updated' ];
+	return $id;
+}
+
+/**
+ * Texts of one image or file (title, alternative text, caption) in a language, from a pack row.
+ *
+ * @param array<string,mixed> $row  Pack media row (file, title, alt, caption).
+ * @param string              $lang Language.
+ * @return bool Whether the file was found.
+ */
+function gemr_core_tr_import_media( array $row, $lang ) {
+	$found = get_posts(
+		array(
+			'post_type'        => 'attachment',
+			'post_status'      => 'inherit',
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'meta_key'         => '_wp_attached_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a few files, once.
+			'meta_value'       => (string) $row['file'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- a few files, once.
+			'suppress_filters' => true,
+		)
+	);
+	if ( $found ) {
+		$i18n          = get_post_meta( (int) $found[0], '_gemr_i18n', true );
+		$i18n          = is_array( $i18n ) ? array_filter( $i18n, 'is_array' ) : array();
+		$i18n[ $lang ] = array_filter(
+			array(
+				'title'   => (string) ( $row['title'] ?? '' ),
+				'alt'     => (string) ( $row['alt'] ?? '' ),
+				'caption' => (string) ( $row['caption'] ?? '' ),
+			)
+		);
+		update_post_meta( (int) $found[0], '_gemr_i18n', $i18n );
+		return true;
+	}
+	return false;
+}
+
+/**
  * Creates or updates every translation of the pack.
  *
  * @param string $lang  Language of the pack.
@@ -844,7 +1003,6 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 		$report['error'] = __( 'لا توجد حزمة ترجمة لهذه اللغة.', 'gemr-core' );
 		return $report;
 	}
-	$default = gemr_core_default_lang();
 	wp_raise_memory_limit( 'admin' );
 	if ( function_exists( 'set_time_limit' ) ) {
 		set_time_limit( 300 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- one-off import of a few hundred items.
@@ -876,119 +1034,12 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 	);
 	$posts = (array) ( $pack['posts'] ?? array() );
 	usort( $posts, static fn( $a, $b ) => ( $rank[ $a['type'] ] ?? 5 ) <=> ( $rank[ $b['type'] ] ?? 5 ) );
-	$fields = gemr_core_fields();
-	$sync   = function_exists( 'gemr_core_sync_map' ) ? gemr_core_sync_map() : array();
-	$skip   = array( '_edit_lock', '_edit_last', '_wp_old_slug', '_wp_old_date', '_gemr_legacy_path', '_gemr_approved_at', '_gemr_approved_by', '_gemr_reviewed_at', '_gemr_reviewed_by', '_gemr_term_id', '_gemr_import_key', '_gemr_tr_hash', '_gemr_tr_source', '_gemr_tr_source_fp', '_gemr_lang', '_gemr_translation_of', '_encloseme', '_pingme' );
 	$done  = array();
 	foreach ( $posts as $row ) {
-		$source = gemr_core_tr_source_post( (string) $row['type'], (string) $row['source'] );
-		if ( ! $source ) {
-			$report['missing'][] = $row['type'] . ':' . $row['source'];
-			continue;
-		}
-		$hash = md5( (string) wp_json_encode( $row ) );
-		$id   = (int) pll_get_post( $source->ID, $lang );
-		if ( $id === (int) $source->ID ) {
-			$id = 0;
-		}
-		if ( $id && ! $force && get_post_meta( $id, '_gemr_tr_hash', true ) === $hash ) {
-			++$report['same'];
-			$done[ $id ] = $source;
-			if ( '' === (string) get_post_meta( $id, '_gemr_tr_source_fp', true ) ) {
-				update_post_meta( $id, '_gemr_tr_source_fp', (string) ( $row['source_fp'] ?? gemr_core_tr_fingerprint( $source ) ) );
-			}
-			continue;
-		}
-		$is_new  = ! $id;
-		$postarr = array(
-			'post_type'      => $source->post_type,
-			'post_title'     => (string) $row['title'],
-			'post_name'      => (string) $row['slug'],
-			'post_content'   => (string) $row['content'],
-			'post_excerpt'   => (string) $row['excerpt'],
-			'post_status'    => $is_new ? 'draft' : $source->post_status,
-			'post_author'    => (int) $source->post_author,
-			'post_date'      => $source->post_date,
-			'post_date_gmt'  => $source->post_date_gmt,
-			'menu_order'     => (int) $source->menu_order,
-			'post_parent'    => $source->post_parent ? (int) pll_get_post( $source->post_parent, $lang ) : 0,
-			'comment_status' => $source->comment_status,
-			'ping_status'    => $source->ping_status,
-		);
+		$id = gemr_core_tr_import_post( (array) $row, $lang, $force, $report );
 		if ( $id ) {
-			$postarr['ID'] = $id;
+			$done[ $id ] = true;
 		}
-		$id = wp_insert_post( wp_slash( $postarr ), true );
-		if ( is_wp_error( $id ) ) {
-			$report['missing'][] = $row['type'] . ':' . $row['source'] . ' (' . $id->get_error_message() . ')';
-			continue;
-		}
-		pll_set_post_language( $id, $lang );
-		$group             = (array) pll_get_post_translations( $source->ID );
-		$group[ $default ] = $source->ID;
-		$group[ $lang ]    = $id;
-		pll_save_post_translations( $group );
-
-		// Fields: translated values from the pack, the others copied; links to other items follow their translation.
-		$type_fields = (array) ( $fields[ $source->post_type ] ?? array() );
-		foreach ( gemr_core_tr_meta( get_post_meta( $source->ID ) ) as $key => $value ) {
-			if ( in_array( $key, $skip, true ) || 0 === strpos( $key, '_gemr_tr_' ) ) {
-				continue;
-			}
-			if ( array_key_exists( $key, (array) $row['meta'] ) ) {
-				$value = $row['meta'][ $key ];
-			} elseif ( 'post' === ( $type_fields[ $key ]['type'] ?? '' ) && is_numeric( $value ) ) {
-				$value = (int) pll_get_post( (int) $value, $lang ) ?: $value;
-			} elseif ( 'posts' === ( $type_fields[ $key ]['type'] ?? '' ) && is_array( $value ) ) {
-				$value = array_map( static fn( $v ) => (int) pll_get_post( (int) $v, $lang ) ?: (int) $v, $value );
-			}
-			update_post_meta( $id, $key, is_string( $value ) ? wp_slash( $value ) : $value );
-		}
-		foreach ( (array) $row['meta'] as $key => $value ) {
-			if ( ! metadata_exists( 'post', $source->ID, $key ) ) {
-				update_post_meta( $id, $key, is_string( $value ) ? wp_slash( $value ) : $value );
-			}
-		}
-
-		// Ores and directorates have a term of their own; it is made here, so the automatic one is not.
-		if ( isset( $sync[ $source->post_type ] ) ) {
-			$tax       = $sync[ $source->post_type ];
-			$src_term  = (int) get_post_meta( $source->ID, '_gemr_term_id', true );
-			$src_term  = $src_term ? get_term( $src_term, $tax ) : null;
-			$term_id   = $src_term instanceof WP_Term ? gemr_core_tr_term( $src_term, $lang, (string) $row['title'], $src_term->slug . '-' . $lang ) : 0;
-			if ( $term_id ) {
-				update_post_meta( $id, '_gemr_term_id', $term_id );
-				update_term_meta( $term_id, '_gemr_post_id', $id );
-			}
-		}
-
-		// Terms: the translation of each term of the source.
-		foreach ( get_object_taxonomies( $source->post_type ) as $tax ) {
-			if ( in_array( $tax, array( 'language', 'post_translations' ), true ) ) {
-				continue;
-			}
-			$ids = wp_get_object_terms( $source->ID, $tax, array( 'fields' => 'ids' ) );
-			if ( is_wp_error( $ids ) ) {
-				continue;
-			}
-			$mapped = array_values( array_filter( array_map( static fn( $t ) => (int) pll_get_term( (int) $t, $lang ), $ids ) ) );
-			wp_set_object_terms( $id, $mapped, $tax );
-		}
-
-		if ( $is_new && 'draft' !== $source->post_status ) {
-			wp_update_post(
-				array(
-					'ID'          => $id,
-					'post_status' => $source->post_status,
-				)
-			);
-		}
-		update_post_meta( $id, '_gemr_tr_hash', $hash );
-		update_post_meta( $id, '_gemr_tr_source', $source->ID );
-		// What the translation was made from: the export's fingerprint when the pack has it, else the source as it is now.
-		update_post_meta( $id, '_gemr_tr_source_fp', (string) ( $row['source_fp'] ?? gemr_core_tr_fingerprint( $source ) ) );
-		++$report[ $is_new ? 'created' : 'updated' ];
-		$done[ $id ] = $source;
 	}
 
 	// 3. Links inside the new texts point to the same language.
@@ -1012,28 +1063,7 @@ function gemr_core_tr_import( $lang = 'en', $force = false ) {
 
 	// 4. Texts of images and files (title, alternative text, caption) for this language.
 	foreach ( (array) ( $pack['media'] ?? array() ) as $row ) {
-		$found = get_posts(
-			array(
-				'post_type'        => 'attachment',
-				'post_status'      => 'inherit',
-				'posts_per_page'   => 1,
-				'fields'           => 'ids',
-				'meta_key'         => '_wp_attached_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a few files, once.
-				'meta_value'       => (string) $row['file'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- a few files, once.
-				'suppress_filters' => true,
-			)
-		);
-		if ( $found ) {
-			$i18n          = get_post_meta( (int) $found[0], '_gemr_i18n', true );
-			$i18n          = is_array( $i18n ) ? array_filter( $i18n, 'is_array' ) : array();
-			$i18n[ $lang ] = array_filter(
-				array(
-					'title'   => (string) ( $row['title'] ?? '' ),
-					'alt'     => (string) ( $row['alt'] ?? '' ),
-					'caption' => (string) ( $row['caption'] ?? '' ),
-				)
-			);
-			update_post_meta( (int) $found[0], '_gemr_i18n', $i18n );
+		if ( gemr_core_tr_import_media( (array) $row, $lang ) ) {
 			++$report['media'];
 		}
 	}
@@ -1257,3 +1287,102 @@ function gemr_core_ore_meta_localized( $meta ) {
 	return $meta;
 }
 add_filter( 'gemr_core_ore_meta', 'gemr_core_ore_meta_localized' );
+
+/**
+ * One-time fix (weekly check of 13 December 2026), run on the first request after the deploy:
+ * 1. The tender of 2 November («إعلان طلب عروض داخلي») had only a scan of the notice: it gets a title that
+ *    says what is requested, the notice as text above the scan, an alternative text, and its fields (number,
+ *    closing date, type, price of the documents), read from the signed notice. Done only while its text is
+ *    still the scan alone, and only empty fields are filled.
+ * 2. Its English version and the English version of the solar power tender (published, not translated) are
+ *    written from the translation pack, the same way the import button writes them.
+ * Not run for a signed-in user who cannot publish, so the publishing workflow does not hold the translation.
+ */
+function gemr_core_tenders_fix_2613() {
+	if ( '1' === get_option( 'gemr_core_tenders_fix_2613' ) || ! function_exists( 'pll_get_post' ) ) {
+		return;
+	}
+	if ( is_user_logged_in() && ! current_user_can( 'gemr_approve' ) ) {
+		return;
+	}
+	$done = array();
+	$old  = gemr_core_tr_source_post( 'gemr_tender', 'internal-rfq-2026-11' );
+	if ( $old && false === strpos( $old->post_content, '<p' ) && preg_match( '/<!-- wp:image .*?<!-- \/wp:image -->/s', $old->post_content, $scan ) ) {
+		$alt   = 'صورة الإعلان الرسمي الموقّع لطلب العروض الداخلي للمرة الثانية لتوريد 5 أجهزة طبوغرافية';
+		$image = preg_replace( '/ alt="[^"]*"/', ' alt="' . esc_attr( $alt ) . '"', $scan[0], 1 );
+		$p     = static fn( $t ) => "<!-- wp:paragraph -->\n<p>" . $t . "</p>\n<!-- /wp:paragraph -->";
+		$h     = static fn( $t ) => "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . $t . "</h2>\n<!-- /wp:heading -->";
+		$li    = static fn( $t ) => "<!-- wp:list-item -->\n<li>" . $t . "</li>\n<!-- /wp:list-item -->";
+		$text  = implode(
+			"\n\n",
+			array(
+				$p( 'تعلن المؤسسة العامة للجيولوجيا والثروة المعدنية عن إجراء <strong>طلب عروض داخلي للمرة الثانية بالسرعة الكلية</strong>، بالظرف المختوم، لتوريد <strong>أجهزة طبوغرافية عدد 5</strong>، وفق الشروط الآتية.' ),
+				$h( 'شروط الإعلان' ),
+				"<!-- wp:list -->\n<ul class=\"wp-block-list\">" . $li( '<strong>التأمينات المؤقتة:</strong> 450,000 ل.س.' ) . $li( '<strong>التأمينات النهائية:</strong> 10% من قيمة الإحالة.' ) . $li( '<strong>مدة التنفيذ:</strong> 45 يوماً من تاريخ أمر المباشرة.' ) . $li( '<strong>مدة الارتباط بالعرض:</strong> 60 يوماً من تاريخ الإغلاق.' ) . "</ul>\n<!-- /wp:list -->",
+				$h( 'تقديم العروض' ),
+				$p( 'تُقدَّم العروض إلى <strong>الديوان العام</strong> في المؤسسة العامة للجيولوجيا والثروة المعدنية، في مجمع عدرا، مفرق حفير، الطابق الأول، وذلك حتى <strong>الساعة 14:30 من يوم 10 تشرين الثاني 2026</strong>.' ),
+				$h( 'دفاتر الشروط' ),
+				$p( 'يمكن الحصول على دفاتر الشروط الفنية والحقوقية والمالية الخاصة بهذا الإعلان من <strong>دائرة العقود</strong> في مبنى المؤسسة في عدرا، لقاء مبلغ 500 ل.س.' ),
+				$p( 'دمشق في 1 تشرين الثاني 2026، المدير العام: الجيولوجي سراج الحريري.' ),
+				$h( 'نسخة الإعلان الموقّعة' ),
+				$image,
+			)
+		);
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $old->ID,
+					'post_title'   => 'طلب عروض داخلي للمرة الثانية لتوريد 5 أجهزة طبوغرافية',
+					'post_content' => $text,
+					'post_excerpt' => '' !== trim( $old->post_excerpt ) ? $old->post_excerpt : 'طلب عروض داخلي للمرة الثانية، بالظرف المختوم، لتوريد 5 أجهزة طبوغرافية. أُغلق في 10 تشرين الثاني 2026.',
+				)
+			)
+		);
+		$fields = array(
+			'gemr_ref_no'      => '18/ع',
+			'gemr_close_date'  => '2026-11-10',
+			'gemr_tender_type' => 'طلب عروض داخلي للمرة الثانية بالسرعة الكلية',
+			'gemr_book_price'  => '500 ل.س',
+		);
+		foreach ( $fields as $key => $value ) {
+			if ( '' === trim( (string) get_post_meta( $old->ID, $key, true ) ) ) {
+				update_post_meta( $old->ID, $key, $value );
+			}
+		}
+		if ( preg_match( '/"id":(\d+)/', $scan[0], $m ) && '' === (string) get_post_meta( (int) $m[1], '_wp_attachment_image_alt', true ) ) {
+			update_post_meta( (int) $m[1], '_wp_attachment_image_alt', $alt );
+		}
+		$done[] = $old->ID;
+	}
+
+	$pack   = gemr_core_tr_pack( 'en' );
+	$report = array(
+		'created' => 0,
+		'updated' => 0,
+		'same'    => 0,
+		'missing' => array(),
+	);
+	gemr_core_writing_lang( 'en' );
+	foreach ( (array) ( $pack['posts'] ?? array() ) as $row ) {
+		if ( 'gemr_tender' === ( $row['type'] ?? '' ) && in_array( $row['source'] ?? '', array( 'internal-rfq-2026-11', 'internal-rfq-solar-2026-12' ), true ) ) {
+			$id = gemr_core_tr_import_post( (array) $row, 'en', true, $report );
+			if ( $id ) {
+				$done[] = $id;
+			}
+		}
+	}
+	foreach ( array( '18', '816' ) as $key ) {
+		if ( isset( $pack['media'][ $key ] ) ) {
+			gemr_core_tr_import_media( (array) $pack['media'][ $key ], 'en' );
+		}
+	}
+	gemr_core_writing_lang( '' );
+
+	update_option( 'gemr_core_tenders_fix_2613', '1', true );
+	gemr_core_tr_status_flush();
+	gemr_core_cache_flush();
+	if ( function_exists( 'gemr_core_audit' ) ) {
+		gemr_core_audit( 'tenders_fixed', 'gemr_tender', 0, array( 'posts' => implode( ',', $done ) ) + array_diff_key( $report, array( 'missing' => 1 ) ) );
+	}
+}
+add_action( 'init', 'gemr_core_tenders_fix_2613', 25 );

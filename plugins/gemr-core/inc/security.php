@@ -94,6 +94,50 @@ function gemr_core_security_headers() {
 add_action( 'send_headers', 'gemr_core_security_headers' );
 
 /**
+ * Pages served straight from the page cache (WP Super Cache files read by Apache) never reach PHP, so the
+ * header above is missing there: the weekly check of 13 December 2026 found no HSTS on the home page. The
+ * same header is written into the site's .htaccess, in a block of its own, so Apache adds it to every
+ * response. "set" replaces the one PHP sends, so pages are not doubled. Without mod_headers the block does
+ * nothing. Written again only when the lines change; the filter returning an empty list removes the block.
+ */
+function gemr_core_htaccess_headers() {
+	/**
+	 * Lines of the GEMR Core block in .htaccess.
+	 *
+	 * @param string[] $lines Apache lines.
+	 */
+	$lines = (array) apply_filters(
+		'gemr_core_htaccess_headers',
+		array(
+			'<IfModule mod_headers.c>',
+			'Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"',
+			'</IfModule>',
+		)
+	);
+	$sum = md5( implode( "\n", $lines ) );
+	if ( get_option( 'gemr_core_htaccess_sum' ) === $sum ) {
+		return;
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/misc.php';
+	$file = get_home_path() . '.htaccess';
+	// Only an existing, writable file (WordPress and WP Super Cache keep their rules there): never create one.
+	if ( ! is_file( $file ) || ! wp_is_writable( $file ) ) {
+		update_option( 'gemr_core_htaccess_sum', $sum, false );
+		if ( function_exists( 'gemr_core_audit' ) ) {
+			gemr_core_audit( 'htaccess_not_writable', 'security', 0, array() );
+		}
+		return;
+	}
+	$ok = insert_with_markers( $file, 'GEMR Core headers', $lines );
+	update_option( 'gemr_core_htaccess_sum', $sum, false );
+	if ( function_exists( 'gemr_core_audit' ) ) {
+		gemr_core_audit( $ok ? 'htaccess_headers_written' : 'htaccess_not_writable', 'security', 0, array() );
+	}
+}
+add_action( 'init', 'gemr_core_htaccess_headers', 30 );
+
+/**
  * Hide the user list from anonymous REST clients.
  *
  * @param array $endpoints Endpoints.
