@@ -7,9 +7,12 @@
  * - The translation import button takes one before it writes.
  * - Site settings > Backups lists them, takes one on demand and downloads them (administrators only).
  *
- * Files are gzip SQL dumps kept OUTSIDE the public web folder (Plesk's "private" folder next to httpdocs,
- * else the folder above the site). If neither is writable no backup is made, the data fixes stay on hold,
- * and the weekly check reports it (/wp-json/gemr/v1/backup-status, which shows times and counts only).
+ * Files are gzip SQL dumps kept OUTSIDE the public web folder when the server allows it (Plesk's "private"
+ * folder next to httpdocs, else the folder above the site). Otherwise they go to a folder inside wp-content
+ * with a long random name, closed by .htaccess, and each file is a .php file that stops at its first line
+ * (`<?php exit; __halt_compiler();`), so opening it from the web returns nothing even where .htaccess is not
+ * read. The download strips that line. If no folder at all can be written, no backup is made, the data fixes
+ * stay on hold and the weekly check reports it (/wp-json/gemr/v1/backup-status: times and counts only).
  * The newest five are kept.
  *
  * @package GemrCore
@@ -73,7 +76,37 @@ function gemr_core_backup_dir() {
 			return $dir;
 		}
 	}
+	// Inside the site, under a name nobody can guess (made once).
+	$name = (string) get_option( 'gemr_core_backup_inner', '' );
+	if ( ! preg_match( '/^gemr-backups-[a-z0-9]{24}$/', $name ) ) {
+		$name = 'gemr-backups-' . strtolower( wp_generate_password( 24, false, false ) );
+		update_option( 'gemr_core_backup_inner', $name, false );
+	}
+	$dir = WP_CONTENT_DIR . '/' . $name;
+	if ( ( is_dir( $dir ) || wp_mkdir_p( $dir ) ) && wp_is_writable( $dir ) ) {
+		if ( ! file_exists( $dir . '/.htaccess' ) ) {
+			file_put_contents( $dir . '/.htaccess', "Require all denied\nDeny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
+			file_put_contents( $dir . '/index.php', "<?php\n// Silence.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
+		}
+		return $dir;
+	}
 	return '';
+}
+
+/**
+ * First line of a backup kept inside the site: PHP stops there and never reads the rest.
+ */
+function gemr_core_backup_guard() {
+	return "<?php exit; __halt_compiler();\n";
+}
+
+/**
+ * Whether the backups are inside the site's folder (protected), not outside it.
+ *
+ * @param string $dir Backup folder.
+ */
+function gemr_core_backup_is_inner( $dir ) {
+	return '' !== $dir && 0 === strpos( wp_normalize_path( $dir ), wp_normalize_path( WP_CONTENT_DIR ) . '/' );
 }
 
 /**
@@ -87,11 +120,14 @@ function gemr_core_backup_list() {
 		return array();
 	}
 	$out = array();
-	foreach ( (array) glob( $dir . '/db-*.sql.gz' ) as $file ) {
-		$out[] = array(
+	foreach ( array_merge( (array) glob( $dir . '/db-*.sql.gz' ), (array) glob( $dir . '/db-*.sql.gz.php' ) ) as $file ) {
+		$guarded = '.php' === substr( (string) $file, -4 );
+		$skip    = $guarded ? strlen( gemr_core_backup_guard() ) : 0;
+		$out[]   = array(
 			'file' => (string) $file,
-			'name' => basename( (string) $file ),
-			'size' => (int) filesize( (string) $file ),
+			'name' => basename( (string) $file, $guarded ? '.php' : '' ), // What the download is called: a plain .sql.gz.
+			'size' => max( 0, (int) filesize( (string) $file ) - $skip ),
+			'skip' => $skip,
 			'time' => (int) filemtime( (string) $file ),
 		);
 	}
@@ -115,6 +151,7 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 		'version' => '',
 		'tried'   => time(),
 		'reason'  => sanitize_key( $reason ),
+		'for'     => gemr_core_backup_code_version(),
 	) + gemr_core_backup_state();
 	$fail  = static function ( $code ) use ( $state ) {
 		$state['error'] = $code;
@@ -138,8 +175,14 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 	ignore_user_abort( true );
 	wp_raise_memory_limit( 'admin' );
 
-	$file = $dir . '/db-' . gmdate( 'Ymd-His' ) . '-' . strtolower( wp_generate_password( 10, false, false ) ) . '.sql.gz';
-	$gz   = gzopen( $file . '.part', 'wb6' );
+	$inner = gemr_core_backup_is_inner( $dir );
+	$base  = $dir . '/db-' . gmdate( 'Ymd-His' ) . '-' . strtolower( wp_generate_password( 10, false, false ) );
+	$file  = $base . '.sql.gz' . ( $inner ? '.php' : '' );
+	$part  = $base . '.part' . ( $inner ? '.php' : '' );
+	if ( $inner && false === file_put_contents( $part, gemr_core_backup_guard() ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- first line, then the gzip stream.
+		return $fail( 'cannot_write' );
+	}
+	$gz = gzopen( $part, $inner ? 'ab6' : 'wb6' );
 	if ( ! $gz ) {
 		return $fail( 'cannot_write' );
 	}
@@ -155,7 +198,7 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 		$create = $wpdb->get_row( "SHOW CREATE TABLE {$quoted}", ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names come from SHOW TABLES.
 		if ( empty( $create[1] ) ) {
 			gzclose( $gz );
-			wp_delete_file( $file . '.part' );
+			wp_delete_file( $part );
 			return $fail( 'read_failed' );
 		}
 		gzwrite( $gz, "DROP TABLE IF EXISTS {$quoted};\n" . $create[1] . ";\n\n" );
@@ -165,7 +208,7 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 			$rows = $wpdb->get_results( "SELECT * FROM {$quoted}{$order} LIMIT {$offset}, 500", ARRAY_N ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- see above; integers only.
 			if ( '' !== $wpdb->last_error ) {
 				gzclose( $gz );
-				wp_delete_file( $file . '.part' );
+				wp_delete_file( $part );
 				return $fail( 'read_failed' );
 			}
 			if ( ! $rows ) {
@@ -184,7 +227,7 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 	}
 	gzwrite( $gz, "SET foreign_key_checks = 1;\n-- End of backup.\n" );
 	gzclose( $gz );
-	if ( ! rename( $file . '.part', $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- same folder.
+	if ( ! rename( $part, $file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- same folder.
 		return $fail( 'cannot_write' );
 	}
 
@@ -192,12 +235,12 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 	foreach ( array_slice( gemr_core_backup_list(), 5 ) as $old ) {
 		wp_delete_file( $old['file'] );
 	}
-	foreach ( (array) glob( $dir . '/db-*.part' ) as $stale ) {
+	foreach ( (array) glob( $dir . '/db-*.part*' ) as $stale ) {
 		if ( filemtime( (string) $stale ) < time() - DAY_IN_SECONDS ) {
 			wp_delete_file( (string) $stale );
 		}
 	}
-	$size  = (int) filesize( $file );
+	$size  = (int) filesize( $file ) - ( $inner ? strlen( gemr_core_backup_guard() ) : 0 );
 	$state = array(
 		'version' => gemr_core_backup_code_version(),
 		'last'    => time(),
@@ -206,6 +249,7 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 		'error'   => '',
 		'tried'   => time(),
 		'reason'  => sanitize_key( $reason ),
+		'inner'   => $inner,
 	);
 	update_option( 'gemr_core_backup_state', $state, false );
 	delete_transient( 'gemr_core_backup_lock' );
@@ -217,14 +261,14 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 
 /**
  * New code (a deploy): a backup in the background before anything else touches the data.
- * A failed attempt is tried again an hour later.
  */
 function gemr_core_backup_on_new_version() {
 	if ( gemr_core_backup_ready() || get_transient( 'gemr_core_backup_lock' ) || wp_next_scheduled( 'gemr_core_backup_event', array( 'deploy' ) ) ) {
 		return;
 	}
 	$state = gemr_core_backup_state();
-	if ( ! empty( $state['error'] ) && (int) ( $state['tried'] ?? 0 ) > time() - HOUR_IN_SECONDS ) {
+	// A failure is tried again an hour later, or at once when new code arrives.
+	if ( ! empty( $state['error'] ) && (int) ( $state['tried'] ?? 0 ) > time() - HOUR_IN_SECONDS && ( $state['for'] ?? '' ) === gemr_core_backup_code_version() ) {
 		return;
 	}
 	wp_schedule_single_event( time(), 'gemr_core_backup_event', array( 'deploy' ) );
@@ -307,7 +351,12 @@ function gemr_core_backup_download_action() {
 			header( 'Content-Type: application/gzip' );
 			header( 'Content-Disposition: attachment; filename="' . $name . '"' );
 			header( 'Content-Length: ' . $item['size'] );
-			readfile( $item['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a download.
+			$fh = fopen( $item['file'], 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming a download.
+			if ( $fh ) {
+				fseek( $fh, $item['skip'] ); // Past the PHP guard line of a backup kept inside the site.
+				fpassthru( $fh );
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- see above.
+			}
 			exit;
 		}
 	}
@@ -339,6 +388,9 @@ function gemr_core_backup_page() {
 	}
 	if ( ! empty( $state['error'] ) ) {
 		echo '<div class="notice notice-error"><p>' . esc_html( $errors[ $state['error'] ] ?? $state['error'] ) . ' ' . esc_html__( 'تعديلات البيانات التي تأتي مع التحديثات تنتظر حتى تنجح نسخة.', 'gemr-core' ) . '</p></div>';
+	}
+	if ( ! empty( $state['inner'] ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'النسخ محفوظة داخل مجلد الموقع، في مجلد محمي باسم عشوائي، وكل ملف لا يُقرأ من الإنترنت. الأفضل نقلها خارجه: أنشئوا مجلد private بجانب httpdocs من مدير الملفات في Plesk، فتذهب النسخ التالية إليه.', 'gemr-core' ) . '</p></div>';
 	}
 	echo '<p>' . esc_html__( 'تأخذ الإضافة نسخة من قاعدة البيانات (جداول الموقع كلها) تلقائياً بعد كل تحديث وقبل أي تعديل على البيانات، وقبل زر إنشاء النسخة الإنكليزية. تُحفظ خارج المجلد العام للموقع، ويبقى آخر خمس نسخ.', 'gemr-core' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="gemr_core_backup_now">';
