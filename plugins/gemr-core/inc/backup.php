@@ -7,12 +7,11 @@
  * - The translation import button takes one before it writes.
  * - Site settings > Backups lists them, takes one on demand and downloads them (administrators only).
  *
- * Files are gzip SQL dumps kept OUTSIDE the public web folder when the server allows it (Plesk's "private"
- * folder next to httpdocs, else the folder above the site). Otherwise they go to a folder inside wp-content
- * with a long random name, closed by .htaccess, and each file is a .php file that stops at its first line
- * (`<?php exit; __halt_compiler();`), so opening it from the web returns nothing even where .htaccess is not
- * read. The download strips that line. If no folder at all can be written, no backup is made, the data fixes
- * stay on hold and the weekly check reports it (/wp-json/gemr/v1/backup-status: times and counts only).
+ * Files are gzip SQL dumps in wp-content/gemr-database-backups (see gemr_core_backup_dir()). Each is a .php
+ * file that stops at its first line (`<?php exit; __halt_compiler();`), so opening it from the web returns
+ * nothing even where .htaccess is not read; the download strips that line. If the folder cannot be written,
+ * no backup is made, the data fixes stay on hold and the weekly check reports it
+ * (/wp-json/gemr/v1/backup-status: times and counts only).
  * The newest five are kept.
  *
  * @package GemrCore
@@ -46,51 +45,54 @@ function gemr_core_backup_ready() {
 }
 
 /**
- * Folder for the backups, outside the public web folder, or '' when there is none that can be written.
+ * Folder for the backups: wp-content/gemr-database-backups, a name that says what it holds (the owner's choice),
+ * so nobody takes it for junk or malware. Its index.php explains it to whoever opens it in the file manager.
+ * Protection: .htaccess closes it, every file name ends in random letters, and every file is a .php file that
+ * stops at its first line. Returns '' when it cannot be written.
  */
 function gemr_core_backup_dir() {
-	$public = realpath( ABSPATH );
-	$root   = isset( $_SERVER['DOCUMENT_ROOT'] ) ? realpath( sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) ) : false;
-	$above  = dirname( untrailingslashit( ABSPATH ) );
 	/**
-	 * Candidate folders, first usable one wins. Each must be outside the public web folder.
+	 * Backup folder.
 	 *
-	 * @param string[] $dirs Absolute paths.
+	 * @param string $dir Absolute path.
 	 */
-	$dirs = (array) apply_filters( 'gemr_core_backup_dirs', array( $above . '/private/gemr-backups', $above . '/gemr-backups' ) );
-	foreach ( $dirs as $dir ) {
-		$dir    = untrailingslashit( (string) $dir );
-		$parent = realpath( dirname( $dir ) );
-		if ( ! $parent || ( $public && 0 === strpos( $parent . '/', trailingslashit( $public ) ) ) || ( $root && 0 === strpos( $parent . '/', trailingslashit( $root ) ) ) ) {
-			continue; // Missing, or inside a folder visitors can open.
-		}
-		if ( ! is_dir( $dir ) && ( ! wp_is_writable( $parent ) || ! wp_mkdir_p( $dir ) ) ) {
-			continue;
-		}
-		if ( wp_is_writable( $dir ) ) {
-			// Belt and braces, should the folder ever be served.
-			if ( ! file_exists( $dir . '/.htaccess' ) ) {
-				file_put_contents( $dir . '/.htaccess', "Require all denied\nDeny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
-				file_put_contents( $dir . '/index.php', "<?php\n// Silence.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
-			}
-			return $dir;
-		}
+	$dir = untrailingslashit( (string) apply_filters( 'gemr_core_backup_dir', WP_CONTENT_DIR . '/gemr-database-backups' ) );
+	if ( ! ( is_dir( $dir ) || wp_mkdir_p( $dir ) ) || ! wp_is_writable( $dir ) ) {
+		return '';
 	}
-	// Inside the site, under a name nobody can guess (made once).
+	if ( ! file_exists( $dir . '/.htaccess' ) ) {
+		file_put_contents( $dir . '/.htaccess', "# GEMR Core: database backups, closed to visitors.\nRequire all denied\nDeny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
+	}
+	if ( ! file_exists( $dir . '/index.php' ) || false === strpos( (string) file_get_contents( $dir . '/index.php' ), 'GEMR Core' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+		file_put_contents( // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
+			$dir . '/index.php',
+			"<?php\n/*\n * نسخ احتياطية لقاعدة بيانات الموقع، تأخذها إضافة GEMR Core تلقائياً قبل أي تعديل على البيانات.\n * لا تحذفوا هذا المجلد: النسخ القديمة تُحذف وحدها ويبقى آخر خمس.\n * التنزيل والاسترجاع: إعدادات الموقع ← النسخ الاحتياطية.\n *\n * Database backups of this site, taken automatically by the GEMR Core plugin before any data change.\n * Do not delete this folder: old backups are removed automatically and the newest five are kept.\n * Each file stops at its first line when opened from the web, so it cannot be read by visitors.\n */\nexit;\n"
+		);
+	}
+	gemr_core_backup_move_old( $dir );
+	return $dir;
+}
+
+/**
+ * Backups made by 1.34.1 in a folder with a random name move into the folder above, once.
+ *
+ * @param string $dir Backup folder.
+ */
+function gemr_core_backup_move_old( $dir ) {
 	$name = (string) get_option( 'gemr_core_backup_inner', '' );
-	if ( ! preg_match( '/^gemr-backups-[a-z0-9]{24}$/', $name ) ) {
-		$name = 'gemr-backups-' . strtolower( wp_generate_password( 24, false, false ) );
-		update_option( 'gemr_core_backup_inner', $name, false );
+	if ( '' === $name ) {
+		return;
 	}
-	$dir = WP_CONTENT_DIR . '/' . $name;
-	if ( ( is_dir( $dir ) || wp_mkdir_p( $dir ) ) && wp_is_writable( $dir ) ) {
-		if ( ! file_exists( $dir . '/.htaccess' ) ) {
-			file_put_contents( $dir . '/.htaccess', "Require all denied\nDeny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
-			file_put_contents( $dir . '/index.php', "<?php\n// Silence.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- tiny guard file.
+	$old = WP_CONTENT_DIR . '/' . $name;
+	if ( preg_match( '/^gemr-backups-[a-z0-9]{24}$/', $name ) && is_dir( $old ) ) {
+		foreach ( (array) glob( $old . '/db-*' ) as $file ) {
+			rename( (string) $file, $dir . '/' . basename( (string) $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- same disk.
 		}
-		return $dir;
+		wp_delete_file( $old . '/.htaccess' );
+		wp_delete_file( $old . '/index.php' );
+		@rmdir( $old ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- empty folder; harmless if it stays.
 	}
-	return '';
+	delete_option( 'gemr_core_backup_inner' );
 }
 
 /**
@@ -176,7 +178,7 @@ function gemr_core_backup_run( $reason = 'manual' ) {
 	wp_raise_memory_limit( 'admin' );
 
 	$inner = gemr_core_backup_is_inner( $dir );
-	$base  = $dir . '/db-' . gmdate( 'Ymd-His' ) . '-' . strtolower( wp_generate_password( 10, false, false ) );
+	$base  = $dir . '/db-' . wp_date( 'Y-m-d-Hi' ) . '-' . strtolower( wp_generate_password( 12, false, false ) ); // Date first, readable; random tail, unguessable.
 	$file  = $base . '.sql.gz' . ( $inner ? '.php' : '' );
 	$part  = $base . '.part' . ( $inner ? '.php' : '' );
 	if ( $inner && false === file_put_contents( $part, gemr_core_backup_guard() ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- first line, then the gzip stream.
@@ -375,7 +377,7 @@ function gemr_core_backup_page() {
 	$list   = gemr_core_backup_list();
 	$flag   = isset( $_GET['gemr_backup'] ) ? sanitize_key( wp_unslash( $_GET['gemr_backup'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- message only.
 	$errors = array(
-		'no_folder'    => __( 'لا يوجد مجلد خارج المجلد العام للموقع يمكن الكتابة فيه. أنشئوا مجلد private بجانب httpdocs من مدير الملفات في Plesk.', 'gemr-core' ),
+		'no_folder'    => __( 'تعذّرت الكتابة في مجلد wp-content/gemr-database-backups على الخادم.', 'gemr-core' ),
 		'no_zlib'      => __( 'ضغط الملفات (zlib) غير متاح في PHP على الخادم.', 'gemr-core' ),
 		'cannot_write' => __( 'تعذّرت كتابة ملف النسخة.', 'gemr-core' ),
 		'read_failed'  => __( 'تعذّرت قراءة أحد جداول قاعدة البيانات.', 'gemr-core' ),
@@ -389,10 +391,7 @@ function gemr_core_backup_page() {
 	if ( ! empty( $state['error'] ) ) {
 		echo '<div class="notice notice-error"><p>' . esc_html( $errors[ $state['error'] ] ?? $state['error'] ) . ' ' . esc_html__( 'تعديلات البيانات التي تأتي مع التحديثات تنتظر حتى تنجح نسخة.', 'gemr-core' ) . '</p></div>';
 	}
-	if ( ! empty( $state['inner'] ) ) {
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'النسخ محفوظة داخل مجلد الموقع، في مجلد محمي باسم عشوائي، وكل ملف لا يُقرأ من الإنترنت. الأفضل نقلها خارجه: أنشئوا مجلد private بجانب httpdocs من مدير الملفات في Plesk، فتذهب النسخ التالية إليه.', 'gemr-core' ) . '</p></div>';
-	}
-	echo '<p>' . esc_html__( 'تأخذ الإضافة نسخة من قاعدة البيانات (جداول الموقع كلها) تلقائياً بعد كل تحديث وقبل أي تعديل على البيانات، وقبل زر إنشاء النسخة الإنكليزية. تُحفظ خارج المجلد العام للموقع، ويبقى آخر خمس نسخ.', 'gemr-core' ) . '</p>';
+	echo '<p>' . esc_html__( 'تأخذ الإضافة نسخة من قاعدة البيانات (جداول الموقع كلها) تلقائياً بعد كل تحديث وقبل أي تعديل على البيانات، وقبل زر إنشاء النسخة الإنكليزية. تُحفظ في مجلد wp-content/gemr-database-backups على الخادم، محمية فلا تُقرأ من الإنترنت، ويبقى آخر خمس نسخ.', 'gemr-core' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="gemr_core_backup_now">';
 	wp_nonce_field( 'gemr_core_backup_now' );
 	submit_button( __( 'خذ نسخة الآن', 'gemr-core' ), 'primary', 'submit', false );
