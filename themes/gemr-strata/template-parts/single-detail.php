@@ -15,7 +15,8 @@ $gemr_extra  = array();
 if ( 'gemr_tender' === $gemr_type && function_exists( 'gemr_core_tender_status' ) ) {
 	$gemr_state = gemr_core_tender_status( $gemr_id );
 	if ( '' !== $gemr_state['label'] ) {
-		$gemr_extra[] = array( __( 'الحالة', 'gemr-strata' ), '<span class="gemr-status is-' . esc_attr( $gemr_state['key'] ) . '">' . esc_html( $gemr_state['label'] ) . '</span>' );
+		$gemr_badge   = function_exists( 'gemr_core_tender_closing_badge' ) ? gemr_core_tender_closing_badge( $gemr_id ) : '';
+		$gemr_extra[] = array( __( 'الحالة', 'gemr-strata' ), '<span class="gemr-status is-' . esc_attr( $gemr_state['key'] ) . '">' . esc_html( $gemr_state['label'] ) . '</span>' . ( '' !== $gemr_badge ? ' ' . $gemr_badge : '' ) );
 	}
 	$gemr_extra[] = array( __( 'تاريخ النشر', 'gemr-strata' ), esc_html( get_the_date( 'j F Y' ) ) );
 }

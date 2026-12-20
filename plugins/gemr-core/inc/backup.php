@@ -283,6 +283,29 @@ add_action( 'init', 'gemr_core_backup_on_new_version', 2 );
 add_action( 'gemr_core_backup_event', 'gemr_core_backup_run' );
 
 /**
+ * Result of a one-time data fix (page ids and a word: done, same, error, no_page), for backup-status.
+ *
+ * @param string $name   Fix.
+ * @param string $result Result.
+ */
+function gemr_core_fix_result( $name, $result ) {
+	$all          = (array) get_option( 'gemr_core_fix_results', array() );
+	$all[ $name ] = substr( preg_replace( '/[^a-z0-9_:,]/', '', strtolower( (string) $result ) ), 0, 120 );
+	update_option( 'gemr_core_fix_results', array_slice( $all, -10, null, true ), false );
+}
+
+/**
+ * When WP-Cron last ran (any request to wp-cron.php that WordPress handled), at most one write a minute. Shown
+ * in backup-status, so a stopped WP-Cron is seen by the weekly check.
+ */
+function gemr_core_cron_seen() {
+	if ( wp_doing_cron() && (int) get_option( 'gemr_core_cron_seen' ) < time() - MINUTE_IN_SECONDS ) {
+		update_option( 'gemr_core_cron_seen', time(), false );
+	}
+}
+add_action( 'wp_loaded', 'gemr_core_cron_seen' );
+
+/**
  * Status for the weekly check: times and counts, nothing else.
  */
 function gemr_core_backup_status_route() {
@@ -302,6 +325,8 @@ function gemr_core_backup_status_route() {
 						'age_hours' => $last ? round( ( time() - $last ) / HOUR_IN_SECONDS, 1 ) : null,
 						'count'     => count( gemr_core_backup_list() ),
 						'error'     => (string) ( $state['error'] ?? '' ),
+						'cron_seen' => get_option( 'gemr_core_cron_seen' ) ? gmdate( 'c', (int) get_option( 'gemr_core_cron_seen' ) ) : null,
+						'fixes'     => (object) array_map( 'strval', (array) get_option( 'gemr_core_fix_results', array() ) ),
 					)
 				);
 			},

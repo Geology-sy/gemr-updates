@@ -60,6 +60,10 @@ a.gemr-card:hover{border-color:var(--g-forest-500);color:var(--g-ink)}
 .gemr-badge{display:inline-block;align-self:flex-start;font-size:.875rem;font-weight:600;line-height:1.7;padding:0 10px;border:1px solid var(--g-forest-500);border-radius:var(--g-radius);color:var(--g-forest-700);background:#fff}
 .gemr-badge.is-solid{background:var(--g-wheat-400);border-color:var(--g-wheat-400);color:var(--g-forest-900)}
 .gemr-status{display:inline-block;align-self:flex-start;font-size:.875rem;font-weight:600;line-height:1.7;padding:0 10px;border-radius:var(--g-radius);color:#fff;background:var(--g-ink-2)}
+.gemr-closing{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:.875rem;font-weight:700;line-height:1.7;color:var(--g-forest-700)}
+.gemr-closing::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.gemr-closing.is-urgent{color:var(--g-umber)}
+.gemr-closing[hidden],.gemr-closing:empty{display:none}
 .gemr-status.is-open{background:var(--g-forest-700)}.gemr-status.is-closed{background:var(--g-ink-2)}.gemr-status.is-awarded{background:var(--g-wheat-800)}.gemr-status.is-cancelled{background:var(--g-umber)}
 .gemr-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.875rem;color:var(--g-ink-2)}
 .gemr-note{margin:12px 0 0;font-size:.875rem;color:var(--g-ink-2)}

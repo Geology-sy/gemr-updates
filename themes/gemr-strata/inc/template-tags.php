@@ -460,6 +460,9 @@ function gemr_strata_row( $post ) {
 	if ( $lines ) {
 		echo '<span class="gemr-line">' . esc_html( implode( ' · ', $lines ) ) . '</span>';
 	}
+	if ( 'gemr_tender' === $post->post_type && function_exists( 'gemr_core_tender_closing_badge' ) ) {
+		echo gemr_core_tender_closing_badge( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the plugin.
+	}
 	echo '</span>' . $status . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 }
 

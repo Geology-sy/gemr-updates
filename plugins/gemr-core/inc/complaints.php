@@ -323,7 +323,13 @@ function gemr_core_complaints_form() {
 		$out .= '<div class="gemr-cnote is-ok" role="status"><strong>' . esc_html__( 'شكراً لك، تم استلام رسالتك.', 'gemr-core' ) . '</strong><br>' . esc_html__( 'رقم المتابعة:', 'gemr-core' ) . ' <span class="gemr-cref" dir="ltr">' . esc_html( $ref ) . '</span><br>' . esc_html__( 'احتفظ به لمتابعة شكواك.', 'gemr-core' ) . '</div>';
 	}
 	if ( isset( $_GET['gg_err'] ) ) {
-		$out .= '<div class="gemr-cnote is-err" role="alert">' . esc_html__( 'تعذّر إرسال رسالتك. تحقّق من الحقول وأعد المحاولة لاحقاً.', 'gemr-core' ) . '</div>';
+		$err = sanitize_key( wp_unslash( $_GET['gg_err'] ) );
+		$msg = array(
+			'links' => __( 'لم تُرسل رسالتك لأنها تحتوي روابط كثيرة. احذف الروابط (أو اترك رابطاً واحداً في التفاصيل) وأعد الإرسال.', 'gemr-core' ),
+			'fast'  => __( 'لم تُرسل رسالتك لأن النموذج أُرسل بسرعة كبيرة. انتظر ثواني قليلة وأعد الإرسال.', 'gemr-core' ),
+			'lang'  => __( 'لم تُرسل رسالتك. اكتبها بالعربية أو الإنكليزية وأعد الإرسال.', 'gemr-core' ),
+		);
+		$out .= '<div class="gemr-cnote is-err" role="alert">' . esc_html( $msg[ $err ] ?? __( 'تعذّر إرسال رسالتك. تحقّق من الحقول وأعد المحاولة لاحقاً.', 'gemr-core' ) ) . '</div>';
 	}
 	// phpcs:enable
 	ob_start();
@@ -332,6 +338,7 @@ function gemr_core_complaints_form() {
 		<input type="hidden" name="action" value="gg_feedback">
 		<input type="hidden" name="gg_back" value="<?php echo esc_url( (string) get_permalink() ); ?>">
 		<?php wp_nonce_field( 'gg_feedback', 'gg_nonce' ); ?>
+		<input type="hidden" name="gg_t" value="<?php echo esc_attr( gemr_core_complaints_time_token() ); ?>">
 		<p><label for="gg_type"><?php esc_html_e( 'النوع', 'gemr-core' ); ?></label>
 		<select id="gg_type" name="gg_type">
 			<?php foreach ( gemr_core_complaint_types() as $key => $label ) : ?>
@@ -351,10 +358,74 @@ function gemr_core_complaints_form() {
 		<p class="gemr-cnote is-info"><?php esc_html_e( 'تُحفظ رسالتك مشفّرة، ولا يقرؤها إلا مسؤولو الشكاوى المخوّلون. يمكنك الإرسال دون ذكر اسمك.', 'gemr-core' ); ?></p>
 		<p><button type="submit" class="gemr-btn"><?php esc_html_e( 'إرسال', 'gemr-core' ); ?></button></p>
 	</form>
+	<script>
+	(function(f){if(!f)return;f.addEventListener('submit',function(e){
+		var u=/(https?:\/\/|www\.)\S+/gi,c=function(v){return (v.match(u)||[]).length;},g=function(n){return f.elements[n]?f.elements[n].value:'';};
+		if(c(g('gg_subject'))+c(g('gg_name'))+c(g('gg_contact'))>0||c(g('gg_message'))>1){e.preventDefault();
+			var n=f.querySelector('.gemr-cnote.is-links');if(!n){n=document.createElement('p');n.className='gemr-cnote is-err is-links';n.setAttribute('role','alert');n.textContent=<?php echo wp_json_encode( __( 'احذف الروابط من رسالتك (يُقبل رابط واحد في التفاصيل) ثم أعد الإرسال.', 'gemr-core' ) ); ?>;f.insertBefore(n,f.querySelector('button[type=submit]').parentNode);}
+			n.scrollIntoView({block:'center'});}
+	});})(document.getElementById('gg-form'));
+	</script>
 	<?php
 	return $out . (string) ob_get_clean();
 }
 add_shortcode( 'gg_feedback_form', 'gemr_core_complaints_form' );
+
+/**
+ * Signed time the form was shown (spam protection, weekly check of 20 December 2026): a message sent a few
+ * seconds after the page opened was not typed by a person.
+ */
+function gemr_core_complaints_time_token() {
+	$t = (string) time();
+	return $t . '.' . substr( hash_hmac( 'sha256', 'gg_t|' . $t, wp_salt( 'nonce' ) ), 0, 16 );
+}
+
+/**
+ * Why a message looks like advertising spam, or '' (weekly check of 20 December 2026: spam reached the
+ * complaints). Real complaints are written by people, in Arabic or English, and rarely carry links. The
+ * sender is told what to change, so a real person can send again.
+ *
+ * @param array<string,string> $f Fields: subject, message, name, contact, t.
+ * @return string '', 'fast' or 'links' or 'lang'.
+ */
+function gemr_core_complaints_spam_reason( $f ) {
+	$parts = explode( '.', (string) ( $f['t'] ?? '' ) );
+	$time  = (int) ( $parts[0] ?? 0 );
+	$ok    = 2 === count( $parts ) && hash_equals( substr( hash_hmac( 'sha256', 'gg_t|' . $parts[0], wp_salt( 'nonce' ) ), 0, 16 ), (string) $parts[1] );
+	/**
+	 * Fewest seconds between showing the form and sending it.
+	 *
+	 * @param int $seconds Seconds.
+	 */
+	if ( ! $ok || time() - $time < (int) apply_filters( 'gemr_core_complaints_min_seconds', 4 ) ) {
+		return 'fast';
+	}
+	$links = static fn( $text ) => (int) preg_match_all( '#(https?://|www\.)\S+#iu', (string) $text );
+	if ( $links( $f['subject'] ?? '' ) + $links( $f['name'] ?? '' ) + $links( $f['contact'] ?? '' ) > 0 || $links( $f['message'] ?? '' ) > 1 ) {
+		return 'links';
+	}
+	$text = ( $f['subject'] ?? '' ) . ' ' . ( $f['message'] ?? '' );
+	if ( $links( $text ) > 0 && ! preg_match( '/\p{Arabic}/u', $text ) ) {
+		return 'links'; // A link with no Arabic word at all: advertising.
+	}
+	if ( preg_match_all( '/[\p{Cyrillic}\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Thai}]/u', $text ) >= 10 ) {
+		return 'lang';
+	}
+	return '';
+}
+
+/**
+ * Counts refused messages by reason (no text kept), for Site settings > Complaints.
+ *
+ * @param string $reason Reason.
+ */
+function gemr_core_complaints_count_refused( $reason ) {
+	$all = get_option( 'gemr_core_complaints_refused', array() );
+	$all = is_array( $all ) ? $all : array();
+	$all[ $reason ] = (int) ( $all[ $reason ] ?? 0 ) + 1;
+	$all['last']    = time();
+	update_option( 'gemr_core_complaints_refused', $all, false );
+}
 add_shortcode( 'gemr_complaint_form', 'gemr_core_complaints_form' );
 
 /**
@@ -363,14 +434,15 @@ add_shortcode( 'gemr_complaint_form', 'gemr_core_complaints_form' );
 function gemr_core_complaints_receive() {
 	$back = isset( $_POST['gg_back'] ) ? esc_url_raw( wp_unslash( $_POST['gg_back'] ) ) : home_url( '/' );
 	$back = wp_validate_redirect( $back, home_url( '/' ) );
-	$fail = static function () use ( $back ) {
-		wp_safe_redirect( add_query_arg( 'gg_err', '1', $back ) . '#gg-form' );
+	$fail = static function ( $code = '1' ) use ( $back ) {
+		wp_safe_redirect( add_query_arg( 'gg_err', $code, $back ) . '#gg-form' );
 		exit;
 	};
 	if ( ! isset( $_POST['gg_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['gg_nonce'] ) ), 'gg_feedback' ) ) {
 		$fail();
 	}
 	if ( ! empty( $_POST['gg_website'] ) ) {
+		gemr_core_complaints_count_refused( 'trap' );
 		$fail(); // Honeypot.
 	}
 	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
@@ -390,6 +462,19 @@ function gemr_core_complaints_receive() {
 	$sensitive = empty( $_POST['gg_sensitive'] ) ? 0 : 1;
 	if ( '' === $subject || '' === $message ) {
 		$fail();
+	}
+	$spam = gemr_core_complaints_spam_reason(
+		array(
+			'subject' => $subject,
+			'message' => $message,
+			'name'    => $name,
+			'contact' => $contact,
+			't'       => isset( $_POST['gg_t'] ) ? sanitize_text_field( wp_unslash( $_POST['gg_t'] ) ) : '',
+		)
+	);
+	if ( '' !== $spam ) {
+		gemr_core_complaints_count_refused( $spam );
+		$fail( $spam );
 	}
 
 	$ref = gemr_core_complaint_new_ref();
@@ -1217,6 +1302,23 @@ function gemr_core_complaints_page() {
 	printf( '<tr><th scope="row">%s</th><td>%s</td></tr>', esc_html__( 'متابعة شكوى', 'gemr-core' ), $select( 'gemr_track_page', (int) gemr_core_complaints_opt( 'track_page' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	printf( '<tr><th scope="row">%s</th><td>%s<p class="description">%s</p></td></tr>', esc_html__( 'مكتب الشكاوى', 'gemr-core' ), $select( 'gemr_desk_page', (int) get_option( 'gemr_desk_page_id' ) ), esc_html__( 'لا يظهر في البحث ولا في خريطة الموقع، ولا يُفتح إلا لمسؤولي الشكاوى.', 'gemr-core' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
 	echo '</tbody></table>';
+	$refused = get_option( 'gemr_core_complaints_refused', array() );
+	$refused = is_array( $refused ) ? $refused : array();
+	echo '<h2>' . esc_html__( 'رسائل الإعلانات المرفوضة', 'gemr-core' ) . '</h2><p>' . esc_html__( 'يرفض النموذج الرسائل التي تبدو إعلانات آلية، ويقول للمرسل ما يغيّره ليعيد الإرسال. لا يُحفظ نصها، فقط عددها:', 'gemr-core' ) . '</p><ul>';
+	foreach (
+		array(
+			'fast'  => __( 'أُرسلت بعد فتح الصفحة بأقل من 4 ثوانٍ', 'gemr-core' ),
+			'links' => __( 'فيها روابط كثيرة (أو رابط بلا أي كلمة عربية)', 'gemr-core' ),
+			'lang'  => __( 'بلغة غير العربية والإنكليزية', 'gemr-core' ),
+			'trap'  => __( 'ملأت حقلاً مخفياً لا يراه الناس', 'gemr-core' ),
+		) as $key => $label
+	) {
+		echo '<li>' . esc_html( $label ) . ': <strong>' . (int) ( $refused[ $key ] ?? 0 ) . '</strong></li>';
+	}
+	echo '</ul>';
+	if ( ! empty( $refused['last'] ) ) {
+		echo '<p class="description">' . esc_html__( 'آخر رسالة مرفوضة:', 'gemr-core' ) . ' ' . esc_html( wp_date( 'j F Y H:i', (int) $refused['last'] ) ) . '</p>';
+	}
 	submit_button( __( 'حفظ', 'gemr-core' ), 'primary', 'gemr_do_save', false );
 	echo ' <button class="button" name="gemr_do" value="pages">' . esc_html__( 'تجهيز الصفحات', 'gemr-core' ) . '</button>';
 	echo '<p class="description">' . esc_html__( 'يضع النموذج مكان العبارة المؤقتة في صفحتَي «الشكاوى والملاحظات» و«متابعة شكوى» المنقولتين، وينشئ ما ينقص بالعناوين القديمة (feedback، feedback-track، complaints) فتبقى الروابط القديمة تعمل، ويضع رابطَي النموذج والمتابعة في بيانات المؤسسة إن كانا فارغين.', 'gemr-core' ) . '</p>';
@@ -1261,7 +1363,7 @@ function gemr_core_complaints_side() {
 	$steps = array(
 		array( __( 'رقم متابعة', 'gemr-core' ), __( 'يظهر لك فوراً بعد الإرسال، احتفظ به.', 'gemr-core' ) ),
 		array( __( 'تأكيد الاستلام', 'gemr-core' ), __( 'خلال 3 أيام عمل على الأكثر.', 'gemr-core' ) ),
-		array( __( 'المعالجة', 'gemr-core' ), __( 'من 3 إلى 15 يوم عمل بحسب الموضوع.', 'gemr-core' ) ),
+		array( __( 'المعالجة', 'gemr-core' ), __( 'حتى 15 يوم عمل بحسب الموضوع، والبلاغ الخطير حتى شهر.', 'gemr-core' ) ),
 		array( __( 'النتيجة', 'gemr-core' ), __( 'نبلغك بها إن تركت وسيلة تواصل.', 'gemr-core' ) ),
 	);
 	$out = '<aside class="gemr-cside" aria-label="' . esc_attr__( 'عن معالجة الشكاوى', 'gemr-core' ) . '">';
@@ -1337,3 +1439,51 @@ function gemr_core_complaints_form_text_2620() {
 	update_option( 'gemr_core_form_text_2620', '1', true );
 }
 add_action( 'init', 'gemr_core_complaints_form_text_2620', 25 );
+
+/**
+ * One-time (owner, 20 December 2026), on the published pages that hold the complaints form:
+ * - «النموذج الإلكتروني في أسفل هذه الصفحة» → «في أعلى» (the 2620 fix left the page unchanged);
+ * - the section «ماذا يحدث بعد أن تتواصل معنا؟» is removed: the column beside the form says the same
+ *   (only while that column is shown); the table «مدد الرد» stays;
+ * - the phone in the text is written with spaces, as in the column.
+ * Pages are found by the form's shortcode, not by the setting. Waits for the database backup. The result is
+ * kept (gemr_core_fix_results) and shown in backup-status.
+ */
+function gemr_core_complaints_page_text_2621() {
+	if ( '1' === get_option( 'gemr_core_page_text_2621' ) || ! gemr_core_backup_ready() ) {
+		return;
+	}
+	if ( is_user_logged_in() && ! current_user_can( 'edit_pages' ) ) {
+		return;
+	}
+	global $wpdb;
+	$ids    = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE '%[gg\\_feedback\\_form%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$result = array();
+	foreach ( array_map( 'intval', (array) $ids ) as $id ) {
+		$post = get_post( $id );
+		if ( ! $post ) {
+			continue;
+		}
+		$text = $post->post_content;
+		if ( ! gemr_core_complaints_opt( 'form_below' ) ) {
+			$text = str_replace( '</strong> في أسفل هذه الصفحة', '</strong> في أعلى هذه الصفحة', $text );
+		}
+		if ( ! gemr_core_complaints_opt( 'side_off' ) ) {
+			$text = (string) preg_replace( '#<!-- wp:heading[^>]*-->\s*<h[2-4][^>]*>\s*ماذا يحدث بعد أن تتواصل معنا؟\s*</h[2-4]>\s*<!-- /wp:heading -->\s*<!-- wp:list[^>]*-->.*?<!-- /wp:list -->\s*#su', '', $text, 1 );
+		}
+		$text = str_replace( '>+963989080752</bdi>', '>+963 989 080 752</bdi>', $text );
+		if ( $text === $post->post_content ) {
+			$result[] = $id . ':same';
+			continue;
+		}
+		$done = $wpdb->update( $wpdb->posts, array( 'post_content' => $text, 'post_modified' => current_time( 'mysql' ), 'post_modified_gmt' => current_time( 'mysql', true ) ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		clean_post_cache( $id );
+		if ( function_exists( 'gemr_core_cache_on_change' ) ) {
+			gemr_core_cache_on_change( $id );
+		}
+		$result[] = $id . ( false === $done ? ':error' : ':done' );
+	}
+	gemr_core_fix_result( 'complaints_page_2621', $result ? implode( ',', $result ) : 'no_page' );
+	update_option( 'gemr_core_page_text_2621', '1', true );
+}
+add_action( 'init', 'gemr_core_complaints_page_text_2621', 26 );

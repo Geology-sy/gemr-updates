@@ -81,18 +81,39 @@ function gemr_core_security_headers() {
 	}
 	header_remove( 'X-Powered-By' );
 
+	// Not when the .htaccess block below already adds it for every page (two headers otherwise).
+	$csp = gemr_core_csp();
+	if ( '' === $csp ) {
+		// Framing through CSP frame-ancestors, not X-Frame-Options: the server may already send that header
+		// with another value, and two different values make browsers refuse every frame.
+		header( "Content-Security-Policy: frame-ancestors 'self'" );
+	} elseif ( '1' !== get_option( 'gemr_core_htaccess_csp' ) ) {
+		header( 'Content-Security-Policy: ' . $csp );
+	}
+}
+add_action( 'send_headers', 'gemr_core_security_headers' );
+
+/**
+ * Content-Security-Policy of the public site (weekly check of 20 December 2026, owner's go-ahead). Everything
+ * the site loads is its own (scripts, styles, fonts, images, map data), so only the site itself is allowed:
+ * a script or form injected from elsewhere is refused by the browser. 'unsafe-inline' stays for scripts and
+ * styles because WordPress and the page cache print small inline ones. YouTube frames are allowed for videos
+ * in news. Not sent in the dashboard (see the .htaccess block). Checked with every public page type before
+ * shipping: no refusals.
+ *
+ * @return string Policy, '' to send none (only frame-ancestors).
+ */
+function gemr_core_csp() {
 	/**
-	 * Content-Security-Policy value. Empty by default: enable it on staging first, e.g.
-	 * "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'".
+	 * Content-Security-Policy value; '' turns it off.
 	 *
 	 * @param string $policy Policy.
 	 */
-	$csp = (string) apply_filters( 'gemr_core_csp', '' );
-	// Framing through CSP frame-ancestors, not X-Frame-Options: the server may already send that header
-	// with another value, and two different values make browsers refuse every frame.
-	header( 'Content-Security-Policy: ' . ( '' !== $csp ? $csp : "frame-ancestors 'self'" ) );
+	return trim( (string) apply_filters(
+		'gemr_core_csp',
+		"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+	) );
 }
-add_action( 'send_headers', 'gemr_core_security_headers' );
 
 /**
  * Pages served straight from the page cache (WP Super Cache files read by Apache) never reach PHP, so the
@@ -107,15 +128,29 @@ function gemr_core_htaccess_headers() {
 	 *
 	 * @param string[] $lines Apache lines.
 	 */
-	$lines = (array) apply_filters(
-		'gemr_core_htaccess_headers',
-		array(
-			'<IfModule mod_headers.c>',
-			'Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"',
-			'</IfModule>',
-		)
+	$default = array(
+		'<IfModule mod_headers.c>',
+		'Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"',
+		'</IfModule>',
 	);
-	$sum = md5( '2|' . implode( "\n", $lines ) ); // 2: also records whether the block holds HSTS.
+	$csp     = gemr_core_csp();
+	if ( '' !== $csp && false === strpos( $csp, '"' ) ) {
+		// The policy for the public pages only: the dashboard and the sign-in page are left without it.
+		// SetEnvIf and env= work on every Apache version (no <If>, which an old server would refuse).
+		$default = array_merge(
+			$default,
+			array(
+				'<IfModule mod_setenvif.c>',
+				'<IfModule mod_headers.c>',
+				'SetEnvIf Request_URI "^/wp-(admin|login\\.php)" GEMR_NO_CSP',
+				'Header set Content-Security-Policy "' . $csp . '" env=!GEMR_NO_CSP',
+				'</IfModule>',
+				'</IfModule>',
+			)
+		);
+	}
+	$lines = (array) apply_filters( 'gemr_core_htaccess_headers', $default );
+	$sum   = md5( '3|' . implode( "\n", $lines ) ); // 3: also records whether the block holds HSTS and CSP.
 	if ( get_option( 'gemr_core_htaccess_sum' ) === $sum ) {
 		return;
 	}
@@ -126,6 +161,7 @@ function gemr_core_htaccess_headers() {
 	if ( ! is_file( $file ) || ! wp_is_writable( $file ) ) {
 		update_option( 'gemr_core_htaccess_sum', $sum, false );
 		update_option( 'gemr_core_htaccess_hsts', '', true );
+		update_option( 'gemr_core_htaccess_csp', '', true );
 		if ( function_exists( 'gemr_core_audit' ) ) {
 			gemr_core_audit( 'htaccess_not_writable', 'security', 0, array() );
 		}
@@ -134,6 +170,7 @@ function gemr_core_htaccess_headers() {
 	$ok = insert_with_markers( $file, 'GEMR Core headers', $lines );
 	update_option( 'gemr_core_htaccess_sum', $sum, false );
 	update_option( 'gemr_core_htaccess_hsts', $ok && false !== stripos( implode( "\n", $lines ), 'Strict-Transport-Security' ) ? '1' : '', true );
+	update_option( 'gemr_core_htaccess_csp', $ok && false !== stripos( implode( "\n", $lines ), 'Content-Security-Policy' ) ? '1' : '', true );
 	if ( function_exists( 'gemr_core_audit' ) ) {
 		gemr_core_audit( $ok ? 'htaccess_headers_written' : 'htaccess_not_writable', 'security', 0, array() );
 	}

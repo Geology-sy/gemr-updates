@@ -33,6 +33,57 @@ function gemr_core_tender_status( $post_id ) {
 }
 
 /**
+ * «يُغلق اليوم» / «يُغلق بعد 3 أيام» beside an open tender (weekly check of 20 December 2026). Empty for a
+ * tender with a manual status, no closing date, or a date already passed. Printed hidden: a small script
+ * counts the days in the visitor's browser (in the site's time zone), so pages kept in the page cache do
+ * not show yesterday's count. Shown from 14 days before the closing date.
+ *
+ * @param int $post_id Tender id.
+ */
+function gemr_core_tender_closing_badge( $post_id ) {
+	$state = gemr_core_tender_status( $post_id );
+	$close = (string) gemr_core_get( $post_id, 'gemr_close_date' );
+	if ( 'open' !== $state['key'] || '' !== (string) gemr_core_get( $post_id, 'gemr_status_manual' ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $close ) ) {
+		return '';
+	}
+	$GLOBALS['gemr_core_closing_used'] = true;
+	return '<span class="gemr-closing" data-close="' . esc_attr( $close ) . '" hidden></span>';
+}
+
+/**
+ * The script of the closing badges, once, only on pages that show one. Its phrases are edited in
+ * Site settings > Interface phrases, per language.
+ */
+function gemr_core_tender_closing_script() {
+	if ( empty( $GLOBALS['gemr_core_closing_used'] ) ) {
+		return;
+	}
+	$data = array(
+		'tz' => wp_timezone_string(),
+		'max' => 14,
+		/* translators: closing badge of a tender. */
+		't0' => __( 'يُغلق اليوم', 'gemr-core' ),
+		't1' => __( 'يُغلق غداً', 'gemr-core' ),
+		't2' => __( 'يُغلق بعد يومين', 'gemr-core' ),
+		/* translators: %d: number of days, 3 to 10. */
+		'tn' => __( 'يُغلق بعد %d أيام', 'gemr-core' ),
+		/* translators: %d: number of days, 11 or more. */
+		'tm' => __( 'يُغلق بعد %d يوماً', 'gemr-core' ),
+	);
+	?>
+<script>
+(function(d){var c=document.querySelectorAll('.gemr-closing[data-close]');if(!c.length)return;var t;
+try{t=new Intl.DateTimeFormat('en-CA',{timeZone:d.tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){t=new Date().toISOString().slice(0,10);}
+var p=function(s){s=s.split('-');return Date.UTC(+s[0],+s[1]-1,+s[2]);},now=p(t);
+c.forEach(function(el){var n=Math.round((p(el.getAttribute('data-close'))-now)/864e5);if(isNaN(n)||n<0||n>d.max)return;
+el.textContent=n===0?d.t0:n===1?d.t1:n===2?d.t2:(n<=10?d.tn:d.tm).replace('%d',n);el.classList.add(n<=2?'is-urgent':'is-soon');el.hidden=false;});
+})(<?php echo wp_json_encode( $data ); ?>);
+</script>
+	<?php
+}
+add_action( 'wp_footer', 'gemr_core_tender_closing_script', 30 );
+
+/**
  * Meta query that keeps notices whose display period has not ended.
  */
 function gemr_core_active_notice_meta_query() {

@@ -35,7 +35,7 @@ if ( $a['showTenders'] ) {
 			if ( '' !== $gemr_close ) {
 				$gemr_line .= ' · ' . __( 'يُغلق:', 'gemr-core' ) . ' ' . $gemr_close;
 			}
-			$gemr_out .= '<span class="gemr-line">' . esc_html( $gemr_line ) . '</span></a>';
+			$gemr_out .= '<span class="gemr-line">' . esc_html( $gemr_line ) . '</span>' . gemr_core_tender_closing_badge( $gemr_tender->ID ) . '</a>';
 		}
 		$gemr_out .= '</div>';
 	}
