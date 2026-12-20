@@ -59,8 +59,10 @@
 .gemr-csteps li::before{content:counter(gemr-step);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--g-forest-700,#054239);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9375rem}
 .gemr-csteps strong{font-size:1rem}
 .gemr-csteps span{font-size:.9375rem;color:var(--g-ink-2,#3d3a3b)}
-.gemr-ctrack .gemr-inline-form{display:flex;gap:8px}
+.gemr-ctrack .gemr-inline-form{display:flex;flex-wrap:nowrap;gap:8px}
+.gemr-ctrack .gemr-inline-form input{flex:1 1 0;min-width:0}
 .gemr-ctrack input{flex:1;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--g-line,#cfcac0);border-radius:var(--g-radius,2px);font:inherit;background:#fff}
 .gemr-ctrack input:focus-visible{outline:3px solid var(--g-focus,#0b63c5);outline-offset:2px}
 .gemr-cside-note{border-inline-start:3px solid var(--g-umber,#6b1f2a);padding-inline-start:10px}
-@media(max-width:900px){.gemr-form-first.has-side{grid-template-columns:1fr;gap:24px}}
+/* minmax(0,1fr): a plain 1fr grows to the column's widest content, which pushed the page sideways on phones. */
+@media(max-width:900px){.gemr-form-first.has-side{grid-template-columns:minmax(0,1fr);gap:24px}}

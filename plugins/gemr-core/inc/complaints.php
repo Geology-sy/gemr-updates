@@ -1309,3 +1309,31 @@ function gemr_core_complaints_side_phone_2613() {
 	update_option( 'gemr_core_side_phone_2613', '1', true );
 }
 add_action( 'init', 'gemr_core_complaints_side_phone_2613', 25 );
+
+/**
+ * One-time (weekly check of 20 December 2026): the complaints page text said the form is «في أسفل هذه الصفحة»,
+ * but the form now opens the page (Site settings > Complaints > form at the top). Only while the form is at the
+ * top. Waits for the database backup.
+ */
+function gemr_core_complaints_form_text_2620() {
+	if ( '1' === get_option( 'gemr_core_form_text_2620' ) || ! gemr_core_backup_ready() ) {
+		return;
+	}
+	$page = (int) gemr_core_complaints_opt( 'form_page' );
+	$post = $page ? get_post( $page ) : null;
+	if ( is_user_logged_in() && ! current_user_can( 'edit_post', $page ) ) {
+		return; // A signed-in user who cannot edit the page would leave it to the publishing workflow.
+	}
+	if ( $post && ! gemr_core_complaints_opt( 'form_below' ) && false !== strpos( $post->post_content, '</strong> في أسفل هذه الصفحة' ) ) {
+		kses_remove_filters(); // The page's own text with two words changed, not text from a visitor.
+		wp_update_post(
+			array(
+				'ID'           => $post->ID,
+				'post_content' => wp_slash( str_replace( '</strong> في أسفل هذه الصفحة', '</strong> في أعلى هذه الصفحة', $post->post_content ) ),
+			)
+		);
+		kses_init();
+	}
+	update_option( 'gemr_core_form_text_2620', '1', true );
+}
+add_action( 'init', 'gemr_core_complaints_form_text_2620', 25 );
