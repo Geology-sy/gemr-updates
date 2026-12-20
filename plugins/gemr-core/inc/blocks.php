@@ -106,10 +106,12 @@ function gemr_core_block_defs() {
 				'btn1Url'  => array( 'url', __( 'رابط الزر الأول', 'gemr-core' ), '' ),
 				'btn2Text' => array( 'text', __( 'نص الزر الثاني', 'gemr-core' ), '' ),
 				'btn2Url'  => array( 'url', __( 'رابط الزر الثاني', 'gemr-core' ), '' ),
+				// Default "none" since 20 December 2026: the map's site data is being corrected, so the home page
+				// shows the background picture alone. To bring the map back, choose "Governorate map" in the block.
 				'media'    => array(
 					'select',
 					__( 'الجانب المرئي', 'gemr-core' ),
-					'map',
+					'none',
 					array(
 						'map'   => __( 'خريطة المحافظات', 'gemr-core' ),
 						'image' => __( 'صورة', 'gemr-core' ),
